@@ -9,6 +9,7 @@ const {resolveFormPreview, mountFormPreview} = (() => {
   const fmtDate = value => value ? new Date(value).toLocaleDateString('en-US', {dateStyle: 'medium'}) : '';
 
   function resolveFormPreview(title, fields, app, base) {
+    if (app === 'li') return null; // LinkedIn uses its own story-local editor, not Twitter previews.
     if (!fields.length || /^(Nova|Renomear) história$/.test(title)) return null;
     const keys = new Set(fields.map(f => f.k));
     const has = (...names) => names.every(name => keys.has(name));

@@ -1,0 +1,123 @@
+/* The editor is a viewport-sized workspace. Only its content panes scroll. */
+html:not(.reader-mode):has(body.panel-list-ready) {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html:not(.reader-mode) body.panel-list-ready {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  grid-template-columns: minmax(0,368px) minmax(0,390px) minmax(0,368px);
+  align-items: start;
+  justify-content: center;
+  gap: 12px clamp(10px,1.5vw,22px);
+  padding: 12px 16px;
+}
+html:not(.reader-mode) body.panel-list-ready > .temporal-wrap {
+  grid-area: 1 / 1 / 2 / -1;
+  position: relative;
+  top: auto;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+html:not(.reader-mode) body.panel-list-ready > .ph:not([data-capturing-tab]) {
+  grid-area: 2 / 2;
+  position: relative;
+  top: auto;
+  margin: 0;
+  width: 100%;
+  max-width: 390px;
+  height: min(844px,100%);
+  min-height: 0;
+  justify-self: center;
+}
+html:not(.reader-mode) body.panel-list-ready > #editor-panel-nav,
+html:not(.reader-mode) body.panel-list-ready > #editor-panel-content {
+  position: relative;
+  top: auto;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+}
+html:not(.reader-mode) body.panel-list-ready > #editor-panel-nav { grid-area: 2 / 1; }
+html:not(.reader-mode) body.panel-list-ready > #editor-panel-content { grid-area: 2 / 3; }
+html:not(.reader-mode) .panel-list-ready .panel-catalog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+html:not(.reader-mode) .panel-list-ready .panel-catalog-head,
+html:not(.reader-mode) .panel-list-ready #capture-launch { flex: none; }
+html:not(.reader-mode) .panel-list-ready .panel-list-viewport {
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+html:not(.reader-mode) .panel-list-ready .panel-detail-stack {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+html:not(.reader-mode) .panel-list-ready .panel-detail-stack[hidden] {display:none!important}
+@media (min-width:761px) {
+  /* Reserve room for the fixed site menu, not an extra margin on the panel. */
+  html:not(.reader-mode) body.panel-list-ready > .temporal-wrap {padding-inline: 42px;}
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-nav,
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-content {height:100%;}
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-content[data-two-columns] {grid-template-rows:minmax(0,1fr);}
+}
+@media (min-width:761px) and (max-width:1100px) {
+  html:not(.reader-mode) body.panel-list-ready {grid-template-columns:minmax(0,1fr) minmax(280px,350px) minmax(0,1fr);}
+}
+@media (min-width:1280px) {
+  html:not(.reader-mode) body.panel-list-ready:has(#editor-panel-content[data-two-columns]) {
+    grid-template-columns: minmax(0,265px) minmax(0,390px) minmax(0,734px);
+  }
+}
+@media (max-width:760px) {
+  html:not(.reader-mode) body.panel-list-ready {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr) auto;
+    gap: 8px;
+    padding: 6px 10px 0;
+  }
+  html:not(.reader-mode) body.panel-list-ready > .temporal-wrap {grid-area:1 / 1;max-width:540px;justify-self:center;}
+  html:not(.reader-mode) body.panel-list-ready > .ph:not([data-capturing-tab]),
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-nav,
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-content {grid-area:2 / 1;max-width: min(540px,100%);justify-self:center;}
+  html:not(.reader-mode) body.panel-list-ready > .ph:not([data-capturing-tab]) {max-width:min(390px,100%);}
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-nav,
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-content {height:100%;}
+  html:not(.reader-mode) body.panel-list-ready > #editor-panel-content {overflow:hidden;}
+  html:not(.reader-mode) .panel-list-ready .panel-catalog-back {position:static;flex:none;}
+  html:not(.reader-mode) .panel-list-ready .panel-detail-stack {flex:1 1 auto;padding-bottom:8px;}
+  html:not(.reader-mode) body.panel-list-ready > .mobile-editor-nav {
+    grid-area:3 / 1;
+    position:relative;
+    inset:auto;
+    margin-inline:-10px;
+    padding:5px 10px;
+  }
+}
+/* On short windows keep the catalog controls reachable through its own scroll. */
+@media (max-height:540px) {
+  html:not(.reader-mode) .panel-list-ready .panel-catalog {overflow:auto;}
+  html:not(.reader-mode) .panel-list-ready .panel-list-viewport {flex:none;overflow:visible;}
+}
+/* Supersede the older sticky offsets (including the multi-device state). */
+html:not(.reader-mode) body.panel-list-ready:has(.device-switcher:not([hidden])) > :is(#editor-panel-nav,#editor-panel-content) {top:auto;}
+html:not(.reader-mode) body.panel-list-ready > #editor-panel-content .panel-detail-stack {max-height:100%;}

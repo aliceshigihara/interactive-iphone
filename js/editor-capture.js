@@ -356,6 +356,10 @@
 
   formats.forEach(button => button.addEventListener('click', () => select(button.dataset.captureFormat)));
   launch.querySelector('span').textContent = tr('Tirar print', 'Take screenshot');
+  const guideLaunch = document.getElementById('editor-guide-launch');
+  if (guideLaunch?.parentElement) {
+    guideLaunch.insertAdjacentElement('afterend', launch);
+  }
   launch.hidden = false;
   launch.addEventListener('click', () => {
     select('screen');

@@ -1,17 +1,16 @@
-html:not(.reader-mode) .ph:has(#capture-launch:not([hidden])) {
-  margin-block-start: 42px;
-  top: 54px;
-}
 #capture-launch {
-  position: absolute;
-  inset: auto 0 calc(100% + 8px) auto;
+  position: static;
+  inset: auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 7px 12px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
   border: 1px solid var(--ed-line-strong);
-  border-radius: 999px;
-  background: var(--ed-glass-strong);
+  border-radius: 16px;
+  background: var(--ed-input);
   color: var(--ed-accent);
   box-shadow: inset 0 1px #fff3, 0 3px 12px var(--ed-shadow);
   font: inherit;
@@ -30,10 +29,7 @@ html:not(.reader-mode) .ph:has(#capture-launch:not([hidden])) {
   stroke-linejoin: round;
 }
 @media (max-width: 760px) {
-  html:not(.reader-mode) .ph:has(#capture-launch:not([hidden])) {
-    top: auto;
-    height: clamp(620px, calc(100dvh - 152px), 844px);
-  }
+  #capture-launch { min-height: 44px; }
 }
 #editor-capture {
   width: min(440px, calc(100% - 24px));
@@ -113,7 +109,7 @@ html:not(.reader-mode) .ph:has(#capture-launch:not([hidden])) {
 
 #editor-capture[data-capturing-tab] { visibility: hidden; }
 #editor-capture[data-capturing-tab]::backdrop { display: none; }
-html:not(.reader-mode) .ph[data-capturing-tab]:has(#capture-launch) {
+html:not(.reader-mode) .ph[data-capturing-tab] {
   position: fixed;
   z-index: 90;
   top: 50%;
@@ -123,3 +119,5 @@ html:not(.reader-mode) .ph[data-capturing-tab]:has(#capture-launch) {
   height: var(--capture-tab-height);
   transform: translate(-50%, -50%) scale(var(--capture-tab-scale));
 }
+
+.panel-catalog > #capture-launch { margin-top: 12px; min-height: 44px; }

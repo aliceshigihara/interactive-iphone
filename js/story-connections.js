@@ -7,12 +7,12 @@ const StoryConnections = (() => {
     messages: ['msg', tr('Conversas · Messages','Chats · Messages')], whatsapp: ['wa', tr('Conversas · WhatsApp','Chats · WhatsApp')], kakao: ['ka', tr('Conversas · KakaoTalk','Chats · KakaoTalk')],
     mail: ['mail', tr('E-mails','Emails')], call: ['ph', tr('Ligações','Calls')], event: ['cal', tr('Eventos do calendário','Calendar events')], note: ['nt', tr('Notas','Notes')],
     instagram: ['ig', tr('Perfis do Instagram','Instagram profiles')], igPost: ['ig', tr('Publicações do Instagram','Instagram posts')],
-    twitter: ['x', tr('Perfis do Twitter','Twitter profiles')], tweet: ['x', 'Tweets'],
+    linkedin: ['li', tr('Perfis do LinkedIn','LinkedIn profiles')], liPost: ['li', tr('Publicações do LinkedIn','LinkedIn posts')], liJob: ['li', tr('Vagas do LinkedIn','LinkedIn jobs')], twitter: ['x', tr('Perfis do Twitter','Twitter profiles')], tweet: ['x', 'Tweets'],
     place: ['map', tr('Locais no Maps','Places in Maps')], photo: ['pho', tr('Fotos','Photos')], channel: ['yt', tr('Canais do YouTube','YouTube channels')], video: ['yt', tr('Vídeos do YouTube','YouTube videos')]
   };
-  const paths = {mail:'mails',call:'calls',event:'events',note:'notes',instagram:'profiles',igPost:'posts',twitter:'xProfiles',tweet:'xPosts',place:'places',photo:'photos',channel:'ytChannels',video:'ytVideos'};
-  const names = {mail:tr('E-mail','Email'),call:tr('Ligação','Call'),event:tr('Evento','Event'),note:tr('Nota','Note'),instagram:tr('Perfil','Profile'),igPost:tr('Publicação','Post'),twitter:tr('Perfil','Profile'),tweet:'Tweet',place:tr('Local','Place'),photo:tr('Foto','Photo'),channel:tr('Canal','Channel'),video:tr('Vídeo','Video')};
-  const contactKinds = new Set(['messages','whatsapp','kakao','mail','call','instagram','twitter','channel']);
+  const paths = {linkedin:'liProfiles',liPost:'liPosts',liJob:'liJobs',mail:'mails',call:'calls',event:'events',note:'notes',instagram:'profiles',igPost:'posts',twitter:'xProfiles',tweet:'xPosts',place:'places',photo:'photos',channel:'ytChannels',video:'ytVideos'};
+  const names = {linkedin:'LinkedIn',liPost:tr('Publicação','Post'),liJob:tr('Vaga','Job'),mail:tr('E-mail','Email'),call:tr('Ligação','Call'),event:tr('Evento','Event'),note:tr('Nota','Note'),instagram:tr('Perfil','Profile'),igPost:tr('Publicação','Post'),twitter:tr('Perfil','Profile'),tweet:'Tweet',place:tr('Local','Place'),photo:tr('Foto','Photo'),channel:tr('Canal','Channel'),video:tr('Vídeo','Video')};
+  const contactKinds = new Set(['messages','whatsapp','kakao','mail','call','instagram','twitter','linkedin','channel']);
   const picker = byId('story-item-picker'), dialog = byId('story-contact-dialog');
   const chars = () => Array.isArray(S.chars) ? S.chars : [];
   const items = (kind, state = S) => {
@@ -106,6 +106,9 @@ const StoryConnections = (() => {
     else if(kind==='call'){title=r.name;subtitle=({in:tr('Recebida','Incoming'),out:tr('Efetuada','Outgoing'),miss:tr('Perdida','Missed')})[r.dir];}
     else if(kind==='event'){title=r.title;subtitle=r.time;}
     else if(kind==='note')title=r.title;
+    else if(kind==='linkedin'){title=r.name;subtitle=r.headline||r.company;}
+    else if(kind==='liPost'){title=firstLine(r.text);subtitle=S.liProfiles?.find(p=>String(p.id)===String(r.pid))?.name||'';}
+    else if(kind==='liJob'){title=r.title;subtitle=r.company;}
     else if(kind==='instagram'||kind==='twitter'){title=r.user?`@${r.user}`:r.name;subtitle=r.user?r.name:'';}
     else if(kind==='igPost'||kind==='tweet'){const author=kind==='igPost'?pf(r.pid):xPerson(r.pid);title=firstLine(r.cap??r.text);subtitle=author.user?`@${author.user}`:'';}
     else if(kind==='photo')title=`${names.photo} ${index+1}`;
@@ -153,6 +156,7 @@ const StoryConnections = (() => {
       else if(kind==='mail')mid=index;
       else if(kind==='event'){cy_=r.y;cmo=r.m;csel=r.d}
       else if(kind==='note'){nview=2;nid=r.id}
+      else if(kind==='linkedin'||kind==='liPost'||kind==='liJob')LinkedIn.destination(kind==='linkedin'?'profile':kind==='liPost'?'post':'job',r.id);
       else if(kind==='instagram')igv={t:'prof',id:r.id};
       else if(kind==='igPost')igv={t:'post',i:index};
       else if(kind==='twitter'||kind==='tweet'){xTab=kind==='twitter'?'profile':'post';xDetail=String(r.id)}
@@ -410,6 +414,9 @@ const StoryConnections = (() => {
       addOwnerPills(app.querySelector('.pbio'),'instagram',S.profiles.find(p=>String(p.id)===String(igv.id)));
     }else if(cur==='ig'&&igv?.t==='dm'){
       if(!readerMode)app.querySelector('.ig-chat-compose')?.insertAdjacentHTML('afterbegin','<button type="button" data-story-attach aria-label="Anexar link entre apps" title="Anexar link entre apps">↗</button>');
+    }else if(cur==='li'){
+      const profile=app.querySelector('[data-li-profile]');
+      if(profile)addOwnerPills(profile,'linkedin',S.liProfiles?.find(p=>String(p.id)===profile.dataset.liProfile));
     }else if(cur==='x'&&xTab==='profile'){
       addOwnerPills(app.querySelector('.x-profile-info'),'twitter',S.xProfiles.find(p=>String(p.id)===String(xDetail||S.xOwner)));
     }else if(cur==='yt'&&ytTab==='channel'){

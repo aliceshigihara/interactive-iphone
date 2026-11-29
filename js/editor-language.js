@@ -12,6 +12,8 @@
   document.title = 'Editor — Fablyphone';
   const copy = dictionary(`
 Navegação do editor|Editor navigation
+Crie fichas fictícias, personalize aplicativos e simule downloads. Instalações pela loja valem a partir do dia em edição e preservam os dados.|Create fictional listings, customize apps and simulate downloads. Store installations apply from the selected day onward and preserve app data.
+＋ Criar ficha fictícia|＋ New fictional listing
 Tirar print|Take screenshot
 Salve a tela atual do iPhone para usar na sua história.|Save the current iPhone screen to use in your story.
 Formato da imagem|Image format
@@ -78,6 +80,9 @@ Link da história selecionada|Selected story link
 Clique em “Publicar e copiar link”|Click “Publish and copy link”
 Publicar envia uma cópia da história ao Firebase Firestore. O link é público e somente para leitura; após editar, publique novamente para gerar uma nova versão. Histórias locais continuam salvas neste navegador. Não publique informações privadas.|Publishing sends a copy of the story to Firebase Firestore. The link is public and read-only. Publish again after editing to create a new version. Local stories remain in this browser. Do not publish private information.
 Ações da conversa|Conversation actions
+Identidades|Character identities
+Vincule personagens aos perfis sociais e Apple ID.|Link characters to social profiles and Apple ID.
+Gerenciar identidades|Manage identities
 Aplicativos|Apps
 Escolha quais aparecem no iPhone|Choose which apps appear on the iPhone
 App principal no Dock|Main chat app in the Dock

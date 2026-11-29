@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="css/editor-hello.css?v=4"><script src="js/editor-hello.js?v=6" defer></script>
 <link rel="stylesheet" href="css/site-language.css"><script src="js/editor-language.js" defer></script>
 <link rel="stylesheet" href="css/editor-panel-list.css">
-<link rel="stylesheet" href="css/editor-capture.css?v=2"><script src="js/editor-capture.js?v=5" defer></script>
+<link rel="stylesheet" href="css/editor-capture.css?v=3"><script src="js/editor-capture.js?v=6" defer></script>
 <link rel="stylesheet" href="css/date-wheel.css?v=5"><script src="js/date-wheel.js?v=4" defer></script>
 <link rel="stylesheet" href="css/message-call-log.css">
 <link rel="stylesheet" href="css/message-audio.css">
@@ -24,13 +24,16 @@ html,body{background:#e9e9ee;color:#111}
 body{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;padding:24px 12px}
 .ph{width:min(390px,100%);height:min(844px,88vh);min-height:700px;background:#000;border-radius:56px;padding:10px;box-shadow:0 0 0 2px #3a3a3c,0 24px 60px #0005;flex:none;position:sticky;top:12px}
 .scr{position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:#000;color:#000}
-.sb{position:absolute;top:0;left:0;right:0;height:48px;display:flex;justify-content:space-between;align-items:center;padding:8px 30px 0 36px;font-weight:600;font-size:16px;z-index:25;pointer-events:none;color:#111;-webkit-text-fill-color:#111}
-.sb.dark{color:#111!important}.sb.light{color:#fff!important}.sb.dark #t1,.sb.dark span{color:#111!important}.sb.light #t1,.sb.light span{color:#fff!important}.sb.dark svg,.sb.dark svg *{fill:#111!important;stroke:#111!important}.sb.light svg,.sb.light svg *{fill:#fff!important;stroke:#fff!important}
-.sb.dark #t1{-webkit-text-fill-color:#111!important;text-shadow:none!important}.sb.light #t1{-webkit-text-fill-color:#fff!important;text-shadow:none!important}
-.sb.dark{--status-color:#111!important}.sb.light{--status-color:#fff!important}.sb.dark span,.sb.dark #t1{-webkit-text-fill-color:#111!important;color:#111!important}.sb.light span,.sb.light #t1{-webkit-text-fill-color:#fff!important;color:#fff!important}
-.sb span{display:flex;gap:6px;align-items:center}.sb svg{fill:currentColor;color:inherit}.sb svg [fill="none"]{fill:none}.sb svg [stroke]{stroke:currentColor}
-#statusbar.dark #t1,#statusbar.dark #statusicons{color:#111!important;-webkit-text-fill-color:#111!important}#statusbar.light #t1,#statusbar.light #statusicons{color:#fff!important;-webkit-text-fill-color:#fff!important}#statusbar [data-status-icon],#statusbar [data-status-icon] *{color:inherit}
-.di{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:106px;height:31px;background:#000;border-radius:20px;z-index:26}
+/* Shared iPhone status bar: colors inherit from the active surface. */
+.sb{position:absolute;inset:0 0 auto;height:54px;display:grid;grid-template-columns:1fr min(34%,124px) 1fr;align-items:center;padding-top:0;font-weight:600;font-size:17px;line-height:1;font-variant-numeric:tabular-nums;z-index:25;pointer-events:none;color:#000}
+.sb.dark{color:#000}.sb.light{color:#fff}
+#statusbar #t1{grid-column:1;justify-self:center;white-space:nowrap;letter-spacing:-.02em;text-shadow:none}
+#statusbar #statusicons{grid-column:3;justify-self:center;display:flex;align-items:center;gap:5px;pointer-events:auto;cursor:pointer}
+#statusbar svg{display:block;flex:none}
+#statusbar .status-signal{width:18px;height:12px}
+#statusbar .status-wifi{width:16px;height:12px}
+#statusbar .status-battery{width:28px;height:14px}
+.di{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(34%,124px);height:34px;background:#000;border-radius:999px;z-index:26}
 :root{
  --wallpaper-light:linear-gradient(180deg,#08193686 0%,#08193640 21%,transparent 39%,#0819362b 68%,transparent 100%),url("assets/wallpapers/ios-26-light.webp");
  --wallpaper-dark:url("assets/wallpapers/ios-26-dark.jpg");
@@ -308,7 +311,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 @media(prefers-reduced-motion:reduce){.notification-toggle-chevron{transition:none}}
 
 /* v3 — three independent conversation apps. Icons are temporary local SVGs. */
-.chat-apps-panel{gap:12px!important}.chat-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.chat-panel-heading h2{margin:0}.chat-panel-heading small{color:#8e8e93;font-size:12px}.chat-panel-symbol{width:33px;height:33px;display:grid;place-items:center;background:#eef2f3;color:#5c6b73;border-radius:12px}.chat-app-options{display:flex;flex-direction:column;gap:8px}.chat-app-row{display:flex;align-items:center;gap:10px;border:1px solid #e6e7eb;border-radius:14px;background:#f7f7fa;padding:8px 10px;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}.chat-app-row:active{transform:scale(.985)}.chat-app-row.selected{background:#eff2f5;border-color:#cfd7df;box-shadow:inset 0 1px 0 #fff}.chat-app-row .chat-option-icon{width:38px;height:38px;flex:none;border-radius:10px;overflow:hidden}.chat-option-icon svg,.chat-option-icon img{display:block;width:100%;height:100%}.chat-option-name{flex:1;font-weight:650;font-size:14px;color:#16171b}.chat-option-check{width:23px;height:23px;border:1px solid #c1c6cf;border-radius:50%;display:grid;place-items:center;background:white;color:transparent}.chat-app-row.selected .chat-option-check{background:#5b6770;border-color:#5b6770;color:#fff}.chat-primary-label{font-size:12px!important;color:#777!important}.chat-panel-preview{border-radius:12px;padding:10px 12px;background:#f2f2f7;font-size:12px;color:#555;line-height:1.4}.chat-panel-preview strong{color:#111}
+.chat-apps-panel{gap:12px!important}.chat-primary-label{font-size:12px!important;color:#777!important}.chat-panel-preview{border-radius:12px;padding:10px 12px;background:#f2f2f7;font-size:12px;color:#555;line-height:1.4}
 #app:has(.third-chat){padding-top:48px;background:#fff!important}.third-chat{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;color:#151515;background:white}.third-top{flex:none;padding:6px 17px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}.third-top h1{font-size:33px;letter-spacing:-.9px;font-weight:750}.third-top-actions{display:flex;gap:10px}.third-icon-btn{background:#f3f3f6;color:#222;border:0;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;transition:transform .18s,background .18s}.third-icon-btn:active{transform:scale(.88)}.third-icon-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.third-icon-btn.accent{background:#23c663;color:#fff}.third-search{display:flex;align-items:center;gap:8px;margin:0 16px 10px;background:#f1f1f4;padding:9px 12px;border-radius:12px;flex:none;color:#91939a}.third-search svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.third-search input{background:none;border:0;outline:none;flex:1;min-width:0;font-size:15px}.third-filter{display:flex;gap:6px;padding:0 16px 11px;flex:none}.third-filter button{border:0;border-radius:16px;background:#f2f2f4;color:#424246;padding:7px 11px;font-size:12px;font-weight:650;cursor:pointer}.third-filter button.on{background:#daf8e2;color:#16883e}.third-list{flex:1;overflow:auto;min-height:0}.third-chat-row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative;cursor:pointer}.third-chat-row[hidden]{display:none}.third-chat-row:after{content:"";position:absolute;left:81px;right:12px;bottom:0;border-bottom:1px solid #efeff0}.third-chat-row .av{border-radius:50%}.third-row-content{flex:1;min-width:0}.third-row-top{display:flex;align-items:center;justify-content:space-between;gap:7px}.third-row-top b{font-size:16px}.third-row-top time{font-size:11px;color:#929399;white-space:nowrap}.third-row-content p{font-size:13px;color:#8b8c94;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin-top:3px}.third-unread{width:10px;height:10px;background:#23c663;border-radius:50%}.third-tabs{display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ececf0;background:#f8f8facf;backdrop-filter:blur(15px);padding:8px 0 21px;flex:none}.third-tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#8d8e94;cursor:pointer;min-width:45px}.third-tabs button.on{color:#20a653}.third-tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.third-chat-detail{display:flex;flex-direction:column;flex:1;min-height:0}.third-detail-header{display:flex;align-items:center;gap:10px;flex:none;padding:8px 12px 12px;border-bottom:1px solid #e9e9ec;background:#fafafb}.third-detail-header .av{width:36px!important;height:36px!important}.third-detail-title{display:flex;flex-direction:column;min-width:0;flex:1;gap:3px}.third-detail-title b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.third-detail-title small{font-size:11px;color:#8b8d93}.third-detail-header .third-icon-btn{background:transparent}.third-messages{flex:1;overflow:auto;padding:20px 13px;display:flex;flex-direction:column;gap:7px;min-height:0}.third-date{align-self:center;color:#82858c;font-size:11px;font-weight:600;margin:8px 0}.third-bubble{position:relative;max-width:81%;padding:10px 12px;font-size:15.5px;line-height:1.34;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px #0000000b;cursor:pointer}.third-bubble.them{align-self:flex-start;background:#fff;border-bottom-left-radius:5px}.third-bubble.me{align-self:flex-end;background:#dcf8c6;border-bottom-right-radius:5px}.third-bubble .third-sender{font-size:11px;color:#168b51;font-weight:700;display:block;margin-bottom:4px}.third-bubble small{display:block;text-align:right;color:#7e8985;font-size:10px;margin-top:3px}.third-compose{display:flex;gap:8px;align-items:center;padding:8px 10px 13px;background:#f9f9fb;border-top:1px solid #efeff2;flex:none}.third-compose .third-icon-btn{width:29px;height:29px;flex:none;background:transparent}.third-compose input{flex:1;min-width:0;border:1px solid #ebebef;border-radius:20px;background:#fff;padding:10px 13px;font-size:15px;outline:none}.third-compose .third-send{width:34px;height:34px;display:grid;place-items:center;border:0;background:#20b960;color:#fff;border-radius:50%;cursor:pointer}.third-send svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none}
 .third-chat.wa .third-messages{background-color:#e8dfd5;background-image:radial-gradient(#a6b4ac24 1px,transparent 1px);background-size:20px 20px}.third-chat.wa .third-bubble.them{background:#fff}.third-chat.wa .third-bubble.me{background:#d9fdd3}
 .third-chat.ka{background:#fff}.third-chat.ka .third-top{padding-top:12px}.third-chat.ka .third-top h1{font-size:28px}.third-chat.ka .third-icon-btn.accent{background:#fee500;color:#342b22}.third-chat.ka .third-filter button.on{background:#fee500;color:#392c19}.third-chat.ka .third-tabs button.on{color:#2b2926}.third-chat.ka .third-messages{background:#b4c9da}.third-chat.ka .third-bubble.them{background:white;border-radius:4px 15px 15px 15px}.third-chat.ka .third-bubble.me{background:#fee500;border-radius:15px 4px 15px 15px}.third-chat.ka .third-send{background:#fee500;color:#332815}.third-chat.ka .third-unread{background:#f4d800}.third-chat.ka .third-detail-header{background:#b4c9da;border:0}.third-chat.ka .third-compose{background:#fff}
@@ -453,7 +456,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
  html:not(.reader-mode) .home .ap,html:not(.reader-mode) .home .ic{width:clamp(44px,15vw,60px);height:clamp(44px,15vw,60px)}
  html:not(.reader-mode) .home .dock{height:80px}
 }
-@media(max-width:370px){html:not(.reader-mode) .sb{padding-left:16px;padding-right:16px}html:not(.reader-mode) .di{width:84px}html:not(.reader-mode) .home{padding-left:10px;padding-right:10px}html:not(.reader-mode) .home .w{padding:10px}.pc .general-grid,.pc .weather-grid{grid-template-columns:minmax(0,1fr)}.pc .forecast-edit{grid-template-columns:1fr 1fr}.pc .forecast-edit button{grid-column:span 2}}
+@media(max-width:370px){html:not(.reader-mode) .home{padding-left:10px;padding-right:10px}html:not(.reader-mode) .home .w{padding:10px}.pc .general-grid,.pc .weather-grid{grid-template-columns:minmax(0,1fr)}.pc .forecast-edit{grid-template-columns:1fr 1fr}.pc .forecast-edit button{grid-column:span 2}}
 
 
 /* v6.0 — author-controlled map pins */
@@ -673,7 +676,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
  #narration .sc-list-row strong{flex-basis:100%}
  #narration .sc-two{grid-template-columns:minmax(0,1fr)}
 }
-</style><link rel="stylesheet" href="css/story-planner.css"><link rel="stylesheet" href="css/photo-editor.css"><link rel="stylesheet" href="css/editor-panels.css"><link rel="stylesheet" href="css/form-previews.css"><link rel="stylesheet" href="css/story-connections.css"><link rel="stylesheet" href="css/phone-app.css"><link rel="stylesheet" href="css/scripted-call-ui.css"><link rel="stylesheet" href="css/liquid-tabs.css"><link rel="stylesheet" href="css/twitter-extra.css?v=ui2"><link rel="stylesheet" href="css/instagram-profile.css?v=2"><link rel="stylesheet" href="css/button-colors.css"><link rel="stylesheet" href="css/editor-theme.css"><link rel="stylesheet" href="css/theme-toggle.css"><link rel="stylesheet" href="css/editor-bubbles.css"><link rel="stylesheet" href="css/editor-controls.css"><link rel="stylesheet" href="css/story-collection.css"><script src="js/story-collection.js"></script><link rel="stylesheet" href="css/apple-music.css?v=2"><link rel="stylesheet" href="css/imessage-ui.css?v=2"><link rel="stylesheet" href="css/whatsapp-ui.css?v=1"></head><body>
+</style><link rel="stylesheet" href="css/story-planner.css"><link rel="stylesheet" href="css/photo-editor.css"><link rel="stylesheet" href="css/editor-panels.css"><link rel="stylesheet" href="css/form-previews.css"><link rel="stylesheet" href="css/story-connections.css"><link rel="stylesheet" href="css/phone-app.css"><link rel="stylesheet" href="css/scripted-call-ui.css"><link rel="stylesheet" href="css/liquid-tabs.css"><link rel="stylesheet" href="css/twitter-extra.css?v=ui2"><link rel="stylesheet" href="css/instagram-profile.css?v=2"><link rel="stylesheet" href="css/button-colors.css"><link rel="stylesheet" href="css/editor-theme.css"><link rel="stylesheet" href="css/theme-toggle.css"><link rel="stylesheet" href="css/editor-bubbles.css"><link rel="stylesheet" href="css/editor-controls.css"><link rel="stylesheet" href="css/story-collection.css"><script src="js/story-collection.js"></script><link rel="stylesheet" href="css/apple-music.css?v=2"><link rel="stylesheet" href="css/imessage-ui.css?v=2"><link rel="stylesheet" href="css/whatsapp-ui.css?v=1"><link rel="stylesheet" href="css/linkedin.css">
+<link rel="stylesheet" href="css/tinder.css?v=1"><link rel="stylesheet" href="css/app-store.css?v=1"><link rel="stylesheet" href="css/temporal.css?v=1"><link rel="stylesheet" href="css/app-visibility.css?v=2"><link rel="stylesheet" href="css/temporal-tools.css?v=1"><link rel="stylesheet" href="css/multi-devices.css?v=2"><link rel="stylesheet" href="css/editor-studio.css?v=1"><link rel="stylesheet" href="css/editor-viewport.css?v=1"></head><body>
 <script>if(new URLSearchParams(location.search).get('reader')==='1'){document.documentElement.classList.add('reader-mode');if(window.parent!==window)document.documentElement.classList.add('reader-embedded')}document.addEventListener('dragstart',e=>{if(e.target.closest?.('img,svg'))e.preventDefault()});</script>
 <div class="editor-bubbles" aria-hidden="true">
  <svg width="0" height="0"><defs><filter id="editor-bubble-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" result="goo"/><feBlend in="SourceGraphic" in2="goo"/></filter></defs></svg>
@@ -697,7 +701,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 <div class="ph">
 <button type="button" id="capture-launch" aria-haspopup="dialog" aria-controls="editor-capture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg><span>Tirar print</span></button>
 <div class="scr" id="scr">
-<div class="di"></div><div class="sb dark" id="statusbar"><span id="t1" style="color:#111!important;-webkit-text-fill-color:#111!important">2:31</span><span id="statusicons" style="color:#111!important"><svg data-status-icon width="18" height="12" viewBox="0 0 18 12"><rect fill="#111" y="8" width="3" height="4" rx="1"/><rect fill="#111" x="5" y="5.5" width="3" height="6.5" rx="1"/><rect fill="#111" x="10" y="3" width="3" height="9" rx="1"/><rect fill="#111" x="15" width="3" height="12" rx="1"/></svg><svg data-status-icon width="16" height="12" viewBox="0 0 16 12"><path fill="#111" d="M8 11.500 10.200 9a3.200 3.200 0 00-4.400 0zM3.600 6.700a6.600 6.600 0 018.800 0l1.300-1.500a8.600 8.600 0 00-11.400 0zM.9 3.700a10.500 10.500 0 0114.200 0L16 2.800a12.400 12.400 0 00-16 0z"/></svg><svg data-status-icon width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.500" fill="none" stroke="#111" opacity=".45"/><rect id="bf" x="2" y="2" width="19" height="9" rx="2" fill="#111"/><rect x="24" y="4.500" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>
+<div class="di"></div><div class="sb dark" id="statusbar"><span id="t1" class="status-time">2:31</span><span id="statusicons" class="status-icons"><svg class="status-signal" data-status-icon viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="7.75" width="3" height="4.25" rx="1" fill="currentColor"/><rect x="5" y="5.25" width="3" height="6.75" rx="1" fill="currentColor"/><rect x="10" y="2.75" width="3" height="9.25" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg class="status-wifi" data-status-icon viewBox="0 0 16 12" aria-hidden="true"><path fill="currentColor" d="M8 11.5c.8 0 1.6-.32 2.2-.94L8 8.1l-2.2 2.46c.6.62 1.4.94 2.2.94Zm4.5-4.36a6.6 6.6 0 0 0-9 0l1.24 1.38a4.76 4.76 0 0 1 6.52 0l1.24-1.38Zm2.52-2.82a10.53 10.53 0 0 0-14.04 0l1.18 1.32a8.76 8.76 0 0 1 11.68 0l1.18-1.32Z"/></svg><svg class="status-battery" data-status-icon viewBox="0 0 28 14" aria-hidden="true"><rect x=".75" y="1.25" width="22.5" height="11.5" rx="3.7" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".42"/><rect id="bf" x="2.5" y="3" width="20" height="8" rx="2.2" fill="currentColor"/><rect x="24.25" y="4.5" width="2.75" height="5" rx="1.25" fill="currentColor" opacity=".55"/></svg></span></div>
 <div id="story-banner" hidden role="status"></div><div class="home wp" id="hm"><div class="wgs" id="wg"></div><div class="grid" id="gr"></div><nav id="home-pages" aria-label="Páginas da tela inicial"></nav><div class="dock" id="dk"></div><div id="home-folder" hidden></div></div>
 <div class="lock wp" id="lk"><div class="d" id="ld"></div><div class="t" id="lt"></div><div class="nts" id="nts"></div>
 <div class="lk2">
@@ -796,9 +800,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 </dialog>
 <div class="pn">
 <div class="pc L"><header class="editor-panel-heading"><h1>Painel da história</h1><button type="button" id="editor-theme-toggle" class="g theme-switch" data-theme-toggle="fablyphone:editor-theme" aria-label="Modo escuro" aria-pressed="false"></button></header><p id="ctx"></p><a class="editor-reader-link" href="reader.html" target="_blank">Abrir Reader View</a><button type="button" id="editor-guide-launch" class="g" aria-haspopup="dialog" aria-controls="editor-guide">Como usar</button><button type="button" id="planner-launch" class="planner-launch" aria-haspopup="dialog" aria-controls="story-planner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3"/></svg>Planejamento da história</button><button type="button" id="narration-fallback" class="narration-entry" aria-haspopup="dialog" onclick="narrationOpen()">Narração interativa</button></div>
-<div class="pc notification-panel L"><details class="notification-details" id="generalDetails" open><summary class="notification-toggle"><span class="notification-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h2v4h-2"/></svg></span><span class="notification-toggle-title">Geral<small>Toque para abrir ou fechar</small></span><span class="notification-toggle-chevron" aria-hidden="true">⌄</span></summary><div class="notification-panel-content"><div class="panel-stack">
+<div class="pc L" data-global-panel="identity"><h2>Identidades</h2><p>Vincule personagens aos perfis sociais e Apple ID.</p><button type="button" class="g" onclick="IdentityUI.open()">Gerenciar identidades</button></div><div class="pc notification-panel L"><details class="notification-details" id="generalDetails" open><summary class="notification-toggle"><span class="notification-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h2v4h-2"/></svg></span><span class="notification-toggle-title">Geral<small>Toque para abrir ou fechar</small></span><span class="notification-toggle-chevron" aria-hidden="true">⌄</span></summary><div class="notification-panel-content"><div class="panel-stack">
   <div class="general-grid">
-    <label class="input-card"><b>Hora</b><input type="text" id="pt" placeholder="9:41" oninput="S.time=this.value;save();R()"></label>
+    <label class="input-card"><b>Hora</b><input type="text" id="pt" placeholder="9:41" onchange="TemporalTools.applySetting('time',this.value,'te-general-scope')"></label>
     <label class="input-card"><b>Data</b><input type="date" id="pd" onchange="setPhoneDate(this.value)"></label>
   </div>
   <div class="mini-panel">
@@ -838,7 +842,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 <label>Link da história selecionada<input type="text" id="shareLink" readonly placeholder="Clique em “Publicar e copiar link”"></label>
 <p id="shareStatus" aria-live="polite"></p><p class="m">Publicar envia uma cópia da história ao Firebase Firestore. O link é público e somente para leitura; após editar, publique novamente para gerar uma nova versão. Histórias locais continuam salvas neste navegador. Não publique informações privadas.</p><input type="file" id="impf" accept=".json,application/json" hidden onchange="importStory(this)"><p id="svs"></p></div>
 <div class="pc ps L" data-s="msg"><h2>Ações da conversa</h2><div id="mqa"></div></div>
-<div class="pc ps chat-apps-panel" data-s="home"><details class="chat-panel-details" id="chatPanelDetails"><summary class="notification-toggle chat-panel-toggle"><span class="notification-toggle-icon chat-panel-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3-.6L5 20l1.4-4.1A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="notification-toggle-title">Aplicativos<small>Escolha quais aparecem no iPhone</small></span><span class="notification-toggle-chevron" aria-hidden="true">⌄</span></summary><div class="chat-panel-content"><div id="chat-app-options" class="chat-app-options"></div><label class="chat-primary-label" for="chatPrimary">App principal no Dock<select id="chatPrimary" onchange="choosePrimaryChat(this.value)"></select></label><div class="chat-panel-preview" id="chat-app-preview" aria-live="polite"></div><button class="g" onclick="homeOrganizer()">Organizar tela inicial</button></div></details></div>
+<div class="pc ps chat-apps-panel" data-s="home"><details class="chat-panel-details" id="chatPanelDetails"><summary class="notification-toggle chat-panel-toggle"><span class="notification-toggle-icon chat-panel-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3-.6L5 20l1.4-4.1A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="notification-toggle-title">Aplicativos<small>Escolha quais aparecem no iPhone</small></span><span class="notification-toggle-chevron" aria-hidden="true">⌄</span></summary><div class="chat-panel-content"><div id="app-visibility-options"></div><label class="chat-primary-label" for="chatPrimary">App principal no Dock<select id="chatPrimary" onchange="choosePrimaryChat(this.value)"></select></label><div class="chat-panel-preview" id="chat-app-preview" aria-live="polite"></div><button class="g" onclick="homeOrganizer()">Organizar tela inicial</button></div></details></div>
 <div class="pc ps notification-panel" data-s="home"><details class="notification-details" id="passDetails"><summary class="notification-toggle"><span class="notification-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><span class="notification-toggle-title">Senha da tela de bloqueio<small>Toque para configurar</small></span><span class="notification-toggle-chevron" aria-hidden="true">⌄</span></summary><div class="notification-panel-content"><p>4 a 6 dígitos. Deixe vazio para desbloquear sem senha. Sem senha por padrão.</p><label>Senha<input type="text" inputmode="numeric" id="ppass" oninput="setPass(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();lockAfterPass()}"></label><p id="passStatus">Sem senha definida</p><button onclick="lockAfterPass()">Bloquear com esta senha</button></div></details></div>
 <div class="pc ps notification-panel L" data-s="home"><details class="notification-details" id="widgetsDetails"><summary class="notification-toggle"><span class="notification-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v5H4zM13 6h7v12h-7zM4 13h7v5H4z"/></svg></span><span class="notification-toggle-title">Widgets<small>Toque para abrir ou fechar</small></span><span class="notification-toggle-chevron" aria-hidden="true">⌄</span></summary><div class="notification-panel-content"><div class="panel-stack">
   <div class="weather-grid">
@@ -884,6 +888,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
  </div>
  <p>Edite posts e crie respostas na tela do próprio post.</p><div id="x-editor"></div>
 </div>
+<div class="pc ps td-editor-panel" data-s="td"><h2>Tinder</h2><div id="td-editor-list"></div></div>
+<div class="pc ps store-editor-panel" data-s="store"><h2>App Store</h2><p>Crie fichas fictícias, personalize aplicativos e simule downloads. Instalações pela loja valem a partir do dia em edição e preservam os dados.</p><button type="button" data-store-action="new" class="g">＋ Criar ficha fictícia</button><div id="store-editor-list"></div></div>
+<div class="pc ps" data-s="li"><h2>LinkedIn</h2><p>Crie perfis e histórias profissionais fictícias. Abra o perfil para adicionar experiências, formação, habilidades e certificados.</p><div class="panel-actions"><button type="button" data-panel-action="person" data-copy="Cargo, empresa, biografia e fotos" onclick="LinkedIn.profileForm()">Criar perfil</button><button type="button" data-panel-action="page" data-copy="Notícias, promoções e anúncios" onclick="LinkedIn.postForm()">Criar publicação</button><button type="button" data-panel-action="page" data-copy="Cargo, empresa e descrição" onclick="LinkedIn.jobForm()">Criar vaga</button><button type="button" data-panel-action="mail" data-copy="Eventos profissionais" onclick="LinkedIn.alertForm()">Criar notificação</button><button type="button" data-panel-action="mail" onclick="LinkedIn.messageForm()">Criar mensagem</button></div><div id="li-editor"></div></div>
 <div class="pc ps" data-s="ig"><h2>Perfis do Instagram</h2><p>Independentes dos personagens. Para postar, use o ＋ no topo do perfil.</p>
 <label>Seu perfil (dono do iPhone)<select id="meSel" onchange="S.meId=+this.value;save();R()"></select></label>
 <div id="pl2"></div>
@@ -905,7 +912,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
  <button type="button" data-panel-action="clock" data-copy="Adicione outra cidade ao relógio" onclick="addClk()">Novo relógio mundial</button><button type="button" data-panel-action="alarm" data-copy="Configure horário e nome" onclick="addAlarm()">Novo alarme</button></div></div>
 <div class="pc ps" data-s="pho"><h2>Photos</h2><label class="panel-photo-action">Adicionar fotos<input type="file" accept="image/*" multiple data-photo-picker onchange="addPh(this)"></label></div>
 <div class="pc ps" data-s="st"><h2>Dono do iPhone</h2><p>Aparece no topo de Settings. Tocar no cartão do perfil dentro do app também edita.</p>
-<label>Nome<input type="text" id="so_name" oninput="S.owner.name=this.value;save();R()"></label>
+<label>Nome<input type="text" id="so_name" oninput="CharacterIdentity.profileEdited(S.owner,{name:this.value});S.owner.name=this.value;save();R()"></label>
 <label class="panel-photo-action">Foto<input type="file" accept="image/*" data-photo-picker onchange="setOwnerPh(this)"></label>
 <label>Wi-Fi<input type="text" id="so_wifi" oninput="S.st.wifi=this.value;save();R()"></label>
 <label>Bluetooth<input type="text" id="so_bt" oninput="S.st.bt=this.value;save();R()"></label>
@@ -961,7 +968,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 </dialog>
 <dialog id="story-planner" aria-labelledby="planner-title">
  <header class="planner-header">
-  <div><span class="planner-kicker">Caderno da história</span><h2 id="planner-title">Planejamento da história</h2><p>Organize datas e personagens sem alterar o que aparece no iPhone.</p></div>
+  <div><span class="planner-kicker">Caderno da história</span><h2 id="planner-title">Planejamento da história</h2><p>Defina os dias da história. Ative a linha do tempo para editar o iPhone por dia; anotações e fichas continuam privadas.</p></div>
   <button type="button" class="planner-icon" id="planner-close" aria-label="Fechar planejamento" autofocus>×</button>
  </header>
  <div class="planner-layout">
@@ -972,15 +979,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
     <label>Data final<input type="date" id="planner-end" required></label>
     <button class="planner-primary" type="submit" id="planner-apply">Montar linha</button>
    </form>
-   <p id="planner-range-error" class="planner-error" role="alert" hidden></p>
-   <p id="planner-timeline-empty" class="planner-empty">Escolha o começo e o fim da história. Você pode anotar apenas os dias importantes.</p>
+   <div class="temporal-planner-info"><p id="temporal-planner-status"></p><button type="button" class="planner-primary" id="temporal-activate">Ativar linha do tempo</button><button type="button" class="planner-soft" id="temporal-edit-day" hidden>Editar iPhone neste dia</button></div><p id="planner-range-error" class="planner-error" role="alert" hidden></p>
+   <p id="planner-timeline-empty" class="planner-empty">Escolha o começo e o fim da história. A linha do tempo preserva o histórico e aplica mudanças a partir do dia editado.</p>
    <div id="planner-timeline-content" hidden>
     <div class="planner-toolbar">
      <div><strong id="planner-period"></strong><p id="planner-period-note"></p></div>
      <div class="planner-controls"><button type="button" id="planner-prev-days" class="planner-icon" aria-label="Dias anteriores">‹</button><button type="button" id="planner-next-days" class="planner-icon" aria-label="Próximos dias">›</button></div>
     </div>
     <div class="planner-rail" id="planner-days" role="group" aria-label="Dias da linha do tempo"></div>
-     <label class="planner-note" id="planner-day-card"><span id="planner-day-title"></span><textarea id="planner-day-note" rows="5" placeholder="O que aconteceu neste dia? Escreva os eventos, horários ou ideias que quiser lembrar."></textarea></label>
+     <label id="temporal-day-label-wrap" hidden> Título público do dia (opcional)<input id="temporal-day-label" type="text" maxlength="100" placeholder="Ex.: Um novo começo"></label><label class="planner-note" id="planner-day-card"><span id="planner-day-title"></span><textarea id="planner-day-note" rows="5" placeholder="O que aconteceu neste dia? Escreva os eventos, horários ou ideias que quiser lembrar."></textarea></label>
      <section class="story-ref-section" aria-labelledby="planner-ref-title">
       <div class="story-ref-heading"><div><h4 id="planner-ref-title">Referências deste dia</h4><p>Vincule registros já criados no iPhone, sem mudar suas datas.</p></div><button type="button" class="planner-soft" id="planner-add-reference">+ Adicionar referência</button></div>
       <div id="planner-refs"></div>
@@ -1006,7 +1013,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
    </div>
   </section>
  </div>
- <footer class="planner-footer">Salvo neste navegador e incluído no backup JSON. Não aparece no modo leitor nem no link publicado.</footer>
+ <footer class="planner-footer">As anotações, fichas e referências são privadas. Apenas os dias e o conteúdo do iPhone aparecem no modo leitor.</footer>
 </dialog>
 <dialog id="story-item-picker" class="story-connection-dialog" aria-labelledby="story-item-title">
  <header class="planner-header"><div><span class="planner-kicker">Conteúdo da história</span><h2 id="story-item-title">Escolher registro</h2><p id="story-item-hint"></p></div><button type="button" class="planner-icon" data-story-dialog-close aria-label="Fechar">×</button></header>
@@ -1035,15 +1042,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 <script src="js/message-audio.js"></script>
 <script src="js/imessage-ui.js?v=2"></script>
 <script src="js/whatsapp-ui.js?v=1"></script>
+<script src="js/linkedin.js"></script><script src="js/tinder-model.js?v=1"></script><script src="js/tinder.js?v=1"></script><script src="js/app-store-model.js?v=1"></script><script src="js/app-store.js?v=1"></script>
 <script src="js/weather-navigation.js"></script><script src="js/apple-music.js"></script>
+<script src="js/temporal-engine.js?v=3"></script><script src="js/character-identity.js"></script><script src="js/temporal-ui.js?v=2"></script><script src="js/temporal-story.js?v=4"></script><script src="js/temporal-tools.js?v=2"></script><script src="js/multi-device-model.js?v=1"></script><script src="js/multi-devices.js?v=2"></script><script src="js/character-identity-ui.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const readerMode=new URLSearchParams(location.search).get('reader')==='1';
-const K='iphone-story-v3',blank=()=>({time:'9:41',date:'Monday, November 16',wx:'{City}, 20, Sunny, 24, 14',cal:'{Event}|{time}\n{Event}|{time}',wpH:'',wpL:'',chars:[],chats:[],waChats:[],kaChats:[],chatApps:{enabled:['msg'],primary:'msg'},appVisibility:null,ytChannels:[],ytVideos:[],walletCards:[],xProfiles:[],xPosts:[],mails:[],searches:[],places:[],mapPins:[],clocks:[],photos:[],igDms:[],profiles:[],posts:[],notifs:[],notes:[],owner:{name:'{your name}',photo:''},st:{wifi:'{network}',bt:'On',batt:'88',air:0},calls:[],scriptedCalls:[],events:[],meId:0,pass:'',ord:'desc',wxl:'Today|sun|12|21\nMon|partly|11|19\nTue|rain|10|16\nWed|rain|9|14\nThu|cloud|8|15\nFri|sun|8|17\nSat|sun|9|18\nSun|sun|10|20\nMon|partly|11|19\nTue|rain|10|16'});
+const K='iphone-story-v3',blank=()=>({tdProfiles:[],tdMatches:[],tdSwipes:[],tdOwner:null,tdSettings:{theme:'light',plan:'free',city:'',distance:50},time:'9:41',date:'Monday, November 16',wx:'{City}, 20, Sunny, 24, 14',cal:'{Event}|{time}\n{Event}|{time}',wpH:'',wpL:'',chars:[],chats:[],waChats:[],kaChats:[],chatApps:{enabled:['msg'],primary:'msg'},appVisibility:null,storeCatalog:[],storeHistory:[],storeDownloads:[],storeUpdates:[],liProfiles:[],liPosts:[],liJobs:[],liAlerts:[],liMessages:[],liOwner:null,ytChannels:[],ytVideos:[],walletCards:[],xProfiles:[],xPosts:[],mails:[],searches:[],places:[],mapPins:[],clocks:[],photos:[],igDms:[],profiles:[],posts:[],notifs:[],notes:[],owner:{name:'{your name}',photo:''},st:{wifi:'{network}',bt:'On',batt:'88',air:0},calls:[],scriptedCalls:[],events:[],meId:0,pass:'',ord:'desc',wxl:'Today|sun|12|21\nMon|partly|11|19\nTue|rain|10|16\nWed|rain|9|14\nThu|cloud|8|15\nFri|sun|8|17\nSat|sun|9|18\nSun|sun|10|20\nMon|partly|11|19\nTue|rain|10|16'});
 const demo=()=>({...blank(),chars:[{id:1,name:'Mom',photo:''},{id:2,name:'Luna Dias',photo:''},{id:3,name:'Alex',photo:''}],chats:[{id:1,mem:[1],name:'',t:'2:20 PM',msgs:[{m:2,t:'Today 2:18 PM'},{m:0,s:1,t:'Did you eat lunch yet?'},{m:1,t:'Not yet, Mom'},{m:0,s:1,t:'Eat something! ❤️'}]}],mails:[{from:'Apple',subj:'Your receipt from Apple',body:'Thank you for your purchase. Your payment was processed successfully.',time:'Today',r:0},{from:'Netflix',subj:'New sign-in detected',body:'A new sign-in to your account was detected. Please review your account activity.',time:'10/22/2026',r:1}],searches:['how to forget someone','pizza near me'],places:['Home','Central Café'],clocks:[{city:'Seoul',off:0},{city:'São Paulo',off:-12}],profiles:[{id:1,user:'luna.dias',name:'Luna Dias',bio:'Sunday person ☀️',fol:'1,204',fng:'312',photo:'',story:''}],posts:[{pid:1,cap:'Perfect Sunday ☀️',likes:1234,when:'2 hours ago',img:'',liked:0,saved:0,comments:[{pid:1,text:'obsessed with this day'}]}],notifs:[{app:'rem',title:'Mom’s Birthday 🎂',body:'January 12 · in 51 days',time:'now'}],notes:[{id:1,title:'Grocery list',body:'Milk, eggs, flowers for Mom',grp:'Pinned',rd:'Saturday',hd:'November 21, 2026 at 6:10 PM'},{id:2,title:'Birthday ideas',body:'Cake, decorations, playlist',grp:'Today',rd:'2:20',hd:'November 22, 2026 at 2:20 PM'}],calls:[{name:'Alex 💞',sub:'mobile',time:'2:36 PM',dir:'out',n:1},{name:'Alex 💞',sub:'mobile',time:'2:35 PM',dir:'miss',n:1},{name:'Mom',sub:'mobile',time:'Yesterday',dir:'in',n:1},{name:'Alex 💞',sub:'mobile',time:'Thursday',dir:'out',n:3}],events:[{id:1,y:2026,m:10,d:27,title:'🎂 Alex’s birthday',time:'All-day',c:'#ff9500'},{id:2,y:2026,m:10,d:27,title:'Birthday dinner',time:'7 PM',c:'#af52de'},{id:3,y:2026,m:10,d:22,title:'Groceries',time:'11 AM',c:'#af52de'}]});
 const template=()=>{const t=new Date(2026,10,16,9,41).getTime();return{...blank(),chars:[{id:1,name:'{Contact name}',photo:''}],chats:[{id:1,mem:[1],name:'',base:t-60000,cursor:t+60000,msgs:[{m:0,s:1,t:'{Their message}',ts:t-60000},{m:1,t:'{Your message}',ts:t}]}],mails:[{from:'{Sender}',subj:'{Subject}',body:'{Email message}',r:0}],searches:['{Search term}'],places:['{Place}'],clocks:[{city:'{City}',off:0}],profiles:[{id:1,user:'{username}',name:'{Display name}',bio:'{Bio}',link:'',fol:'0',fng:'0',photo:'',story:''}],posts:[{pid:1,cap:'{Post caption}',likes:0,img:'',imgs:[],liked:0,saved:0,comments:[],ci:0}],notifs:[{app:'msg',title:'{Notification title}',body:'{Notification text}',time:'now'}],notes:[{id:1,title:'{Note title}',body:'{Note text}',pin:false}],calls:[{name:'{Contact name}',sub:'mobile',dir:'in',n:1}],events:[{id:1,y:2026,m:10,d:16,title:'{Event title}',time:'{time}',c:'#af52de'}],meId:1}};
 let S=template();
-const save=()=>{if(readerMode||!booted)return;S._upd=Date.now();persist()};
+const save=()=>{if(readerMode||!booted)return;CharacterIdentity.sync(S);S._upd=Date.now();persist()};
 let cur=null,cid=null,mid=null,who=0,ed=false,locked=true,pop=false,igv=null,sty=null,cas=0,nview=0,nid=null,cinfo=false;
 let appCloseTimer;
 let messengerFilter='all',messengerSearch='',messengerTab='chats';
@@ -1074,6 +1083,7 @@ function storyCalendarDate(year,month,day,hours=0,minutes=0){
 }
 function setPhoneDate(value){
 if(readerMode||!value)return;
+if(TemporalStory.isActive()){TemporalStory.jump(value);const input=$('#pd');if(input)input.value=TemporalStory.requestDate();return;}
 const [year,month,day]=value.split('-').map(Number);
 const date=storyCalendarDate(year,month-1,day);
 if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return;
@@ -1088,7 +1098,7 @@ const day=+(S.date.match(/\d+/)||[0])[0];
 if(monthIndex<0||!day)return '';
 return `${String(storyYear()).padStart(4,'0')}-${String(monthIndex+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 }
-const OFFICIAL_ICON={
+const OFFICIAL_ICON={td:'Tinder.svg',store:'AppStore-clean.png',li:'LinkedIn.svg',
  msg:'com.apple.MobileSMS-large.png',mail:'com.apple.mobilemail-large.png',saf:'com.apple.mobilesafari-large.png',
  map:'com.apple.Maps-large.png',clk:'com.apple.mobiletimer-large.png',nt:'com.apple.mobilenotes-large.png',
  wx:'com.apple.weather-large.png',st:'com.apple.Preferences-large.png',ph:'com.apple.mobilephone-large.png',
@@ -1097,8 +1107,8 @@ const OFFICIAL_ICON={
 };
 const iconOf=k=>{if(k==='find')return '<img src="./assets/iphone-icons/FindMy.svg" alt="" style="width:100%;height:100%">';if(k=='cal'){const d=dparts();return P(`<rect width="60" height="60" fill="#fff"/><text x="30" y="16" text-anchor="middle" font-size="10" font-weight="600" fill="#ff3b30" font-family="-apple-system,Helvetica,Arial,sans-serif">${esc(d.wd)}</text><text x="30" y="49" text-anchor="middle" font-size="35" font-weight="300" fill="#000" font-family="-apple-system,Helvetica,Arial,sans-serif">${esc(d.day)}</text>`)}return OFFICIAL_ICON[k]?`<img alt="" draggable="false" style="width:100%;height:100%;display:block;border-radius:13.5px;object-fit:cover" src="./assets/iphone-icons/${OFFICIAL_ICON[k]}">`:ICON[k]};
 const CHAT_APP_NAMES={msg:'Messages',wa:'WhatsApp',ka:'KakaoTalk'};
-const FN={find:'Find My',yt:'YouTube',wallet:'Wallet',bar:'Bank',x:'Twitter',ig:'Instagram',pho:'Photos',mail:'Mail',cal:'Calendar',clk:'Clock',nt:'Notes',wx:'Weather',st:'Settings',map:'Maps',ph:'Phone',saf:'Safari',msg:'Messages',wa:'WhatsApp',ka:'KakaoTalk',mu:'Music',rem:'Reminders'};
-const LIVE=['mu','find','yt','wallet','bar','x','wx','st','ph','cal','nt','msg','wa','ka','mail','saf','map','clk','pho','ig'];
+const FN={td:'Tinder',store:'App Store',li:'LinkedIn',find:'Find My',yt:'YouTube',wallet:'Wallet',bar:'Bank',x:'Twitter',ig:'Instagram',pho:'Photos',mail:'Mail',cal:'Calendar',clk:'Clock',nt:'Notes',wx:'Weather',st:'Settings',map:'Maps',ph:'Phone',saf:'Safari',msg:'Messages',wa:'WhatsApp',ka:'KakaoTalk',mu:'Music',rem:'Reminders'};
+const LIVE=['td','store','li','mu','find','yt','wallet','bar','x','wx','st','ph','cal','nt','msg','wa','ka','mail','saf','map','clk','pho','ig'];
 const cell=(k,l=1)=>{const n=k=='mail'?S.mails.filter(m=>!m.r).length:k=='ph'?S.calls.filter(c=>c.dir=='miss').length:['msg','wa','ka'].includes(k)?activeChatsFor(k).filter(c=>c.unread).length:0;return `<div ${LIVE.includes(k)?`onclick="go('${k}',this.querySelector('.ic'))"`:''}><div class="ap"><div class="ic">${iconOf(k)}</div>${n?`<span class="bg">${n}</span>`:''}</div>${l?FN[k]:''}</div>`};
 const I=(d,s=24,f='none',c='#000',w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const BK=I('<path d="M15 5l-7 7 7 7"/>',26,'none','#0a84ff',2.4);
@@ -1118,12 +1128,13 @@ const del=(a,i)=>{
 };
 function go(a,el,prepare){const app=$('#app');if(a&&!visibleApps().includes(a))return;clearTimeout(appCloseTimer);if(a)homeCloseFolder();
 if(a){if(!visibleApps().includes(a))return;if(a==='map'||a==='find'){if(cur!==a){locationPick=null;mapPinMode=false;mapPinMove=null;if(onlineMap||mapStarting)disposeOnlineMap();}if(cur!==a&&$('#app').querySelector('#vectorMap'))$('#app').innerHTML='';globeMode=false;if(a==='map')applyMapStart();else{[globeLon,globeLat]=storyLocation();mZoom=20}mSelected=-1;mapQuery='';globeOpen=false;}if(a==='saf'){academicView='start';newsPage=null}if(a==='wallet')walletSelected=-1;if(a==='bar'){barclaysShowAll=false;barclaysSearchOpen=false;barclaysQuery=''}if(a==='yt'){ytTab='home';ytIndex=-1;ytQuery='';ytPlaying=false}if(a==='x'){xTab='home';xDetail=null;xQuery='';}if(isMessenger(a)){messengerSearch='';messengerTab='chats';messengerFilter='all'}cur=a;cid=mid=igv=sty=null;nview=1;nid=null;cmo=null;cinfo=false;cy_=YR;cedit=false;cflt=0;if(el){const r=el.getBoundingClientRect(),s=$('#scr').getBoundingClientRect();app.style.transformOrigin=`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`}
- if(a==='ph')PhoneApp.reset();if(a==='x')xReset();if(prepare)prepare();app.className='pre on';R();void app.offsetWidth;app.classList.remove('pre');$('#hm').classList.add('away')}
+ if(a==='td')Tinder.reset();if(a==='store')AppStore.reset();if(a==='li')LinkedIn.reset();if(a==='ph')PhoneApp.reset();if(a==='x')xReset();if(prepare)prepare();app.className='pre on';R();void app.offsetWidth;app.classList.remove('pre');$('#hm').classList.add('away')}
 else if(cur){app.classList.add('pre');$('#hm').classList.remove('away');appCloseTimer=setTimeout(()=>{cur=null;R()},360)}}
 function lockIt(){clearTimeout(appCloseTimer);cur=null;cid=null;cinfo=false;$('#app').classList.remove('on');$('#hm').classList.remove('away');locked=true;pin='';$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset();pdots2();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();R()}
 function img(file,max=700){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};i.src=fr.result};fr.readAsDataURL(file)})}
 function cropRatio(key=''){const k=String(key||'').toLowerCase();
 if(k==='wph'||k==='wpl'||k==='wallpaper'||k==='wp')return 370/824;
+if(k==='screens')return 9/19.5;
  if(k==='s'||k==='story'||k==='i'||k==='cover'||k==='vmposter'||k==='ighighlight')return 9/16;
 if(k==='image'||k==='ytthumb')return 16/9;if(k==='ytbanner')return 3/1;if(k==='banner')return 2.5;
 if(k==='imgs'||k==='post'||k==='carousel')return 4/5;
@@ -1151,13 +1162,13 @@ function form(title,fs,ok,host='#md',existing={},afterSave){
  }
  if(preview)updatePreview=mountFormPreview(panel,preview,readForm);
  ChatTime.mount(panel);
- okb.onclick=async()=>{const invalid=panel.querySelector('.chat-time input:invalid');if(invalid){invalid.reportValidity();return}okb.disabled=true;try{if(await ok(readForm())===false){okb.disabled=false;return}await closeEditorForm(m,panel);save();R();afterSave?.()}catch(e){okb.disabled=false;console.error('Form submission failed:',e)}};
+ okb.onclick=async()=>{for(const [f,e] of fields){if(e&&['datetime-local','chat-time'].includes(f.t)&&!TemporalStory.validateDate(e.value)){alert(SiteLanguage.text('Selecione o dia correspondente na linha do tempo antes de criar um registro futuro.','Select the corresponding day in the timeline before creating a future record.'));return}}const invalid=panel.querySelector('.chat-time input:invalid');if(invalid){invalid.reportValidity();return}okb.disabled=true;try{if(await ok(readForm())===false){okb.disabled=false;return}await closeEditorForm(m,panel);save();R();afterSave?.()}catch(e){okb.disabled=false;console.error('Form submission failed:',e)}};
  m.style.display='flex';
  return m;
 }
 const charOpts=()=>S.chars.map(c=>({v:c.id,l:c.name}));
 /* Painel */
-async function setWp(k,inp){if(readerMode)return;const story=S;const [photo]=await cropPhotoSelection(inp,370/824);if(photo&&S===story){S[k]=photo;save();R()}}
+async function setWp(k,inp){if(readerMode)return;const story=S;const [photo]=await cropPhotoSelection(inp,370/824);if(photo&&S===story){TemporalTools.applySetting(k,photo,'te-wallpaper-scope')}}
 async function addChar(){const n=$('#cn').value.trim();if(!n)return;const f=$('#cp').files[0];S.chars.push({id:Date.now(),name:n,photo:f?await img(f,320):''});$('#cn').value='';$('#cp').value='';save();R()}
 async function addProf(){const u=$('#iu').value.trim().replace(/\s+/g,'.').toLowerCase();if(!u)return;const g=s=>$(s).files[0];S.profiles.push({id:Date.now(),user:u,name:$('#in').value.trim()||u,bio:$('#ib').value,link:$('#il').value,fol:$('#ig1').value||'0',fng:$('#ig2').value||'0',photo:g('#ip')?await img(g('#ip'),320):'',story:g('#is')?await img(g('#is')):''});['iu','in','ib','il'].forEach(k=>$('#'+k).value='');$('#ip').value=$('#is').value='';save();R()}
 function addNot(){if(readerMode)return;const title=$('#ntt'),n=notificationDraft();if(!n.title){title.setCustomValidity(SiteLanguage.text('Escreva um título para a notificação.','Enter a title for the notification.'));title.reportValidity();return}S.notifs.push({...n,createdAt:Date.now()});title.value=$('#nb').value=$('#notification-contact').value=$('#notification-title-contact').value='';save();R()}
@@ -1425,8 +1436,8 @@ function vIgDm(id){
  }).join('');
  return `<div class="ig-dm-head"><a onclick="igv={t:'inbox'};R()">${BK}</a><div class="ig-dm-person" onclick="igv={t:'prof',id:${id}};R()">${avp(p,32)}<b>${esc(p.user)}</b></div><span>ⓘ</span></div><div class="bd ig-chat-scroll" id="ig-chat-scroll"><div class="ig-chat-intro">${avp(p,78)}<strong>${esc(p.user)}</strong><small>${esc(p.name)}</small><button onclick="igv={t:'prof',id:${id}};R()">View profile</button></div>${messages}</div><div class="ig-chat-compose"><button onclick="igComposePhoto()" title="Photo">${I('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3"/>',23)}</button><input id="ig-dm-input" placeholder="Message..." onkeydown="if(event.key==='Enter'){event.preventDefault();igSend(${id})}"><button class="ig-send" onclick="igSend(${id})">Send</button><button onclick="igIncoming(${id})" title="Add message from ${esc(p.user)}">＋</button></div>`;
 }
-function igSend(id){if(readerMode)return;const el=$('#ig-dm-input');const text=el?.value.trim();if(!text)return;igThread(id).msgs.push({mine:true,text,time:S.time});save();R();igScrollChat()}
-function igIncoming(id){if(readerMode)return;const text=prompt('Message from @'+pf(id).user);if(!text?.trim())return;igThread(id).msgs.push({mine:false,text:text.trim(),time:S.time});save();R();igScrollChat()}
+function igSend(id){if(readerMode)return;const el=$('#ig-dm-input');const text=el?.value.trim();if(!text)return;igThread(id).msgs.push({mine:true,text,time:S.time,ts:nowTs()});save();R();igScrollChat()}
+function igIncoming(id){if(readerMode)return;const text=prompt('Message from @'+pf(id).user);if(!text?.trim())return;igThread(id).msgs.push({mine:false,text:text.trim(),time:S.time,ts:nowTs()});save();R();igScrollChat()}
 function igMsgAction(id,i){
  if(readerMode||!confirm('Delete this message?'))return;
  const chat=igThread(id),items=chat.msgs;
@@ -1493,8 +1504,8 @@ return (sty?vSty():'')+`<div class="igh"><span class="ig-logo"><img src="./asset
 
 function vSty(){const p=pf(sty);return `<div class="sv" onclick="sty=null;R()"><div class="pg"><i></i></div><div class="sh">${avp(p,32)}${esc(p.user)}</div><div class="si" style="background-image:url(${p.story})"></div></div>`}
 const YL='#e5a400',NG=['Pinned','Today','Yesterday','Previous 7 Days','Previous 30 Days'];
-const CTX={mu:'Music',find:'Find My',yt:'YouTube',wallet:'Wallet',bar:'Bank',x:'Twitter',home:'Tela inicial e bloqueio',msg:'Messages',wa:'WhatsApp',ka:'KakaoTalk',mail:'Mail',saf:'Safari',map:'Maps',clk:'Clock',pho:'Photos',ig:'Instagram',nt:'Notes',st:'Settings',ph:'Phone',cal:'Calendar',wx:'Weather'};
-function panelSync(){const c=cur||'home';document.querySelectorAll('.ps').forEach(e=>e.style.display=e.dataset.s==c||(['wa','ka'].includes(c)&&e.dataset.s==='msg')?'':'none');const en=SiteLanguage.lang==='en';$('#ctx').textContent=(en?'Editing: ':'Editando: ')+(en&&c==='home'?'Home and Lock Screen':CTX[c]);$('#narration-fallback').hidden=isMessenger(c);const ac=$('#acFavorite');if(ac)ac.checked=academicData().favorite;const nf=$("#newsFavorite");if(nf)nf.checked=newsData().favorite;barclaysEditor();window.EditorPanelList?.sync(c)}
+const CTX={td:'Tinder',store:'App Store',li:'LinkedIn',mu:'Music',find:'Find My',yt:'YouTube',wallet:'Wallet',bar:'Bank',x:'Twitter',home:'Tela inicial e bloqueio',msg:'Messages',wa:'WhatsApp',ka:'KakaoTalk',mail:'Mail',saf:'Safari',map:'Maps',clk:'Clock',pho:'Photos',ig:'Instagram',nt:'Notes',st:'Settings',ph:'Phone',cal:'Calendar',wx:'Weather'};
+function panelSync(){const c=cur||'home';document.querySelectorAll('.ps').forEach(e=>e.style.display=e.dataset.s==c||(['wa','ka'].includes(c)&&e.dataset.s==='msg')?'':'none');const en=SiteLanguage.lang==='en';$('#ctx').textContent=(en?'Editing: ':'Editando: ')+(en&&c==='home'?'Home and Lock Screen':CTX[c]);$('#narration-fallback').hidden=isMessenger(c);const ac=$('#acFavorite');if(ac)ac.checked=academicData().favorite;const nf=$("#newsFavorite");if(nf)nf.checked=newsData().favorite;barclaysEditor();LinkedIn.panel();AppStore.panel();Tinder.panel();window.EditorPanelList?.sync(c)}
 function addSearchP(){if(readerMode)return;const v=$('#ps1').value.trim();if(v){S.searches.unshift(v);$('#ps1').value='';save();R()}}
 function addPlaceP(){if(readerMode)return;const v=$('#pp1').value.trim();if(v){S.places.unshift(v);$('#pp1').value='';save();R()}}
 const hdate=()=>`${S.date.split(',').slice(1).join(',').trim()}, 2026 at ${S.time}`;
@@ -1509,7 +1520,7 @@ function delN(id){
  if(nid==id){nid=null;nview=1}save();R();
 }
 function nin(k,v){if(readerMode)return;const n=cn_();if(n){n[k]=v;save()}}
-function nset(k,v){if(readerMode)return;const n=cn_();if(n){n[k]=v;save();R()}}
+function nset(k,v){if(readerMode)return;const n=cn_();if(n){if(k==='ts'&&!TemporalStory.validateDate(toL(v))){alert(SiteLanguage.text('Selecione o dia correspondente na linha do tempo.','Select the corresponding day in the timeline.'));$('#ntsIn').value=toL(n.ts);return}n[k]=v;save();R()}}
 const ar=e=>{if(e){e.style.height='auto';e.style.height=Math.max(300,e.scrollHeight)+'px'}};
 function noteSync(){const n=cur=='nt'&&nview==2?cn_():null;if(cur=='nt'&&nview==2)ar($('#nbd'));$('#nfields').style.display=n?'flex':'none';$('#nhint').style.display=n?'none':'';if(n)for(const [i,k] of [['nsec','grp'],['nrd','rd'],['nhd','hd']])if(document.activeElement.id!=i)$('#'+i).value=n[k]}
 function vNotes(){const cnt=S.notes.length;
@@ -1528,9 +1539,9 @@ const CHV=I('<path d="M9 5l7 7-7 7"/>',14,'none','#c4c4c7',2.4);
 function evW(){const T=tod(),year=storyYear(),te=S.events.filter(e=>e.y==year&&e.m==T.m&&e.d==T.d).slice(0,2).map(e=>[e.title,e.time]),it=te.length?te:S.cal.split('\n').filter(Boolean).slice(0,2).map(l=>l.split('|'));return it.map(q=>`<div class="ev">${esc(q[0])}<small>${esc(q[1]||'All-day')}</small></div>`).join('')}
 function extraSync(){const f=[['so_name',S.owner.name],['so_wifi',S.st.wifi],['so_bt',S.st.bt],['so_batt',S.st.batt]];for(const [i,v] of f)if(document.activeElement.id!=i)$('#'+i).value=v;
 $('#meSel').innerHTML=S.profiles.map(p=>`<option value="${p.id}">@${esc(p.user)}</option>`).join('');if(me())$('#meSel').value=me().id;
-$('#bf').setAttribute('width',Math.max(2,19*(+S.st.batt||0)/100))}
-async function setOwnerPh(input){if(readerMode)return;const story=S;const [photo]=await cropPhotoSelection(input,1,320);if(photo&&S===story){S.owner.photo=photo;save();R()}}
-function editOwner(){form('Apple ID',[{k:'name',l:'Name',v:S.owner.name},{k:'photo',l:'Photo',t:'file'}],v=>{S.owner.name=v.name||S.owner.name;if(v.photo)S.owner.photo=v.photo},'#md',S.owner)}
+$('#bf').setAttribute('width',20*Math.max(0,Math.min(100,Number(S.st.batt)||0))/100)}
+async function setOwnerPh(input){if(readerMode)return;const story=S;const [photo]=await cropPhotoSelection(input,1,320);if(photo&&S===story){CharacterIdentity.profileEdited(S.owner,{photo});S.owner.photo=photo;save();R()}}
+function editOwner(){form('Apple ID',[{k:'name',l:'Name',v:S.owner.name},{k:'photo',l:'Photo',t:'file'}],v=>{CharacterIdentity.profileEdited(S.owner,v);S.owner.name=v.name||S.owner.name;if(v.photo)S.owner.photo=v.photo},'#md',S.owner)}
 /* Settings */
 const g=(d,f)=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="${f?'#fff':'none'}" stroke="${f?'none':'#fff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function vSet(){const o=S.owner,s=S.st;
@@ -1564,7 +1575,7 @@ return `<div class="nv" style="color:${R_}"><a>${I('<path d="M15 5l-7 7 7 7"/>',
 /* Instagram: profile */
 function editProf(id){
  if(readerMode)return;const p=pf(id);
- form('Edit profile',[{k:'name',l:'Name',v:p.name},{k:'user',l:'Username',v:p.user},{k:'bio',l:'Bio (multiple lines allowed)',t:'area',v:p.bio},{k:'link',l:'Link',v:p.link||''},{k:'fol',l:'Followers',v:p.fol},{k:'fng',l:'Following',v:p.fng},...InstagramProfile.fields(p),{k:'photo',l:'Change photo',t:'file'}],({photo,private:locked,...v})=>Object.assign(p,{...v,private:locked==='yes',photo:photo||p.photo}),'#md',p);
+ form('Edit profile',[{k:'name',l:'Name',v:p.name},{k:'user',l:'Username',v:p.user},{k:'bio',l:'Bio (multiple lines allowed)',t:'area',v:p.bio},{k:'link',l:'Link',v:p.link||''},{k:'fol',l:'Followers',v:p.fol},{k:'fng',l:'Following',v:p.fng},...InstagramProfile.fields(p),{k:'photo',l:'Change photo',t:'file'}],({photo,private:locked,...v})=>{CharacterIdentity.profileEdited(p,{name:v.name,photo});Object.assign(p,{...v,private:locked==='yes',photo:photo||p.photo})},'#md',p);
 }
 function vProf(id){return InstagramProfile.render(id)}
 /* ---- v6: time hierarchy, passcode, replies, carousel ---- */
@@ -1594,8 +1605,8 @@ S.v6=1;save()}
 /* Messages */
 const cts=c=>{let x=c.base||nowTs();c.msgs.forEach(m=>{if(m.ts&&m.m!=2)x=m.ts;else if(m.m==2&&m.ts)x=m.ts});return x};
 function addChat(){form('New Message',[{k:'m',l:'Personagens existentes',t:'chk',o:charOpts()},{k:'names',l:'Figurantes temporários (separados por vírgula)'},{k:'photos',l:'Fotos dos figurantes',t:'file',m:1},{k:'n',l:'Nome do grupo'}],v=>{const selected=(v.m||[]).map(Number),names=(v.names||'').split(',').map(s=>s.trim()).filter(Boolean),photos=v.photos||[],extras=[];names.forEach((name,i)=>extras.push({id:-((Date.now()+i+1)),name,photo:photos[i]||''}));const mem=[...selected,...extras.map(p=>p.id)];if(!mem.length)return;const id=Date.now();activeChatsFor(cur).unshift({id,mem,name:v.n&&mem.length>1?v.n:'',extras,base:nowTs(),cursor:nowTs(),unread:false,msgs:[]});cid=id;who=0})}
-function chatCursor(c){if(c.cursor)return c.cursor;return cts(c)}
-function send(){if(readerMode)return;const i=$('#mi'),c=activeChatsFor(cur).find(x=>x.id==cid);if(!i.value.trim())return;const s=snd(c)[who%snd(c).length];const ts=chatCursor(c);c.msgs.push({... (s.id?{m:0,s:s.id,t:i.value,ts}:{m:1,t:i.value,ts}),...IMessageUI.consume(c)});c.cursor=ts+60000;pop=true;save();R();$('#mi').focus()}
+function chatCursor(c){return TemporalStory.cursor(c.cursor||cts(c))}
+function send(){if(readerMode)return;const i=$('#mi'),c=activeChatsFor(cur).find(x=>x.id==cid);if(!i.value.trim())return;const s=snd(c)[who%snd(c).length];const ts=chatCursor(c);c.msgs.push({... (s.id?{m:0,s:s.id,t:i.value,ts}:{m:1,t:i.value,ts}),...IMessageUI.consume(c)});MultiDevices.message(cur,c,c.msgs.at(-1));c.cursor=ts+60000;pop=true;save();R();$('#mi').focus()}
 function addTime(){chatTimeForm()}
 function editTime(i){chatTimeForm(i)}
 function chatTimeForm(index){
@@ -1654,8 +1665,8 @@ const same=(a,b)=>a&&b&&a.m==b.m&&a.s==b.s;
  <div class="ios-msg-footer">${IMessageUI.composer(c)}<div class="ios-glass-menu" id="ios-msg-appstrip" hidden><button type="button" onclick="msgGlassPick(false)">${I('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 4 4-5 4 4"/>',23,'none','currentColor')}<span>Photos</span></button><button type="button" data-im-pick-group>${IMessageUI.photosIcon()}<span>Photo group</span></button><button type="button" onclick="msgGlassPick(true)">${chatOnceIcon()}<span>View once</span></button>${MessageAudio.composer(true)}</div><div class="cmp"><button class="pl" type="button" aria-label="Attachments" aria-expanded="false" onclick="msgToggleApps()">${I('<path d="M12 4v16M4 12h16"/>',24,'none','currentColor',2.1)}</button><div class="pill"><input id="mi" placeholder="iMessage" aria-label="Mensagem" oninput="msgGlassInput(this)" onkeydown="if(event.key==='Enter')send()">${MessageAudio.composer()}<button class="ios-glass-send" hidden onclick="send()" aria-label="Enviar mensagem">${I('<path d="M12 19V5m-6 6 6-6 6 6"/>',20,'none','currentColor',2.4)}</button></div></div></div>`}
 return IMessageUI.inbox()}
 /* Mail */
-const mailF=(m={})=>[{k:'from',l:'From',v:m.from||''},{k:'subj',l:'Subject',v:m.subj||''},{k:'ts',l:'Date & time',t:'datetime-local',v:toL(m.ts||nowTs())},{k:'body',l:'Message',t:'area',v:m.body||''},{k:'r',l:'Status',t:'sel',v:m.r?1:0,o:[{v:0,l:'Unread'},{v:1,l:'Read'}]}];
-const mailU=(v)=>({from:v.from,subj:v.subj,body:v.body,ts:fromL(v.ts),r:+v.r});
+const mailF=(m={})=>[{k:'sender',l:SiteLanguage.text('Personagem remetente (opcional)','Sender character (optional)'),t:'sel',v:m.sender||'',o:[{v:'',l:SiteLanguage.text('Remetente personalizado','Custom sender')},...S.chars.map(c=>({v:c.id,l:c.name+(c.email?' · '+c.email:'')}))]},{k:'from',l:SiteLanguage.text('Remetente (nome ou e-mail)','From (name or email)'),v:m.from||''},{k:'subj',l:'Subject',v:m.subj||''},{k:'ts',l:'Date & time',t:'datetime-local',v:toL(m.ts||nowTs())},{k:'body',l:'Message',t:'area',v:m.body||''},{k:'r',l:'Status',t:'sel',v:m.r?1:0,o:[{v:0,l:'Unread'},{v:1,l:'Read'}]}];
+const mailU=(v)=>{const c=CharacterIdentity.person(S,v.sender);return {from:v.from.trim()||(c?c.email||c.name:''),sender:c?.id||'',subj:v.subj,body:v.body,ts:fromL(v.ts),r:+v.r}};
 function addMail(){form('New Email',mailF(),v=>S.mails.push(mailU(v)))}
 function editMail(i){const m=S.mails[i];form('Edit Email',mailF(m),v=>Object.assign(m,mailU(v)))}
 function vMail(){if(mid!==null&&S.mails[mid]){const m=S.mails[mid];return nv(`<a onclick="mid=null;R()">${BK} Inbox</a>`,`<a onclick="editMail(${mid})">Edit</a>`)+`<div class="bd"><div class="r2" style="cursor:default">${av({name:m.from},44)}<div class="x"><div class="l1"><b>${esc(m.from)}</b><em>${esc(fMail(m.ts))}</em></div><p>To: Me · ${esc(fFull(m.ts))}</p></div></div><div class="mb2"><h3>${esc(m.subj)}</h3><p style="white-space:pre-wrap;line-height:1.45;font-size:16px">${esc(m.body)}</p></div></div><div class="mt"><a onclick="del('mails',mid);mid=null;R()">${I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',24,'none','#0a84ff')}</a>${I('<path d="M3 7h7l2 2h9v10H3z"/>',24,'none','#0a84ff')}${I('<path d="M10 8L4 13l6 5v-3c5 0 8 1 10 4-1-5-4-8-10-8z"/>',24,'none','#0a84ff')}<a onclick="addMail()">${CMP}</a></div>`}
@@ -1663,7 +1674,7 @@ mid=null;return nv(`<a>${BK} Mailboxes</a>`,'<a>Edit</a>')+'<div class="lg">Inbo
 /* Phone */
 const callF2=(c={})=>[{k:'name',l:'Name',v:c.name||''},{k:'sub',l:'Label',v:c.sub||'mobile'},{k:'ts',l:'Date & time',t:'datetime-local',v:toL(c.ts||nowTs())},{k:'dir',l:'Type',t:'sel',v:c.dir||'in',o:[{v:'in',l:'Incoming'},{v:'out',l:'Outgoing'},{v:'miss',l:'Missed'}]},{k:'n',l:'Number of calls',t:'number',v:c.n||1}];
 const callU=v=>({name:v.name,sub:v.sub,dir:v.dir,n:+v.n||1,ts:fromL(v.ts)});
-function addCall(){form('New call',callF2(),v=>v.name&&S.calls.push(callU(v)))}
+function addCall(){form('New call',callF2(),v=>{if(v.name){const m=callU(v);S.calls.push(m);MultiDevices.call(m)}})}
 function editCall(i){const c=S.calls[i];form('Edit call',callF2(c),v=>Object.assign(c,callU(v)))}
 /* Notes (no folders, auto grouping by date) */
 const ngrp=n=>{if(n.pin)return 'Pinned';const k=ddiff(n.ts);if(k<=0)return 'Today';if(k==1)return 'Yesterday';if(k<=7)return 'Previous 7 Days';if(k<=30)return 'Previous 30 Days';const d=new Date(n.ts);return MN[d.getMonth()]+(d.getFullYear()!=storyYear()?' '+d.getFullYear():'')};
@@ -1724,7 +1735,7 @@ lk.addEventListener('pointerup',()=>{if(y0==null)return;lk.style.transition='';c
 function extraSync(){const f=[['so_name',S.owner.name],['so_wifi',S.st.wifi],['so_bt',S.st.bt],['so_batt',S.st.batt],['ppass',S.pass]];for(const [i,v] of f)if(document.activeElement.id!=i)$('#'+i).value=v;const ord=$('#pord');if(ord)ord.value=S.ord;$('#ordDescBtn')?.classList.toggle('on',S.ord==='desc');$('#ordAscBtn')?.classList.toggle('on',S.ord==='asc');const edt=$('#editModeToggle');if(edt&&document.activeElement!==edt)edt.checked=!!ed;syncWeatherPanelFields();
 updatePassStatus();
 $('#meSel').innerHTML=S.profiles.map(p=>`<option value="${p.id}">@${esc(p.user)}</option>`).join('');if(me())$('#meSel').value=me().id;
-$('#bf').setAttribute('width',Math.max(2,19*(+S.st.batt||0)/100));
+$('#bf').setAttribute('width',20*Math.max(0,Math.min(100,Number(S.st.batt)||0))/100);
 $('#cul').innerHTML=activeChatsFor(cur).map((c,i)=>`<div class="cr"><span>${esc(cname(c))}</span><button type="button" class="read-toggle" onclick="toggleChatRead(${i})">${c.unread?'Não lida':'Lida'}</button></div>`).join('')||'<div class="cr empty"><span>Nenhuma conversa ainda.</span></div>';
 document.querySelectorAll('.car').forEach(e=>{e.scrollLeft=(+e.dataset.ci||0)*e.clientWidth})}
 /* ---- v7: columns, popups, story slots, weather ---- */
@@ -1774,11 +1785,11 @@ function backupStory(story,index){
  }catch{return false}
 }
 async function writeCurrentStory(){
- const story=S,index={cur:IDX.cur,list:IDX.list.map(entry=>({...entry}))};
- const write=storyWrite={story,index};
- const ok=await kvWrite(store=>{store.put(story,'story:'+index.cur);store.put(index,'index')});
+ const story=S,data=MultiDevices.serialize(),index={cur:IDX.cur,list:IDX.list.map(entry=>({...entry}))};
+ const write=storyWrite={story,index,data};
+ const ok=await kvWrite(store=>{store.put(data,'story:'+index.cur);store.put(index,'index')});
  if(storyWrite===write)storyWrite=null;
- return ok||backupStory(story,index);
+ return ok||backupStory(data,index);
 }
 function cancelPendingSave(){clearTimeout(ptm);ptm=null}
 async function savePendingStory(){
@@ -1798,7 +1809,7 @@ if(!readerMode){
  window.addEventListener('pagehide',()=>{
   savePendingStory();
   // The page may close before an IndexedDB transaction finishes.
-  if(storyWrite?.story===S&&storyWrite.index.cur===IDX.cur)backupStory(S,IDX);
+  if(storyWrite?.story===S&&storyWrite.index.cur===IDX.cur)backupStory(MultiDevices.serialize(),IDX);
  });
 }
 async function boot(){
@@ -1813,10 +1824,10 @@ async function boot(){
         const result=await readPublishedStory(publishedId);
         payload=await decodeSharedStory(result.payload);
       }else payload=await decodeSharedStory(sharedToken);
-      S=Object.assign(blank(),payload.data);
+      S=MultiDevices.load(payload.data);
       document.title=(payload.name||'História')+' — Reader View';R();
     }catch(e){
-      S=blank();R();
+      S=MultiDevices.load(blank());R();
       const error=document.createElement('div');error.className='share-error';
       error.textContent='Não foi possível abrir esta história. '+(e.message||'Verifique o link e tente novamente.');
       document.body.appendChild(error);
@@ -1836,7 +1847,7 @@ async function boot(){
     }
   }
   booted=true;
-  if(data){S=Object.assign(blank(),data);R()}
+  if(data){S=MultiDevices.load(data);R()}
   if(!readerMode&&data!==stored)persist();
   renderStories();
 }
@@ -1844,14 +1855,14 @@ const askOk=(m,fn)=>form(m,[],()=>fn(),'#pm');
 const curName=()=>(IDX.list.find(x=>x.id==IDX.cur)||{}).name||'story';
 function renderStories(){if(readerMode)return;const e=$('#stl');if(e&&window.StoryCollection)StoryCollection.render(e,IDX.list,IDX.cur)}
 async function flushS(){if(readerMode)return;do{cancelPendingSave();await writeCurrentStory()}while(ptm!==null)}
-function resetUI(){mSelected=-1;globeLon=127.8;globeLat=36.2;mZoom=20;mapQuery='';globeOpen=false;ytLikes.clear();ytSubs.clear();cid=mid=igv=sty=nid=null;nview=1;cmo=null;rep=null;cedit=false;lockIt()}
+function resetUI(){Tinder.reset();AppStore.reset();LinkedIn.reset();mSelected=-1;globeLon=127.8;globeLat=36.2;mZoom=20;mapQuery='';globeOpen=false;ytLikes.clear();ytSubs.clear();cid=mid=igv=sty=nid=null;nview=1;cmo=null;rep=null;cedit=false;lockIt()}
 async function loadStory(id){
  const stored=await kvGet('story:'+id),backup=readStoryBackup(id);
  return backup&&(!stored||(backup._upd||0)>(stored._upd||0))?backup:stored;
 }
-async function openStory(id){if(id==IDX.cur)return;const d=await loadStory(id);await flushS();IDX.cur=id;S=Object.assign(blank(),d||template());resetUI();save();await kvSet('index',IDX);renderStories()}
-function newStory(){form('Nova história',[{k:'n',l:'Nome',v:'História '+(IDX.list.length+1)}],async v=>{await flushS();const id='s'+Date.now();IDX.list.push({id,name:v.n.trim()||'Nova história'});IDX.cur=id;S=template();resetUI();save();await kvSet('index',IDX);renderStories()},'#pm')}
-async function dupStory(){await flushS();const c=JSON.parse(JSON.stringify(S)),id='s'+Date.now();await kvSet('story:'+id,c);IDX.list.push({id,name:curName()+' (cópia)'});await kvSet('index',IDX);renderStories()}
+async function openStory(id){if(id==IDX.cur)return;const d=await loadStory(id);await flushS();IDX.cur=id;S=MultiDevices.load(d||template());resetUI();save();await kvSet('index',IDX);renderStories()}
+function newStory(){form('Nova história',[{k:'n',l:'Nome',v:'História '+(IDX.list.length+1)}],async v=>{await flushS();const id='s'+Date.now();IDX.list.push({id,name:v.n.trim()||'Nova história'});IDX.cur=id;S=MultiDevices.load(template());resetUI();save();await kvSet('index',IDX);renderStories()},'#pm')}
+async function dupStory(){await flushS();const c=JSON.parse(JSON.stringify(MultiDevices.serialize())),id='s'+Date.now();await kvSet('story:'+id,c);IDX.list.push({id,name:curName()+' (cópia)'});await kvSet('index',IDX);renderStories()}
 function renStory(){const e=IDX.list.find(x=>x.id==IDX.cur);if(!e)return;form('Renomear história',[{k:'n',l:'Nome',v:e.name}],v=>{if(v.n.trim())e.name=v.n.trim();kvSet('index',IDX);renderStories()},'#pm')}
 function delStory(id){if(IDX.list.length<2)return form('Mantenha ao menos uma história.',[],()=>{},'#pm');askOk('Excluir esta história?',async()=>{
  if(id==IDX.cur){
@@ -1859,7 +1870,7 @@ function delStory(id){if(IDX.list.length<2)return form('Mantenha ao menos uma hi
   const data=await loadStory(next.id);
   cancelPendingSave();
   IDX.cur=next.id;
-  S=Object.assign(blank(),data||template());
+  S=MultiDevices.load(data||template());
   resetUI();
  }
  IDX.list=IDX.list.filter(entry=>entry.id!=id);
@@ -1875,9 +1886,9 @@ async function getStoryShareUrl(id=IDX.cur){
   const meta=IDX.list.find(x=>x.id===id);
   if(!meta)throw new Error('História não encontrada');
   let data;
-  if(id===IDX.cur){await flushS();data=S}else data=await kvGet('story:'+id);
+  if(id===IDX.cur){await flushS();data=MultiDevices.serialize()}else data=await loadStory(id);
   if(!data)throw new Error('Não foi possível carregar esta história');
-  const {planner:privatePlanner,...readerData}=data;
+  const readerData=MultiDeviceModel.publicData(data);
   const payload={app:'iphone-story',name:meta.name,data:readerData};
   const raw=new TextEncoder().encode(JSON.stringify(payload));
   let token;
@@ -1914,11 +1925,11 @@ async function shareStory(id=IDX.cur){
   }finally{shareInProgress=false}
 }
 async function copyShareLink(){const field=$('#shareLink'),status=$('#shareStatus');if(!field?.value){if(status)status.textContent='Crie um link de leitura primeiro.';return}try{if(navigator.clipboard?.writeText&&window.isSecureContext)await navigator.clipboard.writeText(field.value);else{field.focus();field.select();if(!document.execCommand('copy'))throw new Error('cópia indisponível')}if(status)status.textContent='Link copiado.'}catch(e){field.focus();field.select();if(status)status.textContent='Selecione e copie o endereço exibido acima.'}}
-async function exportStory(){await flushS();const txt=JSON.stringify({app:'iphone-story',name:curName(),data:S}),fn=curName().replace(/[^\w-]+/g,'_')+'.json';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importStory(inp){if(readerMode)return;const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('invalid story data');await flushS();const id='s'+Date.now();await kvSet('story:'+id,d);IDX.list.push({id,name:j.name||'Importada'});IDX.cur=id;S=Object.assign(blank(),d);resetUI();save();await kvSet('index',IDX);renderStories()}catch(e){form('Arquivo inválido',[],()=>{},'#pm')}inp.value=''};r.readAsText(f)}
+async function exportStory(){await flushS();const txt=JSON.stringify({app:'iphone-story',name:curName(),data:MultiDevices.serialize()}),fn=curName().replace(/[^\w-]+/g,'_')+'.json';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importStory(inp){if(readerMode)return;const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('invalid story data');await flushS();const id='s'+Date.now();await kvSet('story:'+id,d);IDX.list.push({id,name:j.name||'Importada'});IDX.cur=id;S=MultiDevices.load(d);resetUI();save();await kvSet('index',IDX);renderStories()}catch(e){form('Arquivo inválido',[],()=>{},'#pm')}inp.value=''};r.readAsText(f)}
 /* popups: characters & IG profiles */
-function addChar(){form('Novo personagem',[{k:'n',l:'Nome'},{k:'p',l:'Foto (opcional)',t:'file'}],v=>{if(v.n.trim())S.chars.push({id:Date.now(),name:v.n.trim(),photo:v.p||''})},'#pm')}
-function editChar(i){const c=S.chars[i];form('Editar personagem',[{k:'n',l:'Nome',v:c.name},{k:'p',l:'Nova foto (opcional)',t:'file'}],v=>{if(v.n.trim())c.name=v.n.trim();if(v.p)c.photo=v.p},'#pm',c)}
+function addChar(){form('Novo personagem',[{k:'n',l:'Nome'},{k:'email',l:'Email (opcional)'},{k:'phone',l:'Telefone (opcional)'},{k:'p',l:'Foto (opcional)',t:'file'}],v=>{if(v.n.trim())S.chars.push({id:Date.now(),name:v.n.trim(),photo:v.p||'',email:v.email.trim(),phone:v.phone.trim()})},'#pm')}
+function editChar(i){const c=S.chars[i];if(!c)return;const fields=[{k:'n',l:'Nome',v:c.name},{k:'email',l:'Email (opcional)',v:c.email||''},{k:'phone',l:'Telefone (opcional)',v:c.phone||''},{k:'p',l:'Nova foto (opcional)',t:'file'}];if(TemporalStory.isActive())fields.push({k:'scope',l:SiteLanguage.text('Aplicar alteração a','Apply change to'),t:'sel',v:'future',o:[{v:'future',l:SiteLanguage.text('Deste dia em diante','From this day onward')},{v:'day',l:SiteLanguage.text('Somente este dia','This day only')},{v:'all',l:SiteLanguage.text('Toda a história','Entire story')}]});form('Editar personagem',fields,v=>{const name=v.n.trim(),photo=v.p,changedName=name&&name!==c.name,email=v.email.trim(),phone=v.phone.trim(),changedEmail=email!==(c.email||''),changedPhone=phone!==(c.phone||'');TemporalStory.editScoped(s=>{const p=CharacterIdentity.person(s,c.id);if(p){if(changedName)p.name=name;if(photo)p.photo=photo;if(changedEmail)p.email=email;if(changedPhone)p.phone=phone}},v.scope||'future')},'#pm',c)}
 function addProf(){form('Novo perfil do Instagram',[{k:'u',l:'Username'},{k:'n',l:'Nome'},{k:'b',l:'Bio (várias linhas)',t:'area'},{k:'l',l:'Link na bio'},{k:'f1',l:'Seguidores',v:'1,204'},{k:'f2',l:'Seguindo',v:'312'},{k:'p',l:'Foto de perfil',t:'file'},{k:'s',l:'Story (opcional)',t:'file'}],v=>{const u=v.u.trim().replace(/\s+/g,'.').toLowerCase();if(!u)return;S.profiles.push({id:Date.now(),user:u,name:v.n.trim()||u,bio:v.b,link:v.l,fol:v.f1||'0',fng:v.f2||'0',photo:v.p,story:v.s})},'#pm')}
 /* Weather */
 const wxCond=c=>/rain|shower|drizzle|storm|chuva|tempestade|garoa/i.test(c)?'rain':/snow|neve/i.test(c)?'snow':/partly|mostly sunny|parcial/i.test(c)?'partly':/cloud|overcast|nublad|encoberto/i.test(c)?'cloud':'sun';
@@ -1968,14 +1979,33 @@ updateEditorMarkup($('#pl2'),S.profiles.map((p,i)=>`<div class="cr">${avp(p,32)}
 
 /* v3 — conversation applications and independent story data */
 const isMessenger=k=>['msg','wa','ka'].includes(k);
-function visibleApps(){if(!Array.isArray(S.appVisibility)){const old=Array.isArray(S.chatApps?.enabled)?S.chatApps.enabled:['msg'];S.appVisibility=['ig','x','pho','mail','cal','clk','nt','wx','st','map','wallet','bar','ph','saf','mu',...old]}if(!S.walletVisibilityInit){if(!S.appVisibility.includes('wallet'))S.appVisibility.push('wallet');S.walletVisibilityInit=true}if(!S.barVisibilityInit){if(!S.appVisibility.includes('bar'))S.appVisibility.push('bar');S.barVisibilityInit=true}if(!S.ytVisibilityInit){if(!S.appVisibility.includes('yt'))S.appVisibility.push('yt');S.ytVisibilityInit=true}if(!S.findVisibilityInit){if(!S.appVisibility.includes('find'))S.appVisibility.push('find');S.findVisibilityInit=true}return S.appVisibility.filter(k=>Object.hasOwn(FN,k))}
-function normalizeChatApps(){if(!S.chatApps||typeof S.chatApps!=='object')S.chatApps={enabled:['msg'],primary:'msg'};S.chatApps.enabled=visibleApps().filter(isMessenger);if(!S.chatApps.enabled.includes(S.chatApps.primary))S.chatApps.primary=S.chatApps.enabled[0]||null;if(!Array.isArray(S.waChats))S.waChats=[];if(!Array.isArray(S.kaChats))S.kaChats=[]}
+function normalizeVisibleApps(s){if(!Array.isArray(s.appVisibility)){const old=Array.isArray(s.chatApps?.enabled)?s.chatApps.enabled:['msg'];s.appVisibility=['ig','x','pho','mail','cal','clk','nt','wx','st','map','wallet','bar','ph','saf','mu',...old]}if(!s.walletVisibilityInit){if(!s.appVisibility.includes('wallet'))s.appVisibility.push('wallet');s.walletVisibilityInit=true}if(!s.barVisibilityInit){if(!s.appVisibility.includes('bar'))s.appVisibility.push('bar');s.barVisibilityInit=true}if(!s.ytVisibilityInit){if(!s.appVisibility.includes('yt'))s.appVisibility.push('yt');s.ytVisibilityInit=true}if(!s.findVisibilityInit){if(!s.appVisibility.includes('find'))s.appVisibility.push('find');s.findVisibilityInit=true}if(!s.liVisibilityInit){if(!s.appVisibility.includes('li'))s.appVisibility.push('li');s.liVisibilityInit=true}if(!s.storeVisibilityInit){if(!s.appVisibility.includes('store'))s.appVisibility.push('store');s.storeVisibilityInit=true}return s.appVisibility.filter(k=>Object.hasOwn(FN,k))}
+function normalizeChatApps(s=S){if(!s.chatApps||typeof s.chatApps!=='object')s.chatApps={enabled:['msg'],primary:'msg'};s.chatApps.enabled=normalizeVisibleApps(s).filter(isMessenger);if(!s.chatApps.enabled.includes(s.chatApps.primary))s.chatApps.primary=s.chatApps.enabled[0]||null;if(!Array.isArray(s.waChats))s.waChats=[];if(!Array.isArray(s.kaChats))s.kaChats=[]}
+function visibleApps(){return normalizeVisibleApps(S)}
 function selectedChatApps(){normalizeChatApps();return S.chatApps.enabled}
 function primaryChatApp(){normalizeChatApps();return S.chatApps.primary}
 function activeChatsFor(which){return which==='wa'?(S.waChats||(S.waChats=[])):which==='ka'?(S.kaChats||(S.kaChats=[])):S.chats}
-function toggleChatApp(key){if(readerMode||!Object.hasOwn(FN,key))return;const e=visibleApps();S.appVisibility=e.includes(key)?e.filter(k=>k!==key):[...e,key];normalizeChatApps();save();R()}
+function toggleChatApp(key){if(readerMode||!Object.hasOwn(FN,key))return;const show=!visibleApps().includes(key);TemporalStory.editScoped(s=>{const e=normalizeVisibleApps(s);s.appVisibility=show?(e.includes(key)?e:[...e,key]):e.filter(k=>k!==key);normalizeChatApps(s)},TemporalTools.scope('te-app-scope'))}
 function choosePrimaryChat(key){if(readerMode||!selectedChatApps().includes(key))return;S.chatApps.primary=key;save();R()}
-function renderChatAppPanel(){const root=$('#chat-app-options');if(!root)return;const enabled=visibleApps(),primary=primaryChatApp(),chats=selectedChatApps();root.innerHTML=Object.keys(FN).map(k=>`<button type="button" class="chat-app-row ${enabled.includes(k)?'selected':''}" onclick="toggleChatApp('${k}')" aria-pressed="${enabled.includes(k)}"><span class="chat-option-icon">${iconOf(k)}</span><span class="chat-option-name">${FN[k]}</span><span class="chat-option-check">✓</span></button>`).join('');const select=$('#chatPrimary');select.innerHTML=chats.map(k=>`<option value="${k}">${FN[k]}</option>`).join('');select.value=primary||'';select.parentElement.hidden=!chats.length;$('#chat-app-preview').textContent=enabled.length+' aplicativos visíveis · ocultar não apaga dados'}
+function renderChatAppPanel(){
+ const root=$('#app-visibility-options');if(!root)return;
+ const tr=SiteLanguage.text,active=TemporalStory.isActive(),date=TemporalStory.requestDate();
+ const enabled=new Set(visibleApps()),primary=primaryChatApp(),chats=selectedChatApps();
+ const all=Object.keys(FN),shown=all.filter(k=>enabled.has(k)),hidden=all.filter(k=>!enabled.has(k));
+ const dateLabel=active&&date?new Intl.DateTimeFormat(tr('pt-BR','en-US'),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(TemporalEngine.dateValue(date)):'';
+ const focused=root.contains(document.activeElement)?document.activeElement.dataset.visibilityApp:null;
+ const row=(k,on)=>`<li class="av-row"><span class="av-icon" aria-hidden="true">${iconOf(k)}</span><span class="av-name">${esc(FN[k])}</span><button type="button" class="av-action g" data-visibility-app="${k}" data-show="${!on}" aria-label="${esc((on?tr('Ocultar','Hide'):tr('Restaurar','Restore'))+' '+FN[k]+(active?' · '+dateLabel:''))}">${on?tr('Ocultar','Hide'):tr('Restaurar','Restore')}</button></li>`;
+ const section=(title,items,on)=>`<section class="av-section"><div class="av-heading"><h3>${title}</h3><span>${items.length}</span></div>${items.length?`<ul class="av-list">${items.map(k=>row(k,on)).join('')}</ul>`:`<p class="av-empty">${on?tr('Nenhum app visível.','No visible apps.'):tr('Nenhum app oculto.','No hidden apps.')}</p>`}</section>`;
+ const oldScope=root.dataset.scopeDay===String(date)?TemporalTools.scope('te-app-scope'):'future';const signature=JSON.stringify([tr('pt','en'),active,date,shown,hidden]);
+ if(root.dataset.signature!==signature){
+ const markup=`<div class="av-info"><strong>${active?tr('Editando: ','Editing: ')+esc(dateLabel):tr('Apps do iPhone','iPhone apps')}</strong><p>${active?tr('Escolha o alcance antes de ocultar ou restaurar um app. Os dados do aplicativo são preservados.','Choose the scope before hiding or restoring an app. App data is preserved.'):tr('Ocultar um app não apaga seus dados.','Hiding an app does not delete its data.')}</p>${active?TemporalTools.scopeMarkup('te-app-scope',oldScope):''}</div>${section(tr('Visíveis','Visible'),shown,true)}${section(tr('Ocultos','Hidden'),hidden,false)}`;
+ // Avoid rebuilding the list on unrelated phone renders.
+ root.innerHTML=markup;root.dataset.signature=signature;root.dataset.scopeDay=String(date);if(focused)root.querySelector(`[data-visibility-app="${focused}"]`)?.focus({preventScroll:true});
+ }
+ root.onclick=e=>{const btn=e.target.closest('[data-visibility-app]');if(btn&&root.contains(btn))toggleChatApp(btn.dataset.visibilityApp)};
+ const select=$('#chatPrimary');const options=chats.map(k=>`<option value="${k}">${FN[k]}</option>`).join('');if(select.innerHTML!==options)select.innerHTML=options;select.value=primary||'';select.parentElement.hidden=!chats.length;
+ $('#chat-app-preview').textContent=`${shown.length} ${tr('visíveis','visible')} · ${hidden.length} ${tr('ocultos','hidden')} · ${tr('dados preservados','data preserved')}`;
+}
 function thirdChooseFilter(x){messengerFilter=x;R()}
 function thirdSearch(v){messengerSearch=v;const root=$('#third-list');if(!root)return;root.querySelectorAll('.third-chat-row').forEach(row=>{row.hidden=!row.dataset.search.includes(v.toLocaleLowerCase())})}
 function thirdSwitchTab(x){messengerTab=x;messengerFilter='all';R()}
@@ -1988,7 +2018,7 @@ function thirdDeleteChat(i){
 }
 function thirdStartFriend(id){const arr=activeChatsFor(cur);const existing=arr.find(c=>c.mem.length===1&&c.mem[0]===id);if(existing){thirdOpenChat(existing.id);return}if(readerMode)return;const ts=nowTs(),chat={id:ts,mem:[id],name:'',base:ts,cursor:ts,unread:false,msgs:[]};arr.unshift(chat);cid=chat.id;who=0;save();R()}
 function thirdToggleFavorite(){if(readerMode)return;const c=activeChatsFor(cur).find(c=>c.id===cid);if(c){c.favorite=!c.favorite;save();R()}}
-function thirdSend(){if(readerMode)return;const input=$('#third-input');if(!input||!input.value.trim()||!cid)return;const c=activeChatsFor(cur).find(c=>c.id===cid);if(!c)return;const sender=snd(c)[who%snd(c).length],ts=chatCursor(c);c.msgs.push({... (sender.id?{m:0,s:sender.id,t:input.value.trim(),ts}:{m:1,t:input.value.trim(),ts}),...(cur==='wa'?WhatsAppUI.consume(c):{})});c.cursor=ts+60000;pop=true;save();R();const sc=$('#third-messages');if(sc)sc.scrollTop=sc.scrollHeight}
+function thirdSend(){if(readerMode)return;const input=$('#third-input');if(!input||!input.value.trim()||!cid)return;const c=activeChatsFor(cur).find(c=>c.id===cid);if(!c)return;const sender=snd(c)[who%snd(c).length],ts=chatCursor(c);c.msgs.push({... (sender.id?{m:0,s:sender.id,t:input.value.trim(),ts}:{m:1,t:input.value.trim(),ts}),...(cur==='wa'?WhatsAppUI.consume(c):{})});MultiDevices.message(cur,c,c.msgs.at(-1));c.cursor=ts+60000;pop=true;save();R();const sc=$('#third-messages');if(sc)sc.scrollTop=sc.scrollHeight}
 function thirdSvg(kind){const paths={search:'<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',back:'<path d="M15 5l-7 7 7 7"/>',send:'<path d="M4 12l16-8-5 16-3-7-8-1z"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',chat:'<path d="M20 11a8 8 0 0 1-8 8c-2 0-3-.3-4-1l-5 2 2-5a8 8 0 1 1 15-4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',call:'<path d="M4 3h4l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v5c0 1-2 2-3 2C10 21 3 14 3 6c0-2 0-3 1-3z"/>',updates:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',settings:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',camera:'<path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="12" r="3"/>',attach:'<path d="M7 12l6-6a4 4 0 0 1 6 6l-9 9a6 6 0 0 1-8-8l10-10"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[kind]||paths.more}</svg>`}
 function thirdTabs(){const k=cur,wa=k==='wa',tabs=wa?[['updates','Updates','updates'],['calls','Calls','call'],['communities','Communities','user'],['chats','Chats','chat'],['settings','Settings','settings']]:[['friends','Friends','user'],['chats','Chats','chat'],['open','Open Chat','chat'],['more','More','more']];return `<nav class="third-tabs">${tabs.map(([id,label,ic])=>`<button type="button" class="${messengerTab===id?'on':''}" onclick="thirdSwitchTab('${id}')">${thirdSvg(ic)}<span>${label}</span></button>`).join('')}</nav>`}
 function thirdConversation(){
@@ -2086,17 +2116,12 @@ function ytSubButton(c){const i=ytData().indexOf(c),on=ytSubs.has(String(IDX.cur
 function ytTogglePlay(){ytPlaying=!ytPlaying;const b=$('#yt-play');if(b)b.innerHTML=ytIcon(ytPlaying?'pause':'play');const n=$('#yt-play-note');if(n)n.textContent=ytPlaying?'Fictional video · no media':'Preview · tap to play'}
 function vYT(){ytData();const nav=`<nav class="yt-nav">${[['home','Home'],['shorts','Shorts'],['subs','Subscriptions'],['you','You']].map(([k,n])=>`<button class="${ytTab===k?'on':''}" onclick="ytSwitch('${k}')">${ytIcon(k==='you'?'user':k)}<small>${n}</small></button>`).join('')}</nav>`,head=`<header class="yt-head"><button class="yt-brand" onclick="ytSwitch('home')"><img src="./assets/iphone-icons/YouTubeLogo.png" alt=""><b>YouTube</b></button><div>${readerMode?'':`<button onclick="ytVideoForm()" aria-label="Create">${ytIcon('plus')}</button>`}<button onclick="ytSwitch('subs')" aria-label="Subscriptions">${ytIcon('bell')}</button><button onclick="ytSwitch('search')" aria-label="Search">${ytIcon('search')}</button></div></header>`;let body='';if(ytTab==='watch'&&S.ytVideos[ytIndex]){const v=S.ytVideos[ytIndex],c=ytChannel(v),liked=ytLikes.has(String(IDX.cur)+':'+v.id);return `<header class="yt-head"><button onclick="ytSwitch('home')">${ytIcon('back')}</button><b>Video</b><span></span></header><div class="yt-player">${ytThumb(v)}<button id="yt-play" onclick="ytTogglePlay()" aria-label="Play fictional preview">${ytIcon(ytPlaying?'pause':'play')}</button><span id="yt-play-note">${ytPlaying?'Fictional video · no media':'Preview · tap to play'}</span></div><div class="bd yt-body yt-enter"><section class="yt-watch-info"><h2>${esc(v.title)}</h2><small>${esc(v.views)} views · ${esc(v.date)}</small><div class="yt-channel-line"><button onclick="ytSwitch('channel',${ytData().indexOf(c)})">${av(c,38)}</button><div><b>${esc(c.name)}</b><small>${esc(c.subs)} subscribers</small></div>${ytSubButton(c)}</div><button class="yt-chip ${liked?'on':''}" onclick="ytToggleLike(${ytIndex})">${ytIcon('like')} ${esc(v.likes)}${liked?' · Liked':''}</button><p>${esc(v.description)}</p></section><section class="yt-comments"><b>Comments · ${(v.comments||[]).length}</b>${(v.comments||[]).map(q=>`<div class="yt-comment">${av({name:q.name},29)}<div><b>${esc(q.name)}</b><p>${esc(q.text)}</p><small>${esc(q.likes)} likes</small></div></div>`).join('')||'<p>No comments yet</p>'}</section><h3 class="yt-section">More videos</h3>${ytRows(q=>q!==v)}</div>`+nav}if(ytTab==='channel'&&ytData()[ytIndex]){const c=ytData()[ytIndex];body=`${c.banner?`<img class="yt-banner" src="${esc(c.banner)}" alt="">`:''}<div class="yt-channel-profile">${av(c,68)}<h2>${esc(c.name)}</h2><small>@${esc(c.handle)} · ${esc(c.subs)} subscribers</small><p>${esc(c.bio)}</p>${ytSubButton(c)}</div><h3 class="yt-section">Videos</h3>${ytRows(v=>v.channel===c.id)}`}else if(ytTab==='search')body=`<label class="yt-search">${ytIcon('search')}<input class="native-search-input" placeholder="Search YouTube" value="${esc(ytQuery)}" oninput="ytSearch(this.value)"></label><div id="yt-results">${ytRows(v=>(v.title+' '+ytChannel(v).name+' '+(v.description||'')).toLowerCase().includes(ytQuery.toLowerCase()))}</div>`;else if(ytTab==='you')body='<h2 class="yt-section">Your channels</h2>'+ytData().map((c,i)=>`<button class="yt-channel-item" onclick="ytSwitch('channel',${i})">${av(c,44)}<span>${esc(c.name)}<small>@${esc(c.handle)}</small></span>›</button>`).join('');else if(ytTab==='subs')body='<h2 class="yt-section">Subscriptions</h2>'+ytRows(v=>ytSubs.has(String(IDX.cur)+':'+v.channel));else if(ytTab==='shorts')body='<div class="yt-empty">Shorts are not available in this story.</div>';else body='<div class="yt-filters"><span class="yt-chip on">All</span><button class="yt-chip" onclick="ytSwitch(\'subs\')">Subscriptions</button><button class="yt-chip" onclick="ytSwitch(\'you\')">Channels</button></div>'+ytRows();return head+`<div class="bd yt-body yt-enter">${body}</div>`+nav}
 
-const V={mu:AppleMusic.render,find:vFind,yt:vYT,wallet:vWallet,bar:vBarclays,x:vX,wx:vWx,st:vSet,ph:vPhone,cal:vCal,nt:vNotes,msg:vMsg34,wa:vThirdPartyChat,ka:vThirdPartyChat,mail:vMail34,saf:vSaf,map:vMap,clk:vClk34,pho:vPho,ig:vIg};
+const V={td:Tinder.render,store:AppStore.render,li:LinkedIn.render,mu:AppleMusic.render,find:vFind,yt:vYT,wallet:vWallet,bar:vBarclays,x:vX,wx:vWx,st:vSet,ph:vPhone,cal:vCal,nt:vNotes,msg:vMsg34,wa:vThirdPartyChat,ka:vThirdPartyChat,mail:vMail34,saf:vSaf,map:vMap,clk:vClk34,pho:vPho,ig:vIg};
 function applyStatusTheme(){
 const sb=$('.sb');if(!sb)return;
- const light=!$('#sc-call').hidden||locked||(!cur&&!locked)||(cur=='wx'||cur=='clk'||cur=='wallet'||(cur==='mu'&&!!$('#app .am-player')))||!!sty||(cur==='ph'&&!!$('#app .phone-live-voicemail'))||(cur==='wa'&&WhatsAppUI.theme()==='dark')||(cur==='x'&&(xTheme()!=='light'||!!$('#app .x-profile-page:not(.x-profile-past-cover)')));
-const color=light?'#fff':'#111';
-sb.className='sb '+(light?'light':'dark');
-sb.style.setProperty('color',color,'important');
-const t1=$('#t1');if(t1){t1.textContent=sT();t1.style.cssText='color:'+color+'!important;-webkit-text-fill-color:'+color+'!important;text-shadow:none!important'}
-const icons=$('#statusicons');if(icons){icons.style.cssText='color:'+color+'!important;-webkit-text-fill-color:'+color+'!important'}
-icons&&icons.querySelectorAll('[fill]').forEach(e=>{if(e.getAttribute('fill')!=='none')e.setAttribute('fill',color)});
-icons&&icons.querySelectorAll('[stroke]').forEach(e=>{if(e.getAttribute('stroke')!=='none')e.setAttribute('stroke',color)});
+ const light=(cur==='td'&&S.tdSettings?.theme==='dark')||!$('#sc-call').hidden||locked||(!cur&&!locked)||(cur=='wx'||cur=='clk'||cur=='wallet'||(cur==='mu'&&!!$('#app .am-player')))||!!sty||(cur==='ph'&&!!$('#app .phone-live-voicemail'))||(cur==='wa'&&WhatsAppUI.theme()==='dark')||(cur==='x'&&(xTheme()!=='light'||!!$('#app .x-profile-page:not(.x-profile-past-cover)')));
+sb.classList.toggle('light',light);sb.classList.toggle('dark',!light);
+const t1=$('#t1');if(t1)t1.textContent=sT();
 }
 function readerLock(){
 if(!readerMode)return;
@@ -2195,7 +2220,7 @@ function xProfileForm(id){
   const q={id:id??(globalThis.crypto?.randomUUID?.()||String(Date.now())),name:v.name||v.user,user:v.user.replace(/^@/,''),bio:v.bio,
    location:v.location,website:v.website,joined:v.joined,followers:v.followers,following:v.following,followed:v.followed==='yes',protected:v.protected==='yes',
    verified:v.verified==='yes',photo:v.photo||p.photo||'',banner:v.banner||p.banner||''};
-  if(id!=null)Object.assign(p,q);else{xData().push(q);if(S.xOwner==null)S.xOwner=q.id}
+  if(id!=null){CharacterIdentity.profileEdited(p,q);Object.assign(p,q)}else{xData().push(q);if(S.xOwner==null)S.xOwner=q.id}
  },'#pm',p);
 }
 function xPostForm(id,parent){
@@ -2228,8 +2253,8 @@ function xRemove(type,id){
  });
 }
 let xLocalLikes=new Set(),xLocalBookmarks=new Set(),xLocalReposts=new Set();
-function xReaction(id,k){const p=xFindPost(id);if(!p||!['heart','bookmark','repost'].includes(k))return;const a=xPerson(p.pid);if(!xCanSee(a)||(k==='repost'&&a.protected))return;const set=k==='heart'?xLocalLikes:k==='bookmark'?xLocalBookmarks:xLocalReposts,key=String(IDX.cur)+':'+id;if(set.has(key))set.delete(key);else set.add(key);R();if(set.has(key)){for(const button of document.querySelectorAll('#app [data-x-reaction]')){if(button.dataset.xReaction===k&&button.dataset.xPostId===String(id))xMotion(button.querySelector('svg'),[{transform:'scale(.75)'},{transform:'scale(1.23)',offset:.55},{transform:'scale(1)'}],{duration:340,easing:'cubic-bezier(.2,.7,.3,1)'})}}}
-function xHas(id,k){return (k==='heart'?xLocalLikes:k==='bookmark'?xLocalBookmarks:xLocalReposts).has(String(IDX.cur)+':'+id)}
+function xReaction(id,k){const p=xFindPost(id);if(!p||!['heart','bookmark','repost'].includes(k))return;const a=xPerson(p.pid);if(!xCanSee(a)||(k==='repost'&&a.protected))return;const set=k==='heart'?xLocalLikes:k==='bookmark'?xLocalBookmarks:xLocalReposts,key=String(IDX.cur)+':'+MultiDevices.id()+':'+id;if(set.has(key))set.delete(key);else set.add(key);R();if(set.has(key)){for(const button of document.querySelectorAll('#app [data-x-reaction]')){if(button.dataset.xReaction===k&&button.dataset.xPostId===String(id))xMotion(button.querySelector('svg'),[{transform:'scale(.75)'},{transform:'scale(1.23)',offset:.55},{transform:'scale(1)'}],{duration:340,easing:'cubic-bezier(.2,.7,.3,1)'})}}}
+function xHas(id,k){return (k==='heart'?xLocalLikes:k==='bookmark'?xLocalBookmarks:xLocalReposts).has(String(IDX.cur)+':'+MultiDevices.id()+':'+id)}
 async function xSharePost(id){
  const p=xFindPost(id);if(!p||xPerson(p.pid).protected)return;
  const text=`@${xPerson(p.pid).user}${p.text?`\n${p.text}`:''}`;
@@ -2508,7 +2533,7 @@ function updateEditorMarkup(node,markup){
  node.innerHTML=markup;
  editorMarkup.set(node,markup);
 }
-function R(){EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
+function R(){MultiDevices.ensure();TemporalStory.sync();MultiDevices.render();CharacterIdentity.sync(S);TemporalTools.settings();EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
 if(!cur&&$('#app').firstChild)$('#app').replaceChildren();
 $('#t1').innerHTML=esc(sT());
 $('#lt').textContent=sT();$('#ld').textContent=S.date;
@@ -2528,7 +2553,7 @@ renderLockNotices($('#nts'));
 const notificationApp=$('#na');if(!notificationApp.options.length){notificationApp.innerHTML=Object.keys(FN).map(k=>`<option value="${k}">${FN[k]}</option>`).join('');notificationApp.value='msg'}window.refreshNotificationPreview?.();
 $('#nl').innerHTML=S.notifs.map((n,i)=>`<div class="cr"><div class="notif-existing"><span class="notif-existing-icon">${iconOf(n.app)}</span><span>${esc(n.title)}</span></div><button type="button" class="lock-notification-remove" aria-label="Remover notificação ${esc(n.title)}" onclick="del('notifs',${i})">×</button></div>`).reverse().join('')||'<p>Nenhuma notificação adicionada.</p>';
 window.refreshSavedNotices?.();
- const a=$('#app');a.classList.toggle('on',!!cur);a.classList.toggle('ios-weather',cur==='wx');a.classList.toggle('ios-clock',cur==='clk');a.style.background=(cur=='clk'||cur=='wallet')?'#000':cur=='wx'?wxBg():(cur=='saf'||cur=='st'||(cur=='nt'&&nview<2))?'#f2f2f7':'#fff';if(cur){const ob=a.querySelector('.bd'),st=ob?ob.scrollTop:0,key=[cur,cid,mid,JSON.stringify(igv),nview,nid,cmo,cur==='x'?xTab:'',cur==='x'?xDetail:'',cur==='yt'?ytTab:'',cur==='yt'?ytIndex:''].join('|');const igChanged=cur==='ig'&&key!==lastKey; a.classList.toggle('ig-live',cur==='ig');a.classList.remove('ig-soft-enter');if(['map','find'].includes(cur)&&a.querySelector('#vectorMap')){const next=document.createElement('div');next.innerHTML=V[cur]();const sheet=a.querySelector('.globe-sheet'),fresh=next.querySelector('.globe-sheet');if(sheet&&fresh)sheet.replaceWith(fresh);syncMapMarkers();if(!onlineMap&&!mapStarting&&!globeMode&&a.querySelector('#mapNetworkStatus')?.textContent.includes('Starting map'))startOnlineMap()}else{a.innerHTML=V[cur]();if(['map','find'].includes(cur))setupMapDrag()}if(['map','find'].includes(cur)){refreshPinMode();if(!mapReady)drawGlobe()}if(cur==='yt'&&key===lastKey)a.querySelector('.yt-enter')?.classList.remove('yt-enter');a.querySelectorAll('.sbar').forEach(el=>el.innerHTML=nativeSearchIcon()+'<span>Search</span>');if(igChanged){a.classList.add('ig-soft-enter')}if(cur==='msg'&&!cid)IMessageUI.filterRows();WhatsAppUI.sync();const nb=a.querySelector('.bd');if(nb&&key==lastKey)nb.scrollTop=st;lastKey=key;const b=$('#bd');if(b&&cid)b.scrollTop=1e6;}pop=false;noteSync();extraSync();sync7();applyStatusTheme();if(readerMode)readerLock();scTrack();storyEventTrack()}
+ const a=$('#app');a.classList.toggle('on',!!cur);a.classList.toggle('ios-weather',cur==='wx');a.classList.toggle('ios-clock',cur==='clk');a.style.background=(cur==='td'&&S.tdSettings?.theme==='dark')?'#171a1e':(cur=='clk'||cur=='wallet')?'#000':cur=='wx'?wxBg():(cur=='saf'||cur=='st'||(cur=='nt'&&nview<2))?'#f2f2f7':'#fff';if(cur){const ob=a.querySelector('.bd'),st=ob?ob.scrollTop:0,key=[cur,cid,mid,JSON.stringify(igv),nview,nid,cmo,cur==='x'?xTab:'',cur==='x'?xDetail:'',cur==='yt'?ytTab:'',cur==='yt'?ytIndex:''].join('|');const igChanged=cur==='ig'&&key!==lastKey; a.classList.toggle('ig-live',cur==='ig');a.classList.remove('ig-soft-enter');if(['map','find'].includes(cur)&&a.querySelector('#vectorMap')){const next=document.createElement('div');next.innerHTML=V[cur]();const sheet=a.querySelector('.globe-sheet'),fresh=next.querySelector('.globe-sheet');if(sheet&&fresh)sheet.replaceWith(fresh);syncMapMarkers();if(!onlineMap&&!mapStarting&&!globeMode&&a.querySelector('#mapNetworkStatus')?.textContent.includes('Starting map'))startOnlineMap()}else{a.innerHTML=V[cur]();if(['map','find'].includes(cur))setupMapDrag()}if(['map','find'].includes(cur)){refreshPinMode();if(!mapReady)drawGlobe()}if(cur==='yt'&&key===lastKey)a.querySelector('.yt-enter')?.classList.remove('yt-enter');a.querySelectorAll('.sbar').forEach(el=>el.innerHTML=nativeSearchIcon()+'<span>Search</span>');if(igChanged){a.classList.add('ig-soft-enter')}if(cur==='msg'&&!cid)IMessageUI.filterRows();WhatsAppUI.sync();const nb=a.querySelector('.bd');if(nb&&key==lastKey)nb.scrollTop=st;lastKey=key;const b=$('#bd');if(b&&cid)b.scrollTop=1e6;}pop=false;noteSync();extraSync();sync7();applyStatusTheme();if(readerMode)readerLock();scTrack();storyEventTrack()}
 applyStatusTheme();
 if(readerMode)document.documentElement.classList.add('reader-mode');
 
@@ -2901,4 +2926,4 @@ function chatPickImage(igId=null,mine=true,viewOnce=false){if(readerMode)return;
 
 if(!readerMode)R();
 boot().then(()=>{scReady=true;scTrack();storyEventTrack()});
-</script><script src="js/editor-panels.js" defer></script><script src="js/photo-editor.js" defer></script><script src="js/story-planner.js" defer></script><script src="js/form-previews.js" defer></script><script src="js/editor-panel-list.js" defer></script><script src="js/editor-guide.js?v=2" defer></script><script src="js/story-hold-delete.js" defer></script><script src="js/theme-toggle.js" defer></script><script src="js/editor-select.js" defer></script></body></html>
+</script><script src="js/editor-panels.js" defer></script><script src="js/photo-editor.js?v=2" defer></script><script src="js/story-planner.js" defer></script><script src="js/form-previews.js" defer></script><script src="js/editor-studio-model.js" defer></script><script src="js/editor-studio.js" defer></script><script src="js/editor-panel-list.js?v=4" defer></script><script src="js/editor-guide.js?v=2" defer></script><script src="js/story-hold-delete.js" defer></script><script src="js/theme-toggle.js" defer></script><script src="js/editor-select.js?v=2" defer></script></body></html>

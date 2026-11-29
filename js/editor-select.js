@@ -174,7 +174,7 @@
     list.addEventListener('mousedown', event => event.preventDefault());
     for (const index of enabled) {
       const {row} = options[index];
-      row.addEventListener('pointerenter', event => {
+      row.addEventListener('pointermove', event => {
         if (event.pointerType !== 'touch') activate(menu, index);
       });
       row.addEventListener('click', () => commit(menu, index));
@@ -277,7 +277,11 @@
   }, true);
   document.addEventListener('change', event => {
     const control = controls.get(event.target);
-    if (control) refresh(control);
+    if (control) {
+      refresh(control);
+      // A change handler may reject a selection and restore the previous value.
+      queueMicrotask(() => { if (control.select.isConnected) refresh(control); });
+    }
   }, true);
   document.addEventListener('reset', event => {
     requestAnimationFrame(() => event.target.querySelectorAll(selector).forEach(select => refresh(enhance(select))));

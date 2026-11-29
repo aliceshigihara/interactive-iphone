@@ -324,6 +324,16 @@ const {cropImageFile, cropPhotoSelection, photoPicker, photoRatios, animatePhoto
     renderOrder();
     state.setStatus(readyText(values.length) || emptyText);
     pickerStates.set(input, state);
+    if(settings){
+      const library=document.createElement('button');library.type='button';library.className='studio-library-launch';library.textContent=tr('Escolher da biblioteca','Choose from library');
+      wrapper.after(library);
+      library.onclick=event=>{event.preventDefault();event.stopPropagation();window.EditorStudio?.chooseImage(url=>{
+        if(!input.isConnected)return;
+        settings.onBusy(true);
+        try{values=input.multiple?values.concat(url):[url];renderOrder();state.setStatus(readyText(values.length));settings.onOrder?.();}finally{settings.onBusy(false)}
+      })};
+    }
+
     if (settings) input.addEventListener('change', async () => {
       if (!input.files.length) return;
       settings.onBusy(true);

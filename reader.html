@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="reader-mode">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,9 +18,12 @@ body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(
 }
 @keyframes device-in{from{opacity:0}to{opacity:1}}
 @supports(height:100dvh){html,body{height:100dvh}}
-</style>
-</head>
+
+.reader-timeline{position:fixed;z-index:10;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 24px));display:flex;justify-content:center}.reader-timeline[hidden]{display:none!important}
+</style><link rel="stylesheet" href="css/temporal.css?v=1"><script src="js/temporal-engine.js?v=2"></script><script src="js/temporal-ui.js?v=2"></script>
+<link rel="stylesheet" href="css/editor-theme.css"><link rel="stylesheet" href="css/editor-controls.css"><link rel="stylesheet" href="css/multi-devices.css?v=2"><script src="js/editor-select.js?v=2" defer></script></head>
 <body>
+<div class="reader-timeline" id="reader-timeline" hidden><nav id="reader-timeline-bar"></nav><div class="device-switcher" id="reader-devices" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg><label><span>Device</span><select id="reader-device-select" aria-label="Select iPhone"></select></label></div></div>
 <div class="device" id="device">
 <iframe class="screen" id="screen" src="about:blank" title="Interactive iPhone Story" scrolling="no"></iframe>
 </div>
@@ -31,17 +34,24 @@ body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(
   const params=new URLSearchParams(location.hash.slice(1));
   const story=params.get('story');
   const query=new URLSearchParams(location.search);
-  const id=query.get('id'),lang=query.get('lang');
+  const id=query.get('id');let lang=query.get('lang');if(lang!=='pt'&&lang!=='en'){try{lang=localStorage.getItem('fablyphone:language')==='pt'?'pt':'en'}catch{lang='en'}}document.documentElement.lang=lang==='pt'?'pt-BR':'en';
   const appUrl=new URL('editor.html?reader=1',location.href);
   if(story)appUrl.hash=new URLSearchParams({story}).toString();
   if(id)appUrl.searchParams.set('id',id);
   if(lang==='en'||lang==='pt')appUrl.searchParams.set('lang',lang);
+  const shell=document.getElementById('reader-timeline');
+  const ui=TemporalUI.mount(document.getElementById('reader-timeline-bar'),{change:date=>screen.contentWindow.postMessage({type:'fably:timeline:jump',date},location.origin),lang:()=>lang==='pt'?'pt':'en'});
+  const ds=document.getElementById('reader-devices'),select=document.getElementById('reader-device-select');let hasTimeline=false;const updateShell=()=>{shell.hidden=!hasTimeline&&ds.hidden;fit()};ds.querySelector('span').textContent=lang==='pt'?'Dispositivo':'Device';select.setAttribute('aria-label',lang==='pt'?'Selecionar iPhone':'Select iPhone');select.onchange=()=>screen.contentWindow.postMessage({type:'fably:devices:switch',id:select.value},location.origin);
+  window.addEventListener('message',e=>{if(e.source!==screen.contentWindow||e.origin!==location.origin)return;const state=e.data?.state;if(e.data?.type==='fably:timeline'){const valid=state&&TemporalEngine.range(state.start,state.end)&&TemporalEngine.clamp(state.date,state)===state.date;hasTimeline=!!valid;ui.update(valid?state:null);updateShell()}else if(e.data?.type==='fably:devices'&&Array.isArray(state?.devices)){select.replaceChildren(...state.devices.map(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.name;return o}));select.value=state.active;ds.hidden=state.devices.length<2;updateShell()}});
+  screen.addEventListener('load',()=>{for(const type of ['fably:timeline:request','fably:devices:request'])screen.contentWindow.postMessage({type},location.origin)});if(window.ResizeObserver)new ResizeObserver(fit).observe(shell);
   screen.src=appUrl.href;
   function fit(){
     const vw=window.visualViewport?window.visualViewport.width:window.innerWidth;
     const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
     const margin=vw<=600?12:32;
-    const scale=Math.min(1,(vw-margin)/390,(vh-margin)/844);
+    const reserved=shell.hidden?0:shell.offsetHeight+16;
+    const scale=Math.min(1,(vw-margin)/390,(vh-margin-reserved)/844);
+    device.style.top=(vh+reserved)/2+'px';
     device.style.transform='translate(-50%,-50%) scale('+Math.max(.1,scale)+')';
   }
   addEventListener('resize',fit,{passive:true});

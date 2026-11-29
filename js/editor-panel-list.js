@@ -10,6 +10,7 @@
   const roomForTwo = matchMedia('(min-width:1280px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const icons = {
+    identity: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
     story: 'M5 3h13a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 17h16M8 7h8m-8 4h6',
     saved: 'M3 6h7l2 2h9v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
     general: 'M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6',
@@ -47,7 +48,7 @@
     if (Array.isArray(saved)) saved.filter(key => typeof key === 'string').forEach(key => pinned.add(key));
   } catch {}
   const desc = {
-    story: tr('Guia, planejamento e narração','Guide, planner, and narration'),
+    story: tr('Guia e narração','Guide and narration'),
     saved: tr('Rascunhos, backups e links','Drafts, backups, and links'),
     general: tr('Hora, data e edição rápida','Time, date, and quick editing'),
     apps: tr('Apps visíveis, Dock e pastas','Visible apps, Dock, and folders'),
@@ -57,10 +58,11 @@
     notifications: tr('Avisos na tela de bloqueio','Lock Screen alerts'),
     conversation: tr('Ações da conversa aberta','Actions for the open conversation'),
     characters: tr('Contatos e conversas','Contacts and conversations'),
+    identity: tr('Perfis e dados compartilhados','Profiles and shared details'),
   };
   const keyByDetails = {generalDetails:'general', chatPanelDetails:'apps', passDetails:'passcode', widgetsDetails:'widgets', wallpaperDetails:'wallpapers'};
   const appOrder = ['apps','widgets','wallpapers','passcode','notifications','characters','conversation'];
-  const globals = ['story','general','saved'];
+  const globals = ['story','identity','general','saved'];
   const labelText = node => [...(node?.childNodes || [])].filter(child => child.nodeType === Node.TEXT_NODE)
     .map(child => child.textContent).join('').trim();
 
@@ -91,11 +93,11 @@
     .map(panel => {
       const details = panel.querySelector(':scope > details');
       const notification = panel.querySelector('#lock-notifications-launch');
-      const title = notification ? tr('Notificações','Notifications') : labelText(panel.querySelector('h1,h2,.notification-toggle-title'));
+      const title = panel.dataset.globalPanel==='identity'?tr('Identidades','Character identities'):notification ? tr('Notificações','Notifications') : labelText(panel.querySelector('h1,h2,.notification-toggle-title'));
       const scope = panel.dataset.s;
-      const key = panel.querySelector('#ctx') ? 'story' : panel.querySelector('#stl') ? 'saved'
+      const key = panel.dataset.globalPanel || (panel.querySelector('#ctx') ? 'story' : panel.querySelector('#stl') ? 'saved'
         : notification ? 'notifications'
-    : keyByDetails[details?.id] || (scope === 'msg' ? (panel.classList.contains('msg-panel') ? 'characters' : 'conversation') : scope);
+    : keyByDetails[details?.id] || (scope === 'msg' ? (panel.classList.contains('msg-panel') ? 'characters' : 'conversation') : scope));
       const icon = notification?.querySelector('svg')?.outerHTML || panel.querySelector('.notification-toggle-icon svg')?.outerHTML;
       return {panel, key, title, scope, details, icon};
     });
@@ -110,7 +112,14 @@
   </nav>`;
   const tools = left.querySelector('.panel-catalog-tools');
   const story = panels.find(entry => entry.key === 'story')?.panel;
+  const captureLaunch = story?.querySelector('#capture-launch');
+  if (captureLaunch) left.querySelector('.panel-catalog').append(captureLaunch);
   tools.append(...story.querySelectorAll('.language-choice, #editor-theme-toggle'));
+  const studio = document.createElement('button');
+  studio.type = 'button'; studio.id = 'studio-launch';
+  studio.innerHTML = `<span>${glyph(actionIcons.search)} ${tr('Editor Studio','Editor Studio')}</span><small>Ctrl/⌘ ⇧ K</small>`;
+  studio.onclick = () => window.EditorStudio?.open();
+  left.querySelector('.panel-catalog-head').append(studio);
   const viewport = left.querySelector('.panel-list-viewport');
   const track = left.querySelector('.panel-list-track');
   const indicator = left.querySelector('.panel-list-indicator');
@@ -472,6 +481,16 @@
   window.EditorPanelList = {
     sync,
     decorateActions,
+    catalog: () => panels.map(({key,title,scope})=>({key,title,scope})),
+    openKey(key) {
+      const entry=entriesByKey.get(key); if(!entry)return false;
+      if(entry.scope && entry.panel.style.display==='none') {
+        const target=entry.scope==='msg'?(selectedChatApps()[0]||'msg'):entry.scope;
+        if(target==='home'){TemporalStory.redraw(locked,null,null);} else if(visibleApps().includes(target))go(target); else return false;
+      }
+      if(mobile.matches)mobileView('edit',false);
+      open(key,'keyboard');return true;
+    },
     mobile(view) {
       if (view === 'stories') open('saved');
       else if (inStories && selected === 'saved') open(null);

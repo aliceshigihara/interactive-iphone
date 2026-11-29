@@ -127,7 +127,7 @@ const PhoneApp = (() => {
   function finishCall(record) {
     if(!call)return;
     if(record&&!readerMode){
-      S.calls.push({name:call.name||call.number,sub:'mobile',dir:'out',n:1,ts:nowTs()});save();
+      const log={name:call.name||call.number,sub:'mobile',dir:'out',n:1,ts:nowTs()};S.calls.push(log);window.MultiDevices?.call(log);save();
       tab='recents';cedit=false;cflt=0;
     }
     call=null;R();

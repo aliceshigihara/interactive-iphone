@@ -129,6 +129,7 @@
     byId('day-title').textContent = fullDate.format(dateTime(key));
     byId('day-note').value = typeof plan.days[key] === 'string' ? plan.days[key] : '';
     renderReferences();
+    updateTemporalControls();
   }
   function stepPage(step) {
     const range = bounds();
@@ -206,6 +207,11 @@
     if (person) { selectedPerson = person.key; renderPerson(); }
   }
 
+  const activate=document.getElementById('temporal-activate'),editDay=document.getElementById('temporal-edit-day'),status=document.getElementById('temporal-planner-status'),publicTitle=document.getElementById('temporal-day-label');
+  function updateTemporalControls(){const active=TemporalStory.isActive();activate.hidden=active||!bounds();editDay.hidden=!active||!bounds();publicTitle.parentElement.hidden=!active||!bounds();publicTitle.value=TemporalStory.label(selectedDay);publicTitle.parentElement.firstChild.textContent=tr('Título público do dia (opcional)','Public day title (optional)');publicTitle.placeholder=tr('Ex.: Um novo começo','E.g. A new beginning');activate.textContent=tr('Ativar edição por dia','Enable day-by-day editing');editDay.textContent=tr('Editar iPhone neste dia','Edit iPhone on this day');status.textContent=active?tr('Linha do tempo ativa. Alterações feitas em um dia valem a partir dele.','Timeline active. Edits apply from the selected day onward.'):tr('Ative depois de definir as datas. Registros antigos com data conhecida serão distribuídos; os demais começam no primeiro dia.','Enable after setting the dates. Existing dated records will be distributed; undated content starts on day one.');}
+  publicTitle.addEventListener('input',()=>{if(story===S&&selectedDay)TemporalStory.setLabel(selectedDay,publicTitle.value)});
+  activate.onclick=async()=>{if(!bounds()||story!==S)return;persistPlan();await closeEditorDialog(dialog);TemporalStory.configure(plan.start,plan.end)};
+  editDay.onclick=async()=>{const d=selectedDay;await closeEditorDialog(dialog);TemporalStory.jump(d)};
   byId('launch').addEventListener('click', () => {
     if (dialog.open) return;
     if (story !== S) {
@@ -214,6 +220,7 @@
       selectedDay = null;
     }
     const saved = story.planner || {};
+    if(TemporalStory.requestDate())selectedDay=TemporalStory.requestDate();
     plan = {
       start: saved.start || '',
       end: saved.end || '',
@@ -230,6 +237,7 @@
     openEditorDialog(dialog);
     renderDays();
     renderPerson();
+    updateTemporalControls();
   });
   byId('close').addEventListener('click', () => closeEditorDialog(dialog));
   dialog.addEventListener('click', event => {
@@ -237,7 +245,7 @@
     const box = dialog.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeEditorDialog(dialog);
   });
-  byId('range').addEventListener('submit', event => {
+  byId('range').addEventListener('submit', async event => {
     event.preventDefault();
     const start = byId('start').value, end = byId('end').value;
     const t0 = dateTime(start), t1 = dateTime(end);
@@ -255,7 +263,8 @@
     if (!(current >= t0 && current <= t1)) selectedDay = start;
     page = Math.floor((dateTime(selectedDay) - t0) / (dayMs * pageDays));
     persistPlan();
-    renderDays();
+    if(TemporalStory.isActive()){await closeEditorDialog(dialog);TemporalStory.configure(start,end);return}
+    renderDays();updateTemporalControls();
   });
   byId('range').addEventListener('input', () => { byId('range-error').hidden = true; });
   byId('prev-days').addEventListener('click', () => stepPage(-1));
