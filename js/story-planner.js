@@ -5,9 +5,11 @@
   const dialog = document.getElementById('story-planner');
   const dayMs = 86400000;
   const pageDays = 10;
-  const shortDate = new Intl.DateTimeFormat('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
-  const fullDate = new Intl.DateTimeFormat('pt-BR', {dateStyle: 'full', timeZone: 'UTC'});
-  const weekday = new Intl.DateTimeFormat('pt-BR', {weekday: 'short', timeZone: 'UTC'});
+  const tr = SiteLanguage.text, locale = tr('pt-BR','en-US');
+  const shortDate = new Intl.DateTimeFormat(locale, {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
+  const fullDate = new Intl.DateTimeFormat(locale, {dateStyle: 'full', timeZone: 'UTC'});
+  const weekday = new Intl.DateTimeFormat(locale, {weekday: 'short', timeZone: 'UTC'});
+  const refCount = count => `${count} ${count===1?tr('referência','reference'):tr('referências','references')}`;
   const personalFields = [...dialog.querySelectorAll('[data-planner-field]')];
   let story, plan, selectedDay, page, selectedPerson;
 
@@ -35,7 +37,7 @@
   function dayPreview(key) {
     const note = typeof plan.days[key] === 'string' ? plan.days[key].trim() : '';
     const count = refsFor(key).length;
-    return note || (count ? `${count} ${count===1?'referência':'referências'}` : '+ Anotar');
+    return note || (count ? refCount(count) : tr('+ Anotar','+ Add note'));
   }
   function refsFor(key) {
     return StoryConnections.refList(plan.refs[key]);
@@ -46,7 +48,7 @@
     tile.querySelector('.planner-day-preview').textContent=dayPreview(key);
     const count=refsFor(key).length;
     tile.classList.toggle('planner-day-referenced',!!count);
-    tile.setAttribute('aria-label',`${fullDate.format(dateTime(key))}${count?`, ${count} ${count===1?'referência':'referências'}`:''}`);
+    tile.setAttribute('aria-label',`${fullDate.format(dateTime(key))}${count?`, ${refCount(count)}`:''}`);
   }
   function renderReferences() {
     const root=byId('refs'),day=selectedDay;
@@ -54,7 +56,7 @@
     for(const ref of refsFor(day)){
       const item=StoryConnections.resolve(ref), unavailable=StoryConnections.availability(ref);
       const mismatch=item?.dates.length&&!item.dates.includes(day);
-      const details=item?[FN[item.app],StoryConnections.dateLabel(item.dates)].filter(Boolean).join(' · '):'Registro removido';
+      const details=item?[FN[item.app],StoryConnections.dateLabel(item.dates)].filter(Boolean).join(' · '):tr('Registro removido','Item removed');
       const row=make('div',null,'story-ref-row');
       const open=make('button',null,'story-ref-open');
       open.type='button';open.disabled=!!unavailable;
@@ -62,14 +64,14 @@
         const icon=make('span',null,'story-ref-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=iconOf(item.app);open.append(icon);
       }
       const words=make('span');
-      words.append(make('b',item?.title||ref.title||'Registro indisponível'),make('small',details));
-      if(mismatch)words.append(make('small','A data do registro não coincide com este dia.','story-ref-warning'));
+      words.append(make('b',item?.title||ref.title||tr('Registro indisponível','Item unavailable')),make('small',details));
+      if(mismatch)words.append(make('small',tr('A data do registro não coincide com este dia.','This item’s date does not match this day.'),'story-ref-warning'));
       if(unavailable&&item)words.append(make('small',unavailable,'story-ref-warning'));
       open.append(words);
       if(!unavailable)open.append(make('span','›','story-ref-chevron'));
       open.onclick=async()=>{await closeEditorDialog(dialog);if(S===story)StoryConnections.open(ref)};
       const remove=make('button','×','story-ref-remove');remove.type='button';
-      remove.setAttribute('aria-label',`Remover referência a ${item?.title||ref.title||'este registro'}`);
+      remove.setAttribute('aria-label',`${tr('Remover referência a','Remove reference to')} ${item?.title||ref.title||tr('este registro','this item')}`);
       remove.onclick=()=>{
         if(S!==story)return;
         const updated=refsFor(day).filter(link=>!StoryConnections.same(link,ref));
@@ -78,7 +80,7 @@
       };
       row.append(open,remove);root.append(row);
     }
-    if(!root.children.length)root.append(make('p','Nenhum registro vinculado a este dia.','story-ref-empty'));
+    if(!root.children.length)root.append(make('p',tr('Nenhum registro vinculado a este dia.','No items linked to this day.'),'story-ref-empty'));
   }
   function renderDays() {
     const range = bounds();
@@ -95,8 +97,9 @@
     }).length;
     byId('period').textContent = `${shortDate.format(from)} – ${shortDate.format(to)} · ${new Date(from).getUTCFullYear()}${new Date(to).getUTCFullYear() !== new Date(from).getUTCFullYear() ? `–${new Date(to).getUTCFullYear()}` : ''}`;
     byId('period-note').textContent = otherNotes
-      ? `${otherNotes} ${otherNotes === 1 ? 'dia com notas ou referências fora do período atual (preservado)' : 'dias com notas ou referências fora do período atual (preservados)'}.`
-      : 'Selecione um dia para escrever.';
+      ? tr(`${otherNotes} ${otherNotes === 1 ? 'dia com notas ou referências fora do período atual (preservado)' : 'dias com notas ou referências fora do período atual (preservados)'}.`,
+        `${otherNotes} ${otherNotes===1?'day':'days'} with notes or references outside this range ${otherNotes===1?'was':'were'} kept.`)
+      : tr('Selecione um dia para escrever.','Select a day to write.');
     byId('prev-days').disabled = page === 0;
     byId('next-days').disabled = to >= range.end;
 
@@ -108,7 +111,7 @@
       button.type = 'button';
       button.dataset.day = key;
       button.setAttribute('aria-label', fullDate.format(t));
-      const edge = t === range.start && t === range.end ? 'Início e fim' : t === range.start ? 'Início' : t === range.end ? 'Fim' : weekday.format(t);
+      const edge = t === range.start && t === range.end ? tr('Início e fim','Start and end') : t === range.start ? tr('Início','Start') : t === range.end ? tr('Fim','End') : weekday.format(t);
       button.append(make('small', edge, 'planner-day-edge'), make('strong', shortDate.format(t)), make('span', null, 'planner-day-dot'), make('span', dayPreview(key), 'planner-day-preview'));
       button.addEventListener('click', () => selectDay(key));
       rail.append(button);
@@ -269,7 +272,7 @@
     if(!selectedDay||S!==story)return;
     const day=selectedDay,currentPlan=plan;
     StoryConnections.openPicker({mode:'planner',title:'Adicionar referência',
-      hint:`${shortDate.format(dateTime(day))} · O vínculo aparece só no planejamento.`,exclude:refsFor(day),onSelect:ref=>{
+      hint:`${shortDate.format(dateTime(day))} · ${tr('O vínculo aparece só no planejamento.','This link only appears in the planner.')}`,exclude:refsFor(day),onSelect:ref=>{
         if(S!==story||plan!==currentPlan)return;
         plan.refs[day]=[...refsFor(day),ref];
         persistPlan();updateDayTile(day);
@@ -293,7 +296,7 @@
   byId('person-select').addEventListener('change', event => { selectedPerson = event.target.value; renderPerson(); });
   byId('remove-person').addEventListener('click', () => {
     const person = people().find(entry => entry.key === selectedPerson);
-    if (!person || person.char || !confirm(`Excluir a ficha de “${personName(person)}”?`)) return;
+    if (!person || person.char || !confirm(tr(`Excluir a ficha de “${personName(person)}”?`,`Delete the sheet for “${personName(person)}”?`))) return;
     plan.cards = plan.cards.filter(card => card.key !== selectedPerson);
     persistPlan();
     renderPerson();
@@ -324,7 +327,7 @@
     } catch (error) {
       if (currentPlan !== plan || key !== selectedPerson) return;
       const status = byId('photo-error');
-      status.textContent = error.message || 'Não foi possível carregar a foto.';
+      status.textContent = error.message || tr('Não foi possível carregar a foto.','Could not load the photo.');
       status.hidden = false;
     }
   });

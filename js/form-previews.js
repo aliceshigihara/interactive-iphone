@@ -1,5 +1,7 @@
 const {resolveFormPreview, mountFormPreview} = (() => {
-  const text = (value, fallback = '') => esc(String(value ?? '').trim() || fallback);
+  const ui = value => SiteLanguage.editorText(value);
+  const tr = SiteLanguage.text;
+  const text = (value, fallback = '') => esc(String(value ?? '').trim() || ui(fallback));
   const image = value => typeof value === 'string' && /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(value) ? value : '';
   const photo = (value, cls = '') => image(value) ? `<img class="${cls}" src="${image(value)}" alt="">` : '';
   const avatar = (name, src, size = 44) => av({name, photo: image(src)}, size);
@@ -13,13 +15,13 @@ const {resolveFormPreview, mountFormPreview} = (() => {
     const inMessenger = ['msg', 'wa', 'ka'].includes(app) ? app : 'msg';
     const card = (key, render) => ({app: key, render});
     const profileStats = (first, second, posts) => `<div class="fp-stats">${posts === undefined ? '' : `<span><b>${posts}</b>posts</span>`}<span><b>${text(first, '0')}</b>followers</span><span><b>${text(second, '0')}</b>following</span></div>`;
-    if (has('from','subj','body')) return card('mail', v => `<div class="fp-mail-head">${avatar(v.from, '', 42)}<div><b>${text(v.from,'Remetente')}</b><small>To: Me${v.ts ? ` · ${text(fmtDate(v.ts))}` : ''}</small></div>${v.r === '0' ? '<i class="fp-unread" aria-label="Não lido"></i>' : ''}</div><h3>${text(v.subj,'Assunto')}</h3><p class="fp-copy">${text(v.body,'O texto do e-mail aparece aqui.')}</p>`);
+    if (has('from','subj','body')) return card('mail', v => `<div class="fp-mail-head">${avatar(v.from, '', 42)}<div><b>${text(v.from,'Remetente')}</b><small>To: Me${v.ts ? ` · ${text(fmtDate(v.ts))}` : ''}</small></div>${v.r === '0' ? `<i class="fp-unread" aria-label="${ui('Não lido')}"></i>` : ''}</div><h3>${text(v.subj,'Assunto')}</h3><p class="fp-copy">${text(v.body,'O texto do e-mail aparece aqui.')}</p>`);
     if (has('brand','tier','last4')) return card('wallet', v => walletCard({...v,last4:/^\d{4}$/.test(v.last4)?v.last4:'0000'},0,false));
     if (has('cap','likes')) return card('ig', v => {
       const a = pf(v.pid || base.pid);
       const imgs = v.imgs ?? igPostImages(base);
       const ratio = igPostRatio(v.ratio ?? base.ratio);
-      return `<div class="fp-social-head">${avatar(a.user,a.photo,32)}<b>${text(a.user,'username')}</b><span>⋯</span></div><div class="fp-media" style="aspect-ratio:${ratio}">${photo(imgs[0]) || '<span>Foto da publicação</span>'}${imgs.length>1?`<i>1/${imgs.length}</i>`:''}</div><div class="fp-post-actions">${I(HRT,21)}${I(CMT,21)}${InstagramProfile.dmIcon(21)}${I(BKM,21)}</div><b>${count(v.likes)} likes</b><p class="fp-copy"><b>${text(a.user,'username')}</b> ${text(v.cap,'Legenda da publicação')}</p>${v.views ? `<small>${count(v.views)} views</small>` : ''}${v.ts ? `<small>${text(igAgo(fromL(v.ts)))}</small>` : ''}`;
+      return `<div class="fp-social-head">${avatar(a.user,a.photo,32)}<b>${text(a.user,'username')}</b><span>⋯</span></div><div class="fp-media" style="aspect-ratio:${ratio}">${photo(imgs[0]) || `<span>${ui('Foto da publicação')}</span>`}${imgs.length>1?`<i>1/${imgs.length}</i>`:''}</div><div class="fp-post-actions">${I(HRT,21)}${I(CMT,21)}${InstagramProfile.dmIcon(21)}${I(BKM,21)}</div><b>${count(v.likes)} likes</b><p class="fp-copy"><b>${text(a.user,'username')}</b> ${text(v.cap,'Legenda da publicação')}</p>${v.views ? `<small>${count(v.views)} views</small>` : ''}${v.ts ? `<small>${text(igAgo(fromL(v.ts)))}</small>` : ''}`;
     });
     if (has('b','f1','f2') || has('bio','fol','fng')) return card('ig', v => {
       const user = (v.u ?? v.user ?? '').trim().replace(/\s+/g,'.').toLowerCase();
@@ -32,16 +34,15 @@ const {resolveFormPreview, mountFormPreview} = (() => {
     });
     if (has('user','followers','following')) return card('x', v => `<div class="fp-banner">${photo(v.banner||base.banner)}</div><div class="fp-banner-avatar">${avatar(v.name,v.photo||base.photo,54)}</div><b>${text(v.name,'Nome do perfil')}${v.protected==='yes'?` ${xPostIcon('lock',13)}`:''}</b><small>@${text(v.user,'username')}</small><p class="fp-copy">${text(v.bio,'Bio do perfil')}</p>${profileStats(v.followers,v.following)}`);
     if (has('n','p') || title==='Editar contato' || title==='Apple ID') return card(title==='Apple ID'?'st':inMessenger, v => {
-      const name = v.n || v.name || 'Nome do contato';
+      const name = v.n || v.name || ui('Nome do contato');
       return `<div class="fp-contact">${avatar(name,v.p||v.photo||base.photo,72)}<h3>${text(name)}</h3>${v.phone||v.email?`<small>${text(v.phone||v.email)}</small>`:''}<div><span>message</span><span>audio</span><span>video</span></div></div>`;
     });
     if (has('m','names','photos')) return card(inMessenger, v => {
       const members = (v.m||[]).map(ch).concat((v.names||'').split(',').map(s=>s.trim()).filter(Boolean).map((name,i)=>({name,photo:v.photos?.[i]})));
-      return `<div class="fp-contact"><div class="fp-avatars">${(members.length?members.slice(0,4):[{name:'?'}]).map(p=>avatar(p.name,p.photo,46)).join('')}</div><h3>${text(v.n||members.map(p=>p.name).join(', '),'Nova conversa')}</h3><small>${members.length} ${members.length===1?'participante':'participantes'}</small></div>`;
+      return `<div class="fp-contact"><div class="fp-avatars">${(members.length?members.slice(0,4):[{name:'?'}]).map(p=>avatar(p.name,p.photo,46)).join('')}</div><h3>${text(v.n||members.map(p=>p.name).join(', '),'Nova conversa')}</h3><small>${members.length} ${members.length===1?tr('participante','participant'):tr('participantes','participants')}</small></div>`;
     });
     if (fields.some(field=>field.t==='chat-time')) return card(inMessenger, v => {
       const ts=ChatTime.calendar(v.ts);
-      const tr=SiteLanguage.text;
       if(ts===null)return `<p class="fp-chat-marker">${tr('Escolha uma data e hora','Choose a date and time')}</p>`;
       const [day,time]=fDiv(ts);
       const marker=inMessenger==='msg'?`${day} at ${time}`:fFull(ts);
@@ -49,12 +50,12 @@ const {resolveFormPreview, mountFormPreview} = (() => {
       return `<div class="fp-chat-marker"><b>${text(marker)}</b><small>${text(exact)}</small></div>`;
     });
     if (title==='Informações do grupo') return card(inMessenger, v => `<div class="fp-contact"><h3>${text(v.name, 'Data e hora da conversa')}</h3></div>`);
-    if (title==='Add story') return card('ig', v => `<div class="fp-story">${photo(v.i)||'<span>Foto do story</span>'}<i></i></div>`);
+    if (title==='Add story') return card('ig', v => `<div class="fp-story">${photo(v.i)||`<span>${ui('Foto do story')}</span>`}<i></i></div>`);
     if (has('channel','duration','ytthumb')) return card('yt', v => {
       const c = ytChannel({channel:v.channel});
       return `<div class="fp-video">${ytThumb({thumb:image(v.ytthumb||base.thumb),duration:v.duration})}</div><div class="fp-social-head">${avatar(c.name,c.photo,36)}<div><b>${text(v.title,'Título do vídeo')}</b><small>${text(c.name)} · ${text(v.views,'0')} views${v.date?` · ${text(v.date)}`:''}</small></div></div><p class="fp-copy">${text(v.description)}</p>`;
     });
-    if (has('handle','subs','ytbanner')) return card('yt', v => `<div class="fp-banner">${photo(v.ytbanner||base.banner)}</div><div class="fp-social-head">${avatar(v.name,v.photo||base.photo,53)}<div><b>${text(v.name,'Nome do canal')}</b><small>@${text(v.handle?.replace(/^@/,''),'username')} · ${text(v.subs,'0')} inscritos</small></div></div><p class="fp-copy">${text(v.bio)}</p>`);
+    if (has('handle','subs','ytbanner')) return card('yt', v => `<div class="fp-banner">${photo(v.ytbanner||base.banner)}</div><div class="fp-social-head">${avatar(v.name,v.photo||base.photo,53)}<div><b>${text(v.name,'Nome do canal')}</b><small>@${text(v.handle?.replace(/^@/,''),'username')} · ${text(v.subs,'0')} ${tr('inscritos','subscribers')}</small></div></div><p class="fp-copy">${text(v.bio)}</p>`);
     if (has('name','text','likes')) return card('yt', v => `<div class="fp-social-head">${avatar(v.name,'',35)}<b>${text(v.name,'Nome')}</b></div><p class="fp-copy">${text(v.text,'Comentário')}</p><small>♡ ${text(v.likes,'0')}</small>`);
     if (has('dir','sub','n')) return card('ph', v => `<div class="fp-recents"><div>${PH_I}</div><div><b class="${v.dir==='miss'?'fp-missed':''}">${text(v.name,'Contato')}${+v.n>1?` (${count(v.n)})`:''}</b><small>${text(v.sub,'mobile')}</small></div><small>${text(v.ts ? fList(fromL(v.ts)) : '')}</small></div>`);
     if (has('favoriteContact')) return card('ph', v => {
@@ -82,9 +83,9 @@ const {resolveFormPreview, mountFormPreview} = (() => {
     if (has('name','tagline')) return card('saf', v => `<h3>${text(v.name,'Nome do jornal')}</h3><p class="fp-copy">${text(v.tagline,'Subtítulo')}</p>`);
     if (has('currency','balance')) return card('bar', v => `<div class="fp-bank"><b>${text(v.accountName||v.name,'Bank')}</b><small>${text(v.accountType||v.holder)}</small><strong>${text((v.currency||'GBP')+' '+(v.balance||'0'))}</strong></div>`);
     if (has('amount')) return card('bar', v => `<div class="fp-recents"><div><b>${text(v.merchant||v.name,'Transação')}</b><small>${text(v.when||v.date||v.category)}</small></div><strong>${text(v.amount,'0')}</strong></div><p class="fp-copy">${text(v.note)}</p>`);
-    if (app && FN[app]) return card(app, v => `<h3>${text(title)}</h3><dl class="fp-fields">${fields.map(f=>{
+    if (app && FN[app]) return card(app, v => `<h3>${text(ui(title))}</h3><dl class="fp-fields">${fields.map(f=>{
       const raw=v[f.k],value=f.o?.find(option=>String(option.v)===String(raw))?.l??raw;
-      return `<div><dt>${text(f.l)}</dt><dd>${f.t==='file'?photo(Array.isArray(raw)?raw[0]:raw)||'—':text(Array.isArray(value)?value.join(', '):value,'—')}</dd></div>`;
+      return `<div><dt>${text(ui(f.l))}</dt><dd>${f.t==='file'?photo(Array.isArray(raw)?raw[0]:raw)||'—':text(Array.isArray(value)?value.join(', '):value,'—')}</dd></div>`;
     }).join('')}</dl>`);
     return null;
   }

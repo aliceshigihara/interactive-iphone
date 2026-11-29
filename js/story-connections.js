@@ -1,16 +1,17 @@
 /* Shared, story-local destinations for the planner, contact cards and chat links. */
 const StoryConnections = (() => {
   const byId = id => document.getElementById(id);
+  const tr = SiteLanguage.text;
   const CHAT = {messages: ['msg', 'chats'], whatsapp: ['wa', 'waChats'], kakao: ['ka', 'kaChats']};
   const kinds = {
-    messages: ['msg', 'Conversas · Messages'], whatsapp: ['wa', 'Conversas · WhatsApp'], kakao: ['ka', 'Conversas · KakaoTalk'],
-    mail: ['mail', 'E-mails'], call: ['ph', 'Ligações'], event: ['cal', 'Eventos do calendário'], note: ['nt', 'Notas'],
-    instagram: ['ig', 'Perfis do Instagram'], igPost: ['ig', 'Publicações do Instagram'],
-    twitter: ['x', 'Perfis do Twitter'], tweet: ['x', 'Tweets'],
-    place: ['map', 'Locais no Maps'], photo: ['pho', 'Fotos'], channel: ['yt', 'Canais do YouTube'], video: ['yt', 'Vídeos do YouTube']
+    messages: ['msg', tr('Conversas · Messages','Chats · Messages')], whatsapp: ['wa', tr('Conversas · WhatsApp','Chats · WhatsApp')], kakao: ['ka', tr('Conversas · KakaoTalk','Chats · KakaoTalk')],
+    mail: ['mail', tr('E-mails','Emails')], call: ['ph', tr('Ligações','Calls')], event: ['cal', tr('Eventos do calendário','Calendar events')], note: ['nt', tr('Notas','Notes')],
+    instagram: ['ig', tr('Perfis do Instagram','Instagram profiles')], igPost: ['ig', tr('Publicações do Instagram','Instagram posts')],
+    twitter: ['x', tr('Perfis do Twitter','Twitter profiles')], tweet: ['x', 'Tweets'],
+    place: ['map', tr('Locais no Maps','Places in Maps')], photo: ['pho', tr('Fotos','Photos')], channel: ['yt', tr('Canais do YouTube','YouTube channels')], video: ['yt', tr('Vídeos do YouTube','YouTube videos')]
   };
   const paths = {mail:'mails',call:'calls',event:'events',note:'notes',instagram:'profiles',igPost:'posts',twitter:'xProfiles',tweet:'xPosts',place:'places',photo:'photos',channel:'ytChannels',video:'ytVideos'};
-  const names = {mail:'E-mail',call:'Ligação',event:'Evento',note:'Nota',instagram:'Perfil',igPost:'Publicação',twitter:'Perfil',tweet:'Tweet',place:'Local',photo:'Foto',channel:'Canal',video:'Vídeo'};
+  const names = {mail:tr('E-mail','Email'),call:tr('Ligação','Call'),event:tr('Evento','Event'),note:tr('Nota','Note'),instagram:tr('Perfil','Profile'),igPost:tr('Publicação','Post'),twitter:tr('Perfil','Profile'),tweet:'Tweet',place:tr('Local','Place'),photo:tr('Foto','Photo'),channel:tr('Canal','Channel'),video:tr('Vídeo','Video')};
   const contactKinds = new Set(['messages','whatsapp','kakao','mail','call','instagram','twitter','channel']);
   const picker = byId('story-item-picker'), dialog = byId('story-contact-dialog');
   const chars = () => Array.isArray(S.chars) ? S.chars : [];
@@ -27,23 +28,38 @@ const StoryConnections = (() => {
   const refList = value => Array.isArray(value) ? value.filter(validRef) : [];
   const icons = app => `<span class="story-ref-icon" aria-hidden="true">${iconOf(app)}</span>`;
   const pad = n => String(n).padStart(2,'0');
-  const prettyDate = iso => iso ? `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}` : '';
-  const photoHashes = new Map();
+  const dateFormat = new Intl.DateTimeFormat(tr('pt-BR','en-US'),{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'});
+  const prettyDate = iso => {
+    const date = new Date(`${iso}T00:00:00Z`);
+    return Number.isFinite(+date) ? dateFormat.format(date) : '';
+  };
+  const hiddenApp = app => tr(`${FN[app]} está oculto nesta história.`,`${FN[app]} is hidden in this story.`);
+  const photoHashes = new WeakMap();
+  const photoCacheLimit = 4 * 1024 * 1024;
   let pickerState, contactState, feedbackTimer;
 
-  function photoId(value) {
+  function photoId(value, story) {
     if (typeof value !== 'string') return '';
-    if (photoHashes.has(value)) return photoHashes.get(value);
+    let cache = photoHashes.get(story);
+    if (!cache) photoHashes.set(story, cache = {hashes: new Map(), size: 0});
+    if (cache.hashes.has(value)) return cache.hashes.get(value);
     // Include the whole image so moving a photo within the library doesn't change its link.
     let a=2166136261,b=5381;
     for(let i=0;i<value.length;i++){const ch=value.charCodeAt(i);a=Math.imul(a^ch,16777619);b=Math.imul(b,33)^ch}
     const key=`${value.length}-${a>>>0}-${b>>>0}`;
-    if(photoHashes.size>=128)photoHashes.delete(photoHashes.keys().next().value);
-    photoHashes.set(value,key);
+    if (value.length <= photoCacheLimit) {
+      while (cache.size + value.length > photoCacheLimit || cache.hashes.size >= 128) {
+        const oldest = cache.hashes.keys().next().value;
+        cache.hashes.delete(oldest);
+        cache.size -= oldest.length;
+      }
+      cache.hashes.set(value, key);
+      cache.size += value.length;
+    }
     return key;
   }
   function recordId(kind, record, state = S, create = false) {
-    if (kind==='photo') return photoId(record);
+    if (kind==='photo') return photoId(record, state);
     if (kind==='place') {
       if(typeof record!=='string') return '';
       const refs=Array.isArray(state.placeRefs)?state.placeRefs:[];
@@ -82,14 +98,17 @@ const StoryConnections = (() => {
   function description(kind,r,index) {
     const [app,group]=kinds[kind];
     let title, subtitle;
-    if(Object.hasOwn(CHAT,kind)) {title=cname(r);subtitle=`${(r.msgs||[]).filter(m=>m.m!==2).length} mensagens`;}
+    if(Object.hasOwn(CHAT,kind)) {
+      const count=(r.msgs||[]).filter(m=>m.m!==2).length;
+      title=cname(r);subtitle=`${count} ${count===1?tr('mensagem','message'):tr('mensagens','messages')}`;
+    }
     else if(kind==='mail'){title=r.subj;subtitle=r.from;}
-    else if(kind==='call'){title=r.name;subtitle=({in:'Recebida',out:'Efetuada',miss:'Perdida'})[r.dir];}
+    else if(kind==='call'){title=r.name;subtitle=({in:tr('Recebida','Incoming'),out:tr('Efetuada','Outgoing'),miss:tr('Perdida','Missed')})[r.dir];}
     else if(kind==='event'){title=r.title;subtitle=r.time;}
     else if(kind==='note')title=r.title;
     else if(kind==='instagram'||kind==='twitter'){title=r.user?`@${r.user}`:r.name;subtitle=r.user?r.name:'';}
     else if(kind==='igPost'||kind==='tweet'){const author=kind==='igPost'?pf(r.pid):xPerson(r.pid);title=firstLine(r.cap??r.text);subtitle=author.user?`@${author.user}`:'';}
-    else if(kind==='photo')title=`Foto ${index+1}`;
+    else if(kind==='photo')title=`${names.photo} ${index+1}`;
     else if(kind==='place')title=r;
     else if(kind==='channel'){title=r.name;subtitle=r.handle?`@${r.handle}`:'';}
     else title=r.title;
@@ -115,15 +134,15 @@ const StoryConnections = (() => {
   }
   function availability(ref) {
     const item=resolve(ref);
-    if(!item)return 'Registro removido ou indisponível.';
-    return visibleApps().includes(item.app)?'':`${FN[item.app]} está oculto nesta história.`;
+    if(!item)return tr('Registro removido ou indisponível.','Item removed or unavailable.');
+    return visibleApps().includes(item.app)?'':hiddenApp(item.app);
   }
   function open(ref) {
     return openItem(resolve(ref));
   }
   function openItem(item) {
-    if(!item){feedback('Este registro não está mais disponível.');return false}
-    if(!visibleApps().includes(item.app)){feedback(`${FN[item.app]} está oculto nesta história.`);return false}
+    if(!item){feedback(tr('Este registro não está mais disponível.','This item is no longer available.'));return false}
+    if(!visibleApps().includes(item.app)){feedback(hiddenApp(item.app));return false}
     if(locked){if(readerMode)return false;doUnlock()}
     if(ccOpen)closeCC();
     vPhotoClose();
@@ -161,12 +180,12 @@ const StoryConnections = (() => {
       !state.excludeItems?.some(other=>other?.kind===kind&&other.record===item.record)&&
       (!query||norm(`${item.title} ${item.subtitle} ${item.group}`).includes(query))
     ));
-    byId('story-picker-count').textContent=`${shown.length} ${SiteLanguage.text('registros encontrados','items found')}`;
-    if(!shown.length){root.innerHTML='<p class="story-ref-empty">Nenhum registro disponível para este filtro.</p>';return}
+    byId('story-picker-count').textContent=`${shown.length} ${shown.length===1?tr('registro encontrado','item found'):tr('registros encontrados','items found')}`;
+    if(!shown.length){root.innerHTML=`<p class="story-ref-empty">${tr('Nenhum registro disponível para este filtro.','No items match this filter.')}</p>`;return}
     for(const item of shown.slice(0,100)){
       const button=document.createElement('button');
       button.type='button';button.className='story-picker-item';
-      const info=[item.subtitle,dateLabel(item.dates),!visibleApps().includes(item.app)?'App oculto':''].filter(Boolean).join(' · ');
+      const info=[item.subtitle,dateLabel(item.dates),!visibleApps().includes(item.app)?tr('App oculto','Hidden app'):''].filter(Boolean).join(' · ');
       const visual=item.kind==='photo'&&chatValidImage(item.record)?`<img class="story-picker-photo" src="${item.record}" alt="">`:icons(item.app);
       button.innerHTML=`${visual}<span><b>${esc(item.title)}</b>${info?`<small>${esc(info)}</small>`:''}</span><span class="story-ref-chevron" aria-hidden="true">›</span>`;
       button.setAttribute('aria-pressed','false');
@@ -179,7 +198,7 @@ const StoryConnections = (() => {
       };
       root.append(button);
     }
-    if(shown.length>100){const hint=document.createElement('p');hint.className='story-ref-empty';hint.textContent='Use a pesquisa para encontrar mais resultados.';root.append(hint)}
+    if(shown.length>100){const hint=document.createElement('p');hint.className='story-ref-empty';hint.textContent=tr('Use a pesquisa para encontrar mais resultados.','Use search to find more results.');root.append(hint)}
   }
   function openPicker(options) {
     if(readerMode||picker.open)return;
@@ -190,11 +209,11 @@ const StoryConnections = (() => {
     );
     pickerState={...options,story:S};
     byId('story-item-title').textContent=options.title;
-    byId('story-item-hint').textContent=options.hint||'Escolha um registro que já existe nesta história.';
+    byId('story-item-hint').textContent=options.hint||tr('Escolha um registro que já existe nesta história.','Choose an item already in this story.');
     byId('story-item-context').innerHTML=options.context||'';
     const kindField = byId('story-item-kind');
     kindField.closest('label').hidden = Boolean(options.kind);
-    kindField.innerHTML=available.map(kind=>`<option value="${kind}">${esc(kinds[kind][1])}</option>`).join('')||'<option value="">Nenhum conteúdo</option>';
+    kindField.innerHTML=available.map(kind=>`<option value="${kind}">${esc(kinds[kind][1])}</option>`).join('')||`<option value="">${tr('Nenhum conteúdo','No content')}</option>`;
     byId('story-item-query').value='';
     const categories=byId('story-picker-categories');categories.replaceChildren();categories.hidden=Boolean(options.kind);
     for(const kind of available){const b=document.createElement('button');b.type='button';b.dataset.kind=kind;b.innerHTML=icons(kinds[kind][0])+`<span>${esc(kinds[kind][1])}</span>`;b.onclick=()=>{kindField.value=kind;kindField.dispatchEvent(new Event('change',{bubbles:true}))};categories.append(b)}
@@ -241,21 +260,22 @@ const StoryConnections = (() => {
   function contactLink(p) {return `<button type="button" class="story-contact-pill" data-story-person="${esc(p.id)}">Contato: ${esc(p.name)}</button>`}
   function contactRows(person, canEdit) {
     const rows=connected(person,canEdit).map(({ref,item,auto})=>{
-      const app=kinds[ref.kind][0], warning=!item?'Registro removido':!visibleApps().includes(app)?'App oculto':auto?'Conexão automática':'';
-      const title=item?.title||ref.title||'Registro indisponível';
+      const app=kinds[ref.kind][0], warning=!item?tr('Registro removido','Item removed'):!visibleApps().includes(app)?tr('App oculto','Hidden app'):auto?tr('Conexão automática','Automatic connection'):'';
+      const title=item?.title||ref.title||tr('Registro indisponível','Item unavailable');
       const launch=item&&visibleApps().includes(app)?`<button type="button" class="story-ref-open" ${ref.id?refAttrs(ref):`data-story-auto-kind="${ref.kind}" data-story-auto-index="${item.index}"`}>${icons(app)}<span><b>${esc(title)}</b><small>${esc([FN[app],warning].filter(Boolean).join(' · '))}</small></span><span class="story-ref-chevron" aria-hidden="true">›</span></button>`:`<span class="story-ref-open">${icons(app)}<span><b>${esc(title)}</b><small>${esc(warning)}</small></span></span>`;
-      return `<div class="story-ref-row">${launch}${canEdit&&!auto?`<button type="button" class="story-ref-remove" data-story-remove-connection-kind="${esc(ref.kind)}" data-story-remove-connection-id="${esc(ref.id)}" aria-label="Desvincular ${esc(title)}">×</button>`:''}</div>`;
+      return `<div class="story-ref-row">${launch}${canEdit&&!auto?`<button type="button" class="story-ref-remove" data-story-remove-connection-kind="${esc(ref.kind)}" data-story-remove-connection-id="${esc(ref.id)}" aria-label="${tr('Desvincular','Unlink')} ${esc(title)}">×</button>`:''}</div>`;
     }).join('');
-    return rows||'<p class="story-ref-empty">Nenhum registro conectado a este contato.</p>';
+    return rows||`<p class="story-ref-empty">${tr('Nenhum registro conectado a este contato.','No items linked to this contact.')}</p>`;
   }
   function renderContact(person) {
     const canEdit=!readerMode&&chars().includes(person);
-    byId('story-contact-title').textContent=person.name||'Contato';
+    const name = person.name||tr('Contato','Contact');
+    byId('story-contact-title').textContent=name;
     byId('story-contact-hint').textContent=canEdit
-      ?'Os vínculos com apps visíveis também aparecem no modo leitor.'
-      :'Abra os registros deste personagem nos apps do iPhone.';
+      ?tr('Os vínculos com apps visíveis também aparecem no modo leitor.','Links to visible apps also appear in Reader View.')
+      :tr('Abra os registros deste personagem nos apps do iPhone.','Open this character’s items in the iPhone apps.');
     const details=[person.phone,person.email].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('');
-    byId('story-contact-content').innerHTML=`<div class="story-connected-identity">${av(person,54)}<div><b>${esc(person.name||'Contato')}</b>${details}</div></div>${canEdit?'<button type="button" data-story-connect class="planner-primary">+ Vincular registro</button><p class="story-ref-empty">Conversas do personagem e correspondências exatas de Mail e Phone entram automaticamente.</p>':''}<div class="story-connected-list">${contactRows(person,canEdit)}</div>`;
+    byId('story-contact-content').innerHTML=`<div class="story-connected-identity">${av(person,54)}<div><b>${esc(name)}</b>${details}</div></div>${canEdit?`<button type="button" data-story-connect class="planner-primary">${tr('+ Vincular registro','+ Link item')}</button><p class="story-ref-empty">${tr('Conversas do personagem e correspondências exatas de Mail e Phone entram automaticamente.','The character’s chats and exact matches in Mail and Phone are linked automatically.')}</p>`:''}<div class="story-connected-list">${contactRows(person,canEdit)}</div>`;
   }
   function openContact(person) {
     if(!person)return;
@@ -314,8 +334,9 @@ const StoryConnections = (() => {
     const text=input?.value.trim()||'', draft=input?.value||'', app=cur;
     const sender=ig?null:snd(thread)[who%snd(thread).length];
     const available=thread.msgs.filter(m=>m.m!==2&&!m.callLog&&!m.viewOnce).slice(-30).reverse();
-    const label=m=>firstLine((ig?m.text:m.t)||messageTitle(m))||(m.image?'Foto':'Mensagem');
-    const context=`<label class="story-link-source">Onde colocar o link<select id="story-item-source"><option value="new">Nova mensagem${text?' com o texto digitado':''}</option>${available.map((m,i)=>`<option value="${i}">${esc(`${ig?(m.mine?'Me':'Contato'):(m.m===1?'Me':ch(m.s).name)} · ${label(m)}`)}</option>`).join('')}</select></label>`;
+    const label=m=>firstLine((ig?m.text:m.t)||messageTitle(m))||(m.image?tr('Foto','Photo'):tr('Mensagem','Message'));
+    const newMessage = text?tr('Nova mensagem com o texto digitado','New message with the draft text'):tr('Nova mensagem','New message');
+    const context=`<label class="story-link-source">${tr('Onde colocar o link','Where to place the link')}<select id="story-item-source"><option value="new">${newMessage}</option>${available.map((m,i)=>`<option value="${i}">${esc(`${ig?(m.mine?'Me':tr('Contato','Contact')):(m.m===1?'Me':ch(m.s).name)} · ${label(m)}`)}</option>`).join('')}</select></label>`;
     openPicker({mode:'message',title:'Anexar link entre apps',context,onSelect:(ref,choice)=>{
       if(cur!==app||currentThread()?.thread!==thread)return;
       if(choice==='new'){

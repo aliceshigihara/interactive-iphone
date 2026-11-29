@@ -12,6 +12,14 @@
   document.title = 'Editor — Fablyphone';
   const copy = dictionary(`
 Navegação do editor|Editor navigation
+Tirar print|Take screenshot
+Salve a tela atual do iPhone para usar na sua história.|Save the current iPhone screen to use in your story.
+Formato da imagem|Image format
+Só a tela|Screen only
+Prévia do print|Screenshot preview
+Tentar novamente|Try again
+Compartilhar|Share
+Baixar PNG|Download PNG
 Editar|Edit
 Narração|Narration
 Histórias|Stories
@@ -347,22 +355,246 @@ Foto do destaque|Highlight photo
 Música do perfil|Profile music
 Nome da música|Song title
 Artista|Artist
+Passos do guia|Guide steps
+Fechar planejamento|Close planner
+Dias anteriores|Previous days
+Dias da linha do tempo|Timeline days
+Ficha anterior|Previous sheet
+Selecionar ficha|Select a sheet
+Ex.: 24/11|E.g. Nov 24
+Ex.: estudante de arquitetura|E.g. architecture student
+Aplicativo e conteúdo|App and content
+Nome ou título|Name or title
+Tipos de conteúdo|Content types
+Vincular conteúdo|Link item
+Monte a biblioteca musical fictícia do personagem. A reprodução é simulada, sem áudio real.|Build your character’s fictional music library. Playback is simulated and does not use real audio.
+Adicionar música|Add song
+Título, artista, capa, duração e letra|Title, artist, artwork, duration, and lyrics
+Criar álbum|Create album
+Capa, artista e faixas|Artwork, artist, and tracks
+Criar playlist|Create playlist
+Organize músicas da biblioteca|Organize songs in the library
+Criar estação de rádio|Create radio station
+Crie uma estação fictícia|Create a fictional station
+Músicas|Songs
+Álbuns|Albums
+Estações|Stations
+Artista / descrição|Artist / description
+Capa (quadrada)|Artwork (square)
+Letra original ou autorizada (opcional)|Original or authorized lyrics (optional)
+Músicas da coleção|Songs in this collection
+Personagens existentes|Existing characters
+Figurantes temporários (separados por vírgula)|Temporary characters (comma-separated)
+Fotos dos figurantes|Temporary character photos
+Nome do grupo|Group name
+Configurar portal|Set up portal
+Nome do jornal|Newspaper name
+Subtítulo|Subtitle
+Subtítulo (opcional)|Subtitle (optional)
+Notícia fictícia|Fictional news article
+Manchete|Headline
+Categoria|Category
+Data e hora|Date and time
+Autor|Author
+Resumo|Summary
+Texto da notícia|Article text
+Imagem (opcional)|Image (optional)
+Conta fictícia|Fictional account
+Nome do banco|Bank name
+Titular|Account holder
+Moeda|Currency
+Saldo inicial (antes das transações)|Opening balance (before transactions)
+Transação fictícia|Fictional transaction
+Descrição / estabelecimento|Description / merchant
+Valor (negativo = saída, positivo = entrada)|Amount (negative for outgoing, positive for incoming)
+Observação|Note
+Observação (opcional)|Note (optional)
+Bank · Conta|Bank · Account
+Nova transação Bank|New bank transaction
+Editar transação Bank|Edit bank transaction
+Nome do banco / conta|Bank or account name
+Subtítulo da conta|Account subtitle
+Moeda da conta|Account currency
+Sort code / agência|Sort code / branch
+Número da conta|Account number
+Saldo disponível|Available balance
+Estabelecimento|Merchant
+Quando aparece (Today, Yesterday...)|Displayed date (Today, Yesterday…)
+Nome do local|Place name
+Nome do local (opcional)|Place name (optional)
+Descrição (opcional)|Description (optional)
+Enviar imagem|Send image
+Visualização|Viewing mode
+Visualização única|View once
+Nenhum|None
+Não|No
+Sim|Yes
+Perfil marcado|Tagged profile
+Republicado por|Reposted by
+Informações do grupo|Group info
+Editar contato|Edit contact
+Telefone|Phone
+E-mail|Email
+Novo personagem|New character
+Editar personagem|Edit character
+Foto (opcional)|Photo (optional)
+Nova foto (opcional)|New photo (optional)
+Novo perfil do Instagram|New Instagram profile
+Bio (várias linhas)|Bio (multiple lines)
+Link na bio|Bio link
+Seguidores|Followers
+Seguindo|Following
+Foto de perfil|Profile photo
+Story (opcional)|Story (optional)
+Nome do personagem|Character name
+Adicionar cartão fictício|Add fictional card
+Editar cartão fictício|Edit fictional card
+Excluir este cartão fictício?|Delete this fictional card?
+Bandeira|Card network
+Categoria / visual|Type / appearance
+Nome do banco (fictício ou real)|Bank name (fictional or real)
+Últimos 4 dígitos fictícios|Last 4 fictional digits
+Canal do YouTube|YouTube channel
+Nome do canal|Channel name
+Inscritos (ex.: 120K)|Subscribers (e.g. 120K)
+Descrição|Description
+Vídeo fictício|Fictional video
+Canal|Channel
+Visualizações (ex.: 1.2M)|Views (e.g. 1.2M)
+Curtidas (ex.: 25K)|Likes (e.g. 25K)
+Publicado (ex.: 2 days ago)|Published (e.g. 2 days ago)
+Duração (ex.: 12:45)|Duration (e.g. 12:45)
+Comentário fictício|Fictional comment
+Comentário|Comment
+Curtidas|Likes
+Perfil do Twitter|Twitter profile
+Username (sem @)|Username (without @)
+Localização (opcional)|Location (optional)
+Site (opcional)|Website (optional)
+Entrou em (ex.: May 2026)|Joined (e.g. May 2026)
+Seguido pelo dono do iPhone|Followed by the iPhone owner
+Proteger publicações (cadeado)|Protect posts (lock)
+Mostrar selo de verificação|Show verification badge
+Capa|Cover
+Horário|Time
+Data (opcional)|Date (optional)
+Visualizações|Views
+Imagem|Image
+Resposta|Reply
+Confirmar localização|Confirm location
+Pessoa no Find My|Person in Find My
+Local|Place
+Última atualização|Last updated
+Adicionar favorito|Add favorite
+Contato|Contact
+Remetente personalizado|Custom sender
+Nome ou número (se não usar um contato)|Name or number (if not using a contact)
+Transcrição da mensagem|Message transcript
+Pôster (opcional, usa a foto do contato se vazio)|Poster (optional; defaults to the contact photo)
+Mostrar cadeado no perfil|Show a lock on the profile
+Música do perfil (opcional)|Profile music (optional)
+Artista (opcional)|Artist (optional)
+Link do Threads (opcional)|Threads link (optional)
+Notícia do Twitter|Twitter news article
+Horário (ex.: 3h)|Time (e.g. 3h)
+Volume (ex.: 1.1K posts)|Volume (e.g. 1.1K posts)
+Destaque em Explore|Feature in Explore
+Notificação de curtida|Like notification
+Quem curtiu|Who liked it
+Horário (ex.: 2h)|Time (e.g. 2h)
+Horário (ex.: 41m)|Time (e.g. 41m)
+Quem enviou?|Who sent it?
+Mensagem do Twitter|Twitter message
+Nova conversa do Twitter|New Twitter conversation
+Enviar próxima mensagem como|Send next message as
+Ferramentas da conversa|Conversation tools
+Abra uma conversa para editar suas ações.|Open a conversation to edit its actions.
+Nenhum personagem ainda.|No characters yet.
+Nenhum perfil ainda.|No profiles yet.
+Editar clima|Edit weather
+Visualização do formulário|Form view
+Tirar print|Take screenshot
+Salve a tela atual do iPhone para usar na sua história.|Save the current iPhone screen to use in your story.
+Formato da imagem|Image format
+Só a tela|Screen only
+Prévia do print|Screenshot preview
+Tentar novamente|Try again
+Compartilhar|Share
+Baixar PNG|Download PNG
+Não lido|Unread
+Assunto|Subject
+O texto do e-mail aparece aqui.|The email body appears here.
+Foto da publicação|Post photo
+Legenda da publicação|Post caption
+Nome do perfil|Profile name
+Bio do perfil|Profile bio
+Texto da publicação|Post text
+Nova conversa|New chat
+Data e hora da conversa|Conversation date and time
+Foto do story|Story photo
+Título do vídeo|Video title
+Título do evento|Event title
+Pessoa|Person
+Local não definido|Location not set
+Local da história|Story location
+Pesquisar no Safari|Search Safari
+Resumo da notícia|Article summary
+Transação|Transaction
+Adicionar referência|Add reference
+Selecione um dia para escrever.|Select a day to write.
+Atualizar linha|Update timeline
+Personagem da história · ficha de planejamento|Story character · planning sheet
+Ficha de planejamento|Planning sheet
+A data final precisa ser igual ou posterior à data inicial.|The end date must be on or after the start date.
+Arquivo inválido|Invalid file
+Esta história é grande demais para o plano atual do Firestore. Remova ou reduza algumas fotos ou áudios.|This story is too large for the current Firestore plan. Remove or reduce some photos or audio clips.
+Excluir este item?|Delete this item?
+Excluir esta chamada?|Delete this call?
+Excluir notícia?|Delete this article?
+Excluir transação?|Delete this transaction?
+Escreva um texto ou adicione uma imagem.|Enter some text or add an image.
+Escolha um personagem ou informe um nome.|Choose a character or enter a name.
+Selecione uma conversa.|Select a conversation.
+Selecione uma mensagem.|Select a message.
+Adicione pelo menos uma fala.|Add at least one line.
+Preencha o texto e o título quando necessário.|Enter the text and, if required, a title.
+Selecione a conversa de destino.|Select the destination conversation.
+Selecione a conversa gatilho.|Select the trigger conversation.
+Selecione a mensagem gatilho.|Select the trigger message.
+Remover a última página? Os aplicativos e pastas irão para a página anterior.|Remove the last page? Apps and folders will move to the previous page.
+Excluir pasta? Os aplicativos voltarão para a página da pasta.|Delete this folder? Its apps will move back to the folder’s page.
 `);
-  const ignored = '#nl .notif-existing, #stl .cr > span, #stl .collection-name, #lock-preview-notices, .fp-device, input, textarea, [contenteditable], .story-connected-identity, .story-ref-row, .story-picker-item';
-  const fixedOptions = `#pord, #nar-form select[onchange^="narDraft.trigger="], #sc-editor select[onchange^="scDraft.trigger="], #sc-editor select[aria-label="Quem fala"], #sc-editor select[aria-label="Speaker"]`;
+  SiteLanguage.editorText = value => copy.get(value) ?? value;
+  // Authored text and option labels (names, records, etc.) stay untouched.
+  const ignored = [
+    '#nl .notif-existing', '#stl .cr > span', '#stl .collection-name', '#lock-preview-notices',
+    '#mqa .conv-current b', '#cl .cr > span', '#cul .cr:not(.empty) > span', '#pl2 .cr > span',
+    '#story-publish-name', '#story-picker-selection', '#story-contact-title', '#planner-person-name',
+    '.planner-day-preview', '.fp-device', 'input', 'textarea', '[contenteditable]',
+    '.story-connected-identity', '.story-ref-row', '.story-picker-item', '[data-story-text]'
+  ].join(',');
+  const fixedOptions = [
+    '#pord', '#f_followed', '#f_protected', '#f_verified', '#f_private', '#f_feature', '#f_mode', '#f_unread', '#f_out',
+    '#f_igTagged option[value=""]', '#f_igRepost option[value=""]', '#f_person option[value=""]', '#f_personId option[value=""]',
+    '#nar-form select[onchange^="narDraft.trigger="]', '#sc-editor select[onchange^="scDraft.trigger="]',
+    '#sc-editor select[aria-label="Quem fala"]', '#sc-editor select[aria-label="Speaker"]',
+    '#narration option[value=""]', '#narration option[value="-1"]'
+  ].join(',');
   const canTranslate = (element, node) => Boolean(element &&
     !element.closest('script,style,svg,.editor-select-trigger,.editor-select-list,#sc-speed-sample') &&
     !(node && element.closest(ignored)) &&
-    !(element.matches('option') && !element.closest(fixedOptions) &&
-      !element.matches('#narration option[value=""], #narration option[value="-1"]')));
+    !(element.matches('option') && !element.closest(fixedOptions)));
   const areas = [...document.querySelectorAll('.mobile-editor-nav, body > .col, .story-drawer, body > dialog, #pm, #md')];
   const scan = node => translate(node, copy, canTranslate);
   areas.forEach(scan);
   const observer = new MutationObserver(records => {
     for (const record of records) {
-      if (record.type === 'attributes') scan(record.target);
+      if (!record.target.isConnected) continue;
+      if (record.type === 'attributes') translate(record.target, copy, canTranslate, false);
       else if (record.type === 'characterData') scan(record.target);
-      else record.addedNodes.forEach(scan);
+      else for (const node of record.addedNodes) {
+        if (node.isConnected) scan(node);
+      }
     }
   });
   for (const area of areas) observer.observe(area, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['title','aria-label','placeholder']});

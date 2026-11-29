@@ -2,6 +2,7 @@
 <link rel="stylesheet" href="css/editor-hello.css?v=4"><script src="js/editor-hello.js?v=6" defer></script>
 <link rel="stylesheet" href="css/site-language.css"><script src="js/editor-language.js" defer></script>
 <link rel="stylesheet" href="css/editor-panel-list.css">
+<link rel="stylesheet" href="css/editor-capture.css?v=2"><script src="js/editor-capture.js?v=5" defer></script>
 <link rel="stylesheet" href="css/date-wheel.css?v=5"><script src="js/date-wheel.js?v=4" defer></script>
 <link rel="stylesheet" href="css/message-call-log.css">
 <link rel="stylesheet" href="css/message-audio.css">
@@ -678,7 +679,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
  <svg width="0" height="0"><defs><filter id="editor-bubble-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" result="goo"/><feBlend in="SourceGraphic" in2="goo"/></filter></defs></svg>
  <div class="editor-bubble-field"><i></i><i></i><i></i><i></i><i></i></div>
 </div>
-<svg width="0" height="0" style="position:absolute"><defs>
+<svg id="phone-icon-defs" width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67f27f"/><stop offset="1" stop-color="#0fb92f"/></linearGradient>
 <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dafff"/><stop offset="1" stop-color="#0a5fe6"/></linearGradient>
 <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dcdce1"/></linearGradient>
@@ -693,7 +694,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 <button type="button" data-view="edit" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#f9f9fb"/><circle cx="15" cy="12" r="2" fill="#f9f9fb"/><circle cx="10" cy="18" r="2" fill="#f9f9fb"/></svg>Editar</button>
 <button type="button" aria-haspopup="dialog" onclick="narrationOpen()"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M8 17v4"/></svg>Narração</button><button type="button" data-view="stories" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Histórias</button>
 </nav>
-<div class="ph"><div class="scr" id="scr">
+<div class="ph">
+<button type="button" id="capture-launch" aria-haspopup="dialog" aria-controls="editor-capture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg><span>Tirar print</span></button>
+<div class="scr" id="scr">
 <div class="di"></div><div class="sb dark" id="statusbar"><span id="t1" style="color:#111!important;-webkit-text-fill-color:#111!important">2:31</span><span id="statusicons" style="color:#111!important"><svg data-status-icon width="18" height="12" viewBox="0 0 18 12"><rect fill="#111" y="8" width="3" height="4" rx="1"/><rect fill="#111" x="5" y="5.5" width="3" height="6.5" rx="1"/><rect fill="#111" x="10" y="3" width="3" height="9" rx="1"/><rect fill="#111" x="15" width="3" height="12" rx="1"/></svg><svg data-status-icon width="16" height="12" viewBox="0 0 16 12"><path fill="#111" d="M8 11.500 10.200 9a3.200 3.200 0 00-4.400 0zM3.600 6.700a6.600 6.600 0 018.800 0l1.300-1.500a8.600 8.600 0 00-11.400 0zM.9 3.700a10.500 10.500 0 0114.200 0L16 2.800a12.400 12.400 0 00-16 0z"/></svg><svg data-status-icon width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.500" fill="none" stroke="#111" opacity=".45"/><rect id="bf" x="2" y="2" width="19" height="9" rx="2" fill="#111"/><rect x="24" y="4.500" width="2" height="4" rx="1" fill="#111" opacity=".5"/></svg></span></div>
 <div id="story-banner" hidden role="status"></div><div class="home wp" id="hm"><div class="wgs" id="wg"></div><div class="grid" id="gr"></div><nav id="home-pages" aria-label="Páginas da tela inicial"></nav><div class="dock" id="dk"></div><div id="home-folder" hidden></div></div>
 <div class="lock wp" id="lk"><div class="d" id="ld"></div><div class="t" id="lt"></div><div class="nts" id="nts"></div>
@@ -729,6 +732,26 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
   <div class="cc-close-hint" onclick="closeCC()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')closeCC()" aria-label="Fechar Central de Controle"></div>
 </div><button type="button" class="hi" id="home-indicator" aria-label="Voltar à tela inicial" title="Voltar à tela inicial" onclick="homeGesture()"></button>
 </div></div>
+<dialog id="editor-capture" aria-labelledby="capture-title" aria-describedby="capture-description">
+ <header class="capture-header">
+  <div><h2 id="capture-title">Tirar print</h2><p id="capture-description">Salve a tela atual do iPhone para usar na sua história.</p></div>
+  <button type="button" class="capture-close" aria-label="Fechar" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </header>
+ <div class="capture-formats" role="group" aria-label="Formato da imagem">
+  <button type="button" data-capture-format="screen" aria-pressed="true">Só a tela</button>
+  <button type="button" data-capture-format="story" aria-pressed="false">Story · 9:16</button>
+ </div>
+ <div class="capture-stage" aria-busy="false">
+  <img id="capture-preview" alt="Prévia do print" hidden>
+  <p id="capture-status" role="status"></p>
+ </div>
+ <footer class="capture-actions">
+  <button type="button" id="capture-retry" hidden>Tentar novamente</button>
+  <button type="button" id="capture-tab" hidden>Capturar esta aba</button>
+  <button type="button" id="capture-share" hidden>Compartilhar</button>
+  <button type="button" id="capture-download" disabled>Baixar PNG</button>
+ </footer>
+</dialog>
 <dialog id="narration" class="sc-drawer" aria-labelledby="narration-title">
  <header><div><h2 id="narration-title">Narração interativa</h2><p>Programe o que acontece no iPhone durante a leitura. Cada evento ocorre uma vez por sessão.</p></div><button type="button" class="nar-close" autofocus onclick="narrationClose()" aria-label="Fechar">×</button></header>
  <div class="nar-switch" role="group" aria-label="Categoria da narração">
@@ -1019,11 +1042,10 @@ const readerMode=new URLSearchParams(location.search).get('reader')==='1';
 const K='iphone-story-v3',blank=()=>({time:'9:41',date:'Monday, November 16',wx:'{City}, 20, Sunny, 24, 14',cal:'{Event}|{time}\n{Event}|{time}',wpH:'',wpL:'',chars:[],chats:[],waChats:[],kaChats:[],chatApps:{enabled:['msg'],primary:'msg'},appVisibility:null,ytChannels:[],ytVideos:[],walletCards:[],xProfiles:[],xPosts:[],mails:[],searches:[],places:[],mapPins:[],clocks:[],photos:[],igDms:[],profiles:[],posts:[],notifs:[],notes:[],owner:{name:'{your name}',photo:''},st:{wifi:'{network}',bt:'On',batt:'88',air:0},calls:[],scriptedCalls:[],events:[],meId:0,pass:'',ord:'desc',wxl:'Today|sun|12|21\nMon|partly|11|19\nTue|rain|10|16\nWed|rain|9|14\nThu|cloud|8|15\nFri|sun|8|17\nSat|sun|9|18\nSun|sun|10|20\nMon|partly|11|19\nTue|rain|10|16'});
 const demo=()=>({...blank(),chars:[{id:1,name:'Mom',photo:''},{id:2,name:'Luna Dias',photo:''},{id:3,name:'Alex',photo:''}],chats:[{id:1,mem:[1],name:'',t:'2:20 PM',msgs:[{m:2,t:'Today 2:18 PM'},{m:0,s:1,t:'Did you eat lunch yet?'},{m:1,t:'Not yet, Mom'},{m:0,s:1,t:'Eat something! ❤️'}]}],mails:[{from:'Apple',subj:'Your receipt from Apple',body:'Thank you for your purchase. Your payment was processed successfully.',time:'Today',r:0},{from:'Netflix',subj:'New sign-in detected',body:'A new sign-in to your account was detected. Please review your account activity.',time:'10/22/2026',r:1}],searches:['how to forget someone','pizza near me'],places:['Home','Central Café'],clocks:[{city:'Seoul',off:0},{city:'São Paulo',off:-12}],profiles:[{id:1,user:'luna.dias',name:'Luna Dias',bio:'Sunday person ☀️',fol:'1,204',fng:'312',photo:'',story:''}],posts:[{pid:1,cap:'Perfect Sunday ☀️',likes:1234,when:'2 hours ago',img:'',liked:0,saved:0,comments:[{pid:1,text:'obsessed with this day'}]}],notifs:[{app:'rem',title:'Mom’s Birthday 🎂',body:'January 12 · in 51 days',time:'now'}],notes:[{id:1,title:'Grocery list',body:'Milk, eggs, flowers for Mom',grp:'Pinned',rd:'Saturday',hd:'November 21, 2026 at 6:10 PM'},{id:2,title:'Birthday ideas',body:'Cake, decorations, playlist',grp:'Today',rd:'2:20',hd:'November 22, 2026 at 2:20 PM'}],calls:[{name:'Alex 💞',sub:'mobile',time:'2:36 PM',dir:'out',n:1},{name:'Alex 💞',sub:'mobile',time:'2:35 PM',dir:'miss',n:1},{name:'Mom',sub:'mobile',time:'Yesterday',dir:'in',n:1},{name:'Alex 💞',sub:'mobile',time:'Thursday',dir:'out',n:3}],events:[{id:1,y:2026,m:10,d:27,title:'🎂 Alex’s birthday',time:'All-day',c:'#ff9500'},{id:2,y:2026,m:10,d:27,title:'Birthday dinner',time:'7 PM',c:'#af52de'},{id:3,y:2026,m:10,d:22,title:'Groceries',time:'11 AM',c:'#af52de'}]});
 const template=()=>{const t=new Date(2026,10,16,9,41).getTime();return{...blank(),chars:[{id:1,name:'{Contact name}',photo:''}],chats:[{id:1,mem:[1],name:'',base:t-60000,cursor:t+60000,msgs:[{m:0,s:1,t:'{Their message}',ts:t-60000},{m:1,t:'{Your message}',ts:t}]}],mails:[{from:'{Sender}',subj:'{Subject}',body:'{Email message}',r:0}],searches:['{Search term}'],places:['{Place}'],clocks:[{city:'{City}',off:0}],profiles:[{id:1,user:'{username}',name:'{Display name}',bio:'{Bio}',link:'',fol:'0',fng:'0',photo:'',story:''}],posts:[{pid:1,cap:'{Post caption}',likes:0,img:'',imgs:[],liked:0,saved:0,comments:[],ci:0}],notifs:[{app:'msg',title:'{Notification title}',body:'{Notification text}',time:'now'}],notes:[{id:1,title:'{Note title}',body:'{Note text}',pin:false}],calls:[{name:'{Contact name}',sub:'mobile',dir:'in',n:1}],events:[{id:1,y:2026,m:10,d:16,title:'{Event title}',time:'{time}',c:'#af52de'}],meId:1}};
-let S;
-if(!readerMode){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}}
-S=Object.assign(blank(),S||template());
-const save=()=>{if(readerMode)return;S._upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}persist()};
+let S=template();
+const save=()=>{if(readerMode||!booted)return;S._upd=Date.now();persist()};
 let cur=null,cid=null,mid=null,who=0,ed=false,locked=true,pop=false,igv=null,sty=null,cas=0,nview=0,nid=null,cinfo=false;
+let appCloseTimer;
 let messengerFilter='all',messengerSearch='',messengerTab='chats';
 let igSearch='',igDmDraft='',igDmTarget=0,photoTab='library',photoSelected=0,ccOpen=false,ccBrightness=75,ccVolume=55,ccAirplane=false,ccFlash=false;
 let mZoom=20,mPanX=0,mPanY=0,mSelected=-1,mapQuery='';
@@ -1094,11 +1116,11 @@ const del=(a,i)=>{
  if(!EditorUndo.remove(items,i,labels[a]||{pt:'Registro excluído.',en:'Item deleted.'},()=>S[a]===items))return;
  save();R();
 };
-function go(a,el,prepare){const app=$('#app');if(a)homeCloseFolder();
+function go(a,el,prepare){const app=$('#app');if(a&&!visibleApps().includes(a))return;clearTimeout(appCloseTimer);if(a)homeCloseFolder();
 if(a){if(!visibleApps().includes(a))return;if(a==='map'||a==='find'){if(cur!==a){locationPick=null;mapPinMode=false;mapPinMove=null;if(onlineMap||mapStarting)disposeOnlineMap();}if(cur!==a&&$('#app').querySelector('#vectorMap'))$('#app').innerHTML='';globeMode=false;if(a==='map')applyMapStart();else{[globeLon,globeLat]=storyLocation();mZoom=20}mSelected=-1;mapQuery='';globeOpen=false;}if(a==='saf'){academicView='start';newsPage=null}if(a==='wallet')walletSelected=-1;if(a==='bar'){barclaysShowAll=false;barclaysSearchOpen=false;barclaysQuery=''}if(a==='yt'){ytTab='home';ytIndex=-1;ytQuery='';ytPlaying=false}if(a==='x'){xTab='home';xDetail=null;xQuery='';}if(isMessenger(a)){messengerSearch='';messengerTab='chats';messengerFilter='all'}cur=a;cid=mid=igv=sty=null;nview=1;nid=null;cmo=null;cinfo=false;cy_=YR;cedit=false;cflt=0;if(el){const r=el.getBoundingClientRect(),s=$('#scr').getBoundingClientRect();app.style.transformOrigin=`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`}
  if(a==='ph')PhoneApp.reset();if(a==='x')xReset();if(prepare)prepare();app.className='pre on';R();void app.offsetWidth;app.classList.remove('pre');$('#hm').classList.add('away')}
-else if(cur){app.classList.add('pre');$('#hm').classList.remove('away');setTimeout(()=>{cur=null;R()},360)}}
-function lockIt(){cur=null;cid=null;cinfo=false;$('#app').classList.remove('on');$('#hm').classList.remove('away');locked=true;pin='';$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset();pdots2();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();R()}
+else if(cur){app.classList.add('pre');$('#hm').classList.remove('away');appCloseTimer=setTimeout(()=>{cur=null;R()},360)}}
+function lockIt(){clearTimeout(appCloseTimer);cur=null;cid=null;cinfo=false;$('#app').classList.remove('on');$('#hm').classList.remove('away');locked=true;pin='';$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset();pdots2();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();R()}
 function img(file,max=700){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};i.src=fr.result};fr.readAsDataURL(file)})}
 function cropRatio(key=''){const k=String(key||'').toLowerCase();
 if(k==='wph'||k==='wpl'||k==='wallpaper'||k==='wp')return 370/824;
@@ -1227,7 +1249,7 @@ function newsPhoto(a){return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9
 function newsEditor(){if(readerMode)return;const n=newsData();$('#pm').innerHTML=`<div class="mb"><div class="ac-editor"><div class="ac-edit-head"><b>News Portal</b><button onclick="academicEditorClose()">Fechar</button></div><button class="ac-primary" onclick="newsSettings()">Editar nome do portal</button><button class="ac-primary" onclick="newsArticleForm()">+ Notícia</button>${n.articles.map((a,i)=>`<div class="ac-edit-card"><b>${esc(a.title)}</b><div class="ac-edit-head"><small>${esc(a.category)}</small><button onclick="newsArticleForm(${i})">Editar</button><button class="ac-remove" onclick="newsRemove(${i})">Excluir</button></div></div>`).join('')}</div></div>`;$('#pm').style.display='flex'}
 function newsSettings(){if(readerMode)return;const n=newsData();form('Configurar portal',[{k:'name',l:'Nome do jornal',v:n.name},{k:'tagline',l:'Subtítulo',v:n.tagline}],v=>{S.newsPortal={...n,name:v.name,tagline:v.tagline}},'#pm')}
 function newsArticleForm(i=-1){if(readerMode)return;const n=newsData(),a=n.articles[i]||{};if(i<0&&n.articles.length>=100){alert("Limite de 100 notícias.");return}form('Notícia fictícia',[{k:'title',l:'Manchete',v:a.title},{k:'category',l:'Categoria',v:a.category||'News'},{k:'date',l:'Data e hora',v:a.date},{k:'author',l:'Autor',v:a.author},{k:'summary',l:'Resumo',t:'area',v:a.summary},{k:'body',l:'Texto da notícia',t:'area',v:a.body},{k:'image',l:'Imagem (opcional)',t:'file'}],v=>{const x={...a,title:v.title||'Untitled',category:v.category,date:v.date,author:v.author,summary:v.summary,body:v.body,image:typeof v.image==='string'&&v.image.startsWith('data:image/')?v.image:a.image||''};if(i<0)n.articles.unshift(x);else n.articles[i]=x;S.newsPortal=n},'#pm')}
-function newsRemove(i){if(readerMode||!confirm('Excluir notícia?'))return;const n=newsData();n.articles.splice(i,1);S.newsPortal=n;newsPage=null;save();R();newsEditor()}
+function newsRemove(i){if(readerMode||!confirm(SiteLanguage.editorText('Excluir notícia?')))return;const n=newsData();n.articles.splice(i,1);S.newsPortal=n;newsPage=null;save();R();newsEditor()}
 function bankData(){const b=S.banking||{};return {enabled:b.enabled===true,name:String(b.name||'My Bank'),holder:String(b.holder||S.owner?.name||'{Your name}'),currency:['KRW','USD','BRL','EUR','JPY'].includes(b.currency)?b.currency:'KRW',balance:Number.isFinite(+b.balance)?+b.balance:0,transactions:Array.isArray(b.transactions)?b.transactions.slice(0,150):[]}}
 function bankMoney(n,b=bankData()){return new Intl.NumberFormat('en-US',{style:'currency',currency:b.currency}).format(Number.isFinite(+n)?+n:0)}
 function bankEnable(v){if(readerMode)return;S.banking={...bankData(),enabled:!!v};if(!v)bankPage=false;save();R()}
@@ -1235,7 +1257,7 @@ function bankOpen(v){if(v&&!bankData().enabled)return;bankPage=v;R()}
 function bankEditor(){if(readerMode)return;const b=bankData();$('#pm').innerHTML=`<div class="mb"><div class="ac-editor"><div class="ac-edit-head"><b>Internet Banking</b><button onclick="academicEditorClose()">Fechar</button></div><small>Simulação fictícia. Não insira dados bancários reais.</small><button class="ac-primary" onclick="bankSettings()">Configurar conta e saldo</button><button class="ac-primary" onclick="bankTransaction()">+ Transação</button>${b.transactions.map((t,i)=>`<div class="ac-edit-card"><div class="ac-edit-head"><b>${esc(t.name)}</b><b>${esc(bankMoney(t.amount,b))}</b></div><small>${esc(t.date)} · ${esc(t.category)}</small><div class="ac-edit-head"><button onclick="bankTransaction(${i})">Editar</button><button class="ac-remove" onclick="bankRemove(${i})">Excluir</button></div></div>`).join('')}</div></div>`;$('#pm').style.display='flex'}
 function bankSettings(){if(readerMode)return;const b=bankData();form('Conta fictícia',[{k:'name',l:'Nome do banco',v:b.name},{k:'holder',l:'Titular',v:b.holder},{k:'currency',l:'Moeda',t:'sel',o:['KRW','USD','BRL','EUR','JPY'].map(v=>({v,l:v})),v:b.currency},{k:'balance',l:'Saldo inicial (antes das transações)',v:String(b.balance)}],v=>{S.banking={...b,name:v.name,holder:v.holder,currency:v.currency,balance:Number.isFinite(+v.balance)?+v.balance:0}},'#pm')}
 function bankTransaction(i=-1){if(readerMode)return;const b=bankData(),t=b.transactions[i]||{};if(i<0&&b.transactions.length>=150){alert("Limite de 150 transações.");return}form('Transação fictícia',[{k:'name',l:'Descrição / estabelecimento',v:t.name},{k:'amount',l:'Valor (negativo = saída, positivo = entrada)',v:String(t.amount??0)},{k:'date',l:'Data e hora',v:t.date},{k:'category',l:'Categoria',v:t.category||'Purchase'},{k:'note',l:'Observação',t:'area',v:t.note}],v=>{const x={name:v.name||'Transaction',amount:Number.isFinite(+v.amount)?+v.amount:0,date:v.date,category:v.category,note:v.note};if(i<0)b.transactions.unshift(x);else b.transactions[i]=x;S.banking=b},'#pm')}
-function bankRemove(i){if(readerMode||!confirm('Excluir transação?'))return;const b=bankData();b.transactions.splice(i,1);S.banking=b;save();R();bankEditor()}
+function bankRemove(i){if(readerMode||!confirm(SiteLanguage.editorText('Excluir transação?')))return;const b=bankData();b.transactions.splice(i,1);S.banking=b;save();R();bankEditor()}
 function vWallet(){return vWalletBase()}
 
 let barclaysShowAll=false,barclaysSearchOpen=false,barclaysQuery='';
@@ -1253,7 +1275,7 @@ function barclaysLogo(name){const k=String(name||'').toLowerCase();if(k.includes
 function barclaysEditor(){const e=$('#barclays-editor');if(!e)return;const b=barclaysData();e.innerHTML=b.transactions.map((t,i)=>`<div class="wallet-editor-row"><span>${esc(t.merchant)}<small>${esc(t.when)} · ${esc(barclaysMoney(t.amount,b.currency).replace('+ ',''))}</small></span><button class="g" onclick="barclaysTransaction(${i})">Editar</button><button class="g" onclick="barclaysRemove(${i})" aria-label="Excluir">×</button></div>`).join('')||'<p class="barclays-panel-note">Nenhuma transação ainda.</p>'}
 function barclaysSettings(){if(readerMode)return;const b=barclaysData();form('Bank · Conta',[{k:'accountName',l:'Nome do banco / conta',v:b.accountName},{k:'accountType',l:'Subtítulo da conta',v:b.accountType},{k:'currency',l:'Moeda da conta',t:'sel',v:b.currency,o:Object.keys(barclaysCurrencies).map(code=>({v:code,l:barclaysCurrencyLabel(code)}))},{k:'sortCode',l:'Sort code / agência',v:b.sortCode},{k:'accountNumber',l:'Número da conta',v:b.accountNumber},{k:'balance',l:'Saldo disponível',v:String(b.balance)}],v=>{barclaysSave({...b,accountName:v.accountName.trim()||'Bank',accountType:v.accountType.trim()||'Private Account',currency:barclaysCurrency(v.currency),sortCode:v.sortCode.trim()||'20-00-00',accountNumber:v.accountNumber.trim()||'12345678',balance:Number.isFinite(+v.balance)?+v.balance:0})},'#pm')}
 function barclaysTransaction(i=-1){if(readerMode)return;const b=barclaysData(),t=b.transactions[i]||{};form(i<0?'Nova transação Bank':'Editar transação Bank',[{k:'merchant',l:'Estabelecimento',v:t.merchant||''},{k:'when',l:'Quando aparece (Today, Yesterday...)',v:t.when||'Today'},{k:'amount',l:`Valor em ${b.currency} (negativo para gasto)`,v:String(t.amount??0)},{k:'note',l:'Observação (opcional)',t:'area',v:t.note||''}],v=>{const tx={merchant:v.merchant.trim()||'Transaction',when:v.when.trim()||'Today',amount:Number.isFinite(+v.amount)?+v.amount:0,note:v.note||''};if(i<0)b.transactions.push(tx);else b.transactions[i]=tx;barclaysSave(b)},'#pm')}
-function barclaysRemove(i){if(readerMode||!confirm('Excluir transação?'))return;const b=barclaysData();b.transactions.splice(i,1);barclaysSave(b)}
+function barclaysRemove(i){if(readerMode||!confirm(SiteLanguage.editorText('Excluir transação?')))return;const b=barclaysData();b.transactions.splice(i,1);barclaysSave(b)}
 function barclaysSearchToggle(){barclaysSearchOpen=!barclaysSearchOpen;if(!barclaysSearchOpen)barclaysQuery='';R();setTimeout(()=>$(`#barclaysSearch`)?.focus(),10)}
 function barclaysTxFiltered(){const b=barclaysData(),q=barclaysQuery.trim().toLowerCase();let list=b.transactions.filter(t=>!q||[t.merchant,t.when,t.note].join(' ').toLowerCase().includes(q));if(!barclaysShowAll)list=list.slice(0,5);return list}
 function vBarclays(){const b=barclaysData(),m=barclaysMetrics(),list=barclaysTxFiltered(),q=barclaysQuery.trim().toLowerCase(),matches=b.transactions.filter(t=>!q||[t.merchant,t.when,t.note].join(' ').toLowerCase().includes(q)).length;return `<div class="barclays-app"><div class="barclays-nav"><button onclick="go()" aria-label="Back">${I('<path d="M15 5l-7 7 7 7"/>',28,'none','#17304e',2.1)}</button><div class="barclays-nav-copy"><h1>${esc(b.accountName)}</h1><p>${esc(b.accountType)}</p></div></div><div class="bd barclays-body"><section class="barclays-hero"><div class="barclays-hero-copy"><div class="barclays-hero-top"><small>Available balance</small><span class="barclays-currency">${esc(b.currency)}</span></div><h2>${esc(barclaysBalanceMoney(b.balance,b.currency))}</h2><p>${esc(b.sortCode)} &nbsp;•&nbsp; ${esc(b.accountNumber)}</p><div class="barclays-stats"><div class="barclays-stat"><span>Money in</span><b>${esc(barclaysBalanceMoney(m.income,b.currency))}</b></div><div class="barclays-stat"><span>Money out</span><b>${esc(barclaysBalanceMoney(m.spent,b.currency))}</b></div></div></div><div class="barclays-card"><img src="./assets/iphone-icons/LumaBank.svg" alt=""></div></section><div class="barclays-actions"><button class="barclays-action">${I('<path d="M4 12h15M14 7l5 5-5 5"/>',16,'none','currentColor',2)}<span>Transfer</span></button><button class="barclays-action">${I('<path d="M4 12h16M15 6l5 6-5 6M9 6 4 12l5 6"/>',16,'none','currentColor',1.8)}<span>Pay</span></button><button class="barclays-action">${I('<path d="M4 8.5h16M6 5.5h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/>',16,'none','currentColor',1.7)}<span>Cards</span></button></div><section class="barclays-section"><div class="barclays-section-head"><h3>Recent activity</h3><button class="barclays-searchbtn" onclick="barclaysSearchToggle()">${I('<circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/>',18,'none','currentColor',2)}<span>Search</span></button></div>${barclaysSearchOpen?`<div class="barclays-searchwrap"><input id="barclaysSearch" value="${esc(barclaysQuery)}" oninput="barclaysQuery=this.value;R()" placeholder="Search transactions"></div>`:''}<div class="barclays-list">${list.map(t=>`<div class="barclays-row">${barclaysLogo(t.merchant)}<div class="barclays-copy"><b>${esc(t.merchant)}</b><small>${esc(t.when)}${t.note?`
@@ -1332,7 +1354,7 @@ function loadMapLibre(){
  });
  mapLoadPromise=attempt(bases[0]).catch(()=>attempt(bases[1])).catch(e=>{mapLoadPromise=null;throw e});return mapLoadPromise;
 }
-function disposeOnlineMap(){mapGeneration++;mapStarting=false;mapReady=false;clearTimeout(mapStatusTimer);mapResizeObserver?.disconnect();mapResizeObserver=null;if(onlineMap){const old=onlineMap;onlineMap=null;old.remove()}}
+function disposeOnlineMap(){mapGeneration++;mapStarting=false;mapReady=false;clearTimeout(mapStatusTimer);mapResizeObserver?.disconnect();mapResizeObserver=null;clearMapMarkers();if(onlineMap){const old=onlineMap;onlineMap=null;old.remove()}}
 function mapMessage(text){const el=$('#mapNetworkStatus');const msg=text||'Online · OpenFreeMap';console.info('[Maps v6.0]',msg);if(el){el.textContent='v6.0 · '+msg;el.hidden=msg.startsWith('Online ·')}}
 function fallbackOnlineMap(message){disposeOnlineMap();const canvas=$('#globeCanvas');if(canvas)canvas.hidden=false;const el=$('#vectorMap');if(el){el.style.visibility='hidden';el.style.pointerEvents='none'}const credit=$('.globe-credit');if(credit)credit.hidden=false;mapMessage(message);drawGlobe()}
 function tuneMapColors(map){for(const layer of map.getStyle().layers||[]){const source=layer['source-layer'],id=layer.id.toLowerCase();try{
@@ -1354,12 +1376,13 @@ async function startOnlineMap(){const el=$('#vectorMap');if(!el||globeMode||mapS
  }catch(e){console.warn('[Maps] Initialization:',e);if(generation===mapGeneration)fallbackOnlineMap('Offline · '+String(e.message||e).slice(0,110)+' · tap to retry')}}
 function mapZoomLevel(el){return Math.max(0,Math.min(19,Math.log2(Math.max(1,el.clientWidth)/115*mZoom*360/512)))}
 let mapMarkers=[];
-function syncMapMarkers(){for(const marker of mapMarkers)marker.remove();mapMarkers=[];if(!onlineMap||!mapReady)return;S.places.forEach((name,i)=>{const xy=globePoint(name);if(!xy)return;const node=document.createElement('button');node.type='button';node.className='ofm-pin'+(pinRecord(name)?' custom-map-pin':'');node.title=name;node.setAttribute('aria-label',name);if(pinRecord(name))node.innerHTML='<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true"><path d="M16 39C12 32 2 23 2 16a14 14 0 1 1 28 0c0 7-10 16-14 23Z" fill="#ff453a" stroke="white" stroke-width="1.5"/><circle cx="16" cy="15" r="5" fill="white"/></svg>';node.addEventListener('click',e=>{e.stopPropagation();if(mapPinMode){mapPinAt(...xy);return}mSelected=i;globeOpen=false;R()});mapMarkers.push(new window.maplibregl.Marker({element:node,anchor:pinRecord(name)?'bottom':'center'}).setLngLat(xy).addTo(onlineMap))});drawStoryMarkersOnline()}
+function clearMapMarkers(){for(const marker of mapMarkers)marker.remove();mapMarkers.length=0}
+function syncMapMarkers(){clearMapMarkers();if(!onlineMap||!mapReady)return;S.places.forEach((name,i)=>{const xy=globePoint(name);if(!xy)return;const node=document.createElement('button');node.type='button';node.className='ofm-pin'+(pinRecord(name)?' custom-map-pin':'');node.title=name;node.setAttribute('aria-label',name);if(pinRecord(name))node.innerHTML='<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true"><path d="M16 39C12 32 2 23 2 16a14 14 0 1 1 28 0c0 7-10 16-14 23Z" fill="#ff453a" stroke="white" stroke-width="1.5"/><circle cx="16" cy="15" r="5" fill="white"/></svg>';node.addEventListener('click',e=>{e.stopPropagation();if(mapPinMode){mapPinAt(...xy);return}mSelected=i;globeOpen=false;R()});mapMarkers.push(new window.maplibregl.Marker({element:node,anchor:pinRecord(name)?'bottom':'center'}).setLngLat(xy).addTo(onlineMap))});drawStoryMarkersOnline()}
 function syncMapCamera(){if(onlineMap&&mapReady){const el=$('#vectorMap');onlineMap.jumpTo({center:[globeLon,globeLat],zoom:mapZoomLevel(el)});syncMapMarkers()}else drawGlobe()}
 function drawGlobe(){const c=$('#globeCanvas');if(!c)return;const g=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=Math.min(3,window.devicePixelRatio||1);if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}g.setTransform(dpr,0,0,dpr,0,0);const scale=W/115*mZoom,cy=mapY(globeLat),cx=globeLon;
 const ocean='#87d5f3',land=globeMode?'#e9efdc':'#dcebbd',border='#b6acba';const water=g.createLinearGradient(0,0,W,H);water.addColorStop(0,'#a6def3');water.addColorStop(1,'#79c9e8');g.fillStyle=water;g.fillRect(0,0,W,H);
 if(!mapPaths)mapPaths=mapCountries.map(row=>{const p=new Path2D();for(const ring of row[4]){ring.forEach(([x,y],i)=>i?p.lineTo(x,-mapY(y)):p.moveTo(x,-mapY(y)));p.closePath()}return p});
-g.save();g.translate(W/2-cx*scale,H/2+cy*scale);g.scale(scale,scale);g.fillStyle=land;g.strokeStyle=border;g.lineWidth=.9/scale;g.lineJoin='round';for(const shift of [-360,0,360]){g.save();g.translate(shift,0);const combined=new Path2D();for(const p of mapPaths){g.fill(p,'evenodd');combined.addPath(p)}for(const p of mapPaths)g.stroke(p);g.restore()}g.restore();
+g.save();g.translate(W/2-cx*scale,H/2+cy*scale);g.scale(scale,scale);g.fillStyle=land;g.strokeStyle=border;g.lineWidth=.9/scale;g.lineJoin='round';for(const shift of [-360,0,360]){g.save();g.translate(shift,0);for(const p of mapPaths)g.fill(p,'evenodd');for(const p of mapPaths)g.stroke(p);g.restore()}g.restore();
 const streetDetail=false;const project=(x,y)=>[W/2+((((x-cx)+540)%360)-180)*scale,H/2-(mapY(y)-cy)*scale];const occupied=[];g.textAlign='center';g.textBaseline='middle';function label(name,x,y,size,color,italic=false){if(x<12||x>W-12||y<55||y>H-65)return;g.font=`${italic?'italic ':''}${italic?500:650} ${size}px Arial`;const w=g.measureText(name).width+8;const box=[x-w/2,y-size/2-3,x+w/2,y+size/2+3];if(occupied.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]))return;occupied.push(box);g.lineWidth=2.5;g.strokeStyle=italic?ocean:'#f7faed';g.strokeText(name,x,y);g.fillStyle=color;g.fillText(name,x,y)}
 if(!streetDetail){for(const [name,x,y,area] of [...mapCountries].sort((a,b)=>b[3]-a[3])){if(area*scale*scale<350)continue;label(name.toUpperCase(),...project(x,y),area*scale*scale>18000?13:10,'#956785')}
 for(const [name,x,y] of [['Pacific Ocean',-155,10],['Atlantic Ocean',-36,12],['Indian Ocean',76,-27],['Arctic Ocean',0,77],['South China Sea',115,13]])label(name,...project(x,y),12,'#245e86',true);
@@ -1675,7 +1698,12 @@ function carS(el,i){if(!el.clientWidth||!S.posts[i])return;const k=Math.max(0,Ma
 const LT={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'};
 $('#pk').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,''].map(k=>k===''?'<span></span>':`<div class="key" onclick="keyP(${k})"><b>${k}</b><small>${LT[k]||''}</small></div>`).join('');
 const hasPass=()=>typeof S.pass==='string'&&/^\d{4,6}$/.test(S.pass);
-function setPass(value){if(readerMode)return;S.pass=String(value||'').replace(/\D/g,'').slice(0,6);const e=$('#ppass');if(e&&document.activeElement===e)e.value=S.pass;const s=$('#passStatus');if(s)s.textContent=S.pass?(hasPass()?'Senha ativa: '+S.pass:'Digite de 4 a 6 dígitos'):'Sem senha definida';save();}
+function updatePassStatus(){
+ const status=$('#passStatus'),tr=SiteLanguage.text;
+ if(status)status.textContent=hasPass()?`${tr('Senha ativa:','Active passcode:')} ${S.pass}`:
+  S.pass?tr('Digite de 4 a 6 dígitos','Enter 4 to 6 digits'):tr('Sem senha definida','No passcode set');
+}
+function setPass(value){if(readerMode)return;S.pass=String(value||'').replace(/\D/g,'').slice(0,6);const e=$('#ppass');if(e&&document.activeElement===e)e.value=S.pass;updatePassStatus();save();}
 function lockAfterPass(){const e=$('#ppass');setPass(e?e.value:S.pass||'');if(!hasPass()){if(e)e.focus();return}lockIt()}
 function unlock(){lkReset();if(hasPass()){pin='';pdots2();$('#lk').classList.remove('up');$('#lk').style.transform='';$('#pw').style.zIndex='23';$('#pw').classList.add('on')}else doUnlock()}
 function lkReset(){$('#lk').style.transform='';}
@@ -1694,7 +1722,7 @@ lk.addEventListener('pointerup',()=>{if(y0==null)return;lk.style.transition='';c
  lk.addEventListener('pointercancel',()=>{y0=null;lk.style.transition='';lk.style.transform=''});
  lk.addEventListener('click',e=>{if(!e.target.closest('#nts')&&!lk.classList.contains('up')&&!$('#pw').classList.contains('on')&&locked)unlock()})})();
 function extraSync(){const f=[['so_name',S.owner.name],['so_wifi',S.st.wifi],['so_bt',S.st.bt],['so_batt',S.st.batt],['ppass',S.pass]];for(const [i,v] of f)if(document.activeElement.id!=i)$('#'+i).value=v;const ord=$('#pord');if(ord)ord.value=S.ord;$('#ordDescBtn')?.classList.toggle('on',S.ord==='desc');$('#ordAscBtn')?.classList.toggle('on',S.ord==='asc');const edt=$('#editModeToggle');if(edt&&document.activeElement!==edt)edt.checked=!!ed;syncWeatherPanelFields();
-const ps=$('#passStatus');if(ps)ps.textContent=hasPass()?'Senha ativa: '+S.pass:(S.pass?'Digite de 4 a 6 dígitos':'Sem senha definida');
+updatePassStatus();
 $('#meSel').innerHTML=S.profiles.map(p=>`<option value="${p.id}">@${esc(p.user)}</option>`).join('');if(me())$('#meSel').value=me().id;
 $('#bf').setAttribute('width',Math.max(2,19*(+S.st.batt||0)/100));
 $('#cul').innerHTML=activeChatsFor(cur).map((c,i)=>`<div class="cr"><span>${esc(cname(c))}</span><button type="button" class="read-toggle" onclick="toggleChatRead(${i})">${c.unread?'Não lida':'Lida'}</button></div>`).join('')||'<div class="cr empty"><span>Nenhuma conversa ainda.</span></div>';
@@ -1705,11 +1733,74 @@ const storyCard=[...L.children].find(e=>e.querySelector('h2')?.textContent==='Hi
 })();
 /* storage: IndexedDB slots */
 let IDX={cur:'s1',list:[{id:'s1',name:'{Story name}'}]},ptm=null,booted=false;
-const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('iphone-stories',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+let storyDB, storyDBOpening, storyWrite;
+function idb(){
+ if(storyDB)return Promise.resolve(storyDB);
+ return storyDBOpening??=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('iphone-stories',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('kv');
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{
+   const db=storyDB=request.result;
+   db.onclose=()=>{if(storyDB===db)storyDB=null};
+   db.onversionchange=()=>{db.close();if(storyDB===db)storyDB=null};
+   resolve(db);
+  };
+ }).finally(()=>{storyDBOpening=null});
+}
 async function kvGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)})}catch(e){}}
-async function kvSet(k,v){if(readerMode)return;try{const d=await idb();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
-async function kvDel(k){if(readerMode)return;try{const d=await idb();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=r;t.onerror=r})}catch(e){}}
-function persist(){if(readerMode||!booted)return;clearTimeout(ptm);ptm=setTimeout(async()=>{await kvSet('story:'+IDX.cur,S);await kvSet('index',IDX);const e=$('#svs');if(e)e.textContent='Salvo ✓ '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})},500)}
+async function kvWrite(write){
+ if(readerMode)return false;
+ try{
+  const db=storyDB||await idb();
+  return await new Promise((resolve,reject)=>{
+   const transaction=db.transaction('kv','readwrite');
+   transaction.oncomplete=()=>resolve(true);
+   transaction.onabort=()=>resolve(false);
+   try{write(transaction.objectStore('kv'))}
+   catch(error){transaction.abort();reject(error)}
+  });
+ }catch{return false}
+}
+const kvSet=(key,value)=>kvWrite(store=>store.put(value,key));
+function readStoryBackup(id){
+ try{return JSON.parse(localStorage.getItem(`${K}:${id}`))}catch{}
+}
+function backupStory(story,index){
+ try{
+  localStorage.setItem(`${K}:${index.cur}`,JSON.stringify(story));
+  localStorage.setItem(`${K}:index`,JSON.stringify(index));
+  return true;
+ }catch{return false}
+}
+async function writeCurrentStory(){
+ const story=S,index={cur:IDX.cur,list:IDX.list.map(entry=>({...entry}))};
+ const write=storyWrite={story,index};
+ const ok=await kvWrite(store=>{store.put(story,'story:'+index.cur);store.put(index,'index')});
+ if(storyWrite===write)storyWrite=null;
+ return ok||backupStory(story,index);
+}
+function cancelPendingSave(){clearTimeout(ptm);ptm=null}
+async function savePendingStory(){
+ if(ptm===null)return;
+ cancelPendingSave();
+ const story=S,updated=story._upd;
+ const ok=await writeCurrentStory();
+ if(story!==S||updated!==S._upd||ptm!==null)return;
+ const status=$('#svs'),tr=SiteLanguage.text;
+ if(status)status.textContent=ok
+  ? tr('Salvo ✓','Saved ✓')+' '+new Date().toLocaleTimeString(tr('pt-BR','en-US'),{hour:'2-digit',minute:'2-digit'})
+  : tr('Não foi possível salvar a história.','Could not save the story.');
+}
+function persist(){cancelPendingSave();ptm=setTimeout(savePendingStory,500)}
+if(!readerMode){
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)savePendingStory()});
+ window.addEventListener('pagehide',()=>{
+  savePendingStory();
+  // The page may close before an IndexedDB transaction finishes.
+  if(storyWrite?.story===S&&storyWrite.index.cur===IDX.cur)backupStory(S,IDX);
+ });
+}
 async function boot(){
   const sharedToken=readerMode?new URLSearchParams(location.hash.slice(1)).get('story'):null;
   const publishedId=readerMode?new URLSearchParams(location.search).get('id'):null;
@@ -1732,19 +1823,50 @@ async function boot(){
     }
     booted=true;return;
   }
-  try{const ix=await kvGet('index');if(ix&&ix.list&&ix.list.length)IDX=ix;const d=await kvGet('story:'+IDX.cur);if(d&&(!S._upd||(d._upd||0)>=S._upd)){S=Object.assign(blank(),d);R()}}catch(e){}
-  booted=true;if(!readerMode)persist();renderStories();
+  let ix=await kvGet('index');
+  if(!ix&&!readerMode){try{ix=JSON.parse(localStorage.getItem(`${K}:index`))}catch{}}
+  if(ix?.list?.length)IDX=ix;
+  const stored=await kvGet('story:'+IDX.cur);
+  let data=stored;
+  if(!readerMode){
+    let legacy;
+    try{legacy=JSON.parse(localStorage.getItem(K))}catch{}
+    for(const backup of [legacy,readStoryBackup(IDX.cur)]){
+      if(backup&&(!data||(backup._upd||0)>(data._upd||0)))data=backup;
+    }
+  }
+  booted=true;
+  if(data){S=Object.assign(blank(),data);R()}
+  if(!readerMode&&data!==stored)persist();
+  renderStories();
 }
 const askOk=(m,fn)=>form(m,[],()=>fn(),'#pm');
 const curName=()=>(IDX.list.find(x=>x.id==IDX.cur)||{}).name||'story';
 function renderStories(){if(readerMode)return;const e=$('#stl');if(e&&window.StoryCollection)StoryCollection.render(e,IDX.list,IDX.cur)}
-async function flushS(){if(readerMode)return;S._upd=Date.now();await kvSet('story:'+IDX.cur,S);await kvSet('index',IDX)}
+async function flushS(){if(readerMode)return;do{cancelPendingSave();await writeCurrentStory()}while(ptm!==null)}
 function resetUI(){mSelected=-1;globeLon=127.8;globeLat=36.2;mZoom=20;mapQuery='';globeOpen=false;ytLikes.clear();ytSubs.clear();cid=mid=igv=sty=nid=null;nview=1;cmo=null;rep=null;cedit=false;lockIt()}
-async function openStory(id){if(id==IDX.cur)return;await flushS();IDX.cur=id;const d=await kvGet('story:'+id);S=Object.assign(blank(),d||template());resetUI();save();await kvSet('index',IDX);renderStories()}
+async function loadStory(id){
+ const stored=await kvGet('story:'+id),backup=readStoryBackup(id);
+ return backup&&(!stored||(backup._upd||0)>(stored._upd||0))?backup:stored;
+}
+async function openStory(id){if(id==IDX.cur)return;const d=await loadStory(id);await flushS();IDX.cur=id;S=Object.assign(blank(),d||template());resetUI();save();await kvSet('index',IDX);renderStories()}
 function newStory(){form('Nova história',[{k:'n',l:'Nome',v:'História '+(IDX.list.length+1)}],async v=>{await flushS();const id='s'+Date.now();IDX.list.push({id,name:v.n.trim()||'Nova história'});IDX.cur=id;S=template();resetUI();save();await kvSet('index',IDX);renderStories()},'#pm')}
 async function dupStory(){await flushS();const c=JSON.parse(JSON.stringify(S)),id='s'+Date.now();await kvSet('story:'+id,c);IDX.list.push({id,name:curName()+' (cópia)'});await kvSet('index',IDX);renderStories()}
 function renStory(){const e=IDX.list.find(x=>x.id==IDX.cur);if(!e)return;form('Renomear história',[{k:'n',l:'Nome',v:e.name}],v=>{if(v.n.trim())e.name=v.n.trim();kvSet('index',IDX);renderStories()},'#pm')}
-function delStory(id){if(IDX.list.length<2)return form('Mantenha ao menos uma história.',[],()=>{},'#pm');askOk('Excluir esta história?',async()=>{IDX.list=IDX.list.filter(x=>x.id!=id);await kvDel('story:'+id);if(id==IDX.cur){IDX.cur=IDX.list[0].id;const d=await kvGet('story:'+IDX.cur);S=Object.assign(blank(),d||template());resetUI();save()}await kvSet('index',IDX);renderStories()})}
+function delStory(id){if(IDX.list.length<2)return form('Mantenha ao menos uma história.',[],()=>{},'#pm');askOk('Excluir esta história?',async()=>{
+ if(id==IDX.cur){
+  const next=IDX.list.find(entry=>entry.id!=id);
+  const data=await loadStory(next.id);
+  cancelPendingSave();
+  IDX.cur=next.id;
+  S=Object.assign(blank(),data||template());
+  resetUI();
+ }
+ IDX.list=IDX.list.filter(entry=>entry.id!=id);
+ await kvWrite(store=>{store.delete('story:'+id);store.put(IDX,'index')});
+ try{localStorage.removeItem(`${K}:${id}`)}catch{}
+ renderStories();
+})}
 function bytesToB64Url(bytes){let binary='';const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64UrlToBytes(value){const b64=value.replace(/-/g,'+').replace(/_/g,'/');const padded=b64+'='.repeat((4-b64.length%4)%4);const binary=atob(padded);const out=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)out[i]=binary.charCodeAt(i);return out}
 async function transformBytes(bytes,kind){const C=kind==='gzip'?CompressionStream:DecompressionStream;const stream=new Blob([bytes]).stream().pipeThrough(new C('gzip'));return new Uint8Array(await new Response(stream).arrayBuffer())}
@@ -1788,7 +1910,7 @@ async function shareStory(id=IDX.cur){
     }catch(e){}
     if(status)status.textContent=copied?'História publicada! Link copiado.':'História publicada! Copie o endereço no campo acima.';
   }catch(e){
-    if(status)status.textContent='Não foi possível publicar: '+(e.message||'erro inesperado');
+    if(status)status.textContent=SiteLanguage.text('Não foi possível publicar: ','Could not publish: ')+(e.message?SiteLanguage.editorText(e.message):SiteLanguage.text('erro inesperado','unexpected error'));
   }finally{shareInProgress=false}
 }
 async function copyShareLink(){const field=$('#shareLink'),status=$('#shareStatus');if(!field?.value){if(status)status.textContent='Crie um link de leitura primeiro.';return}try{if(navigator.clipboard?.writeText&&window.isSecureContext)await navigator.clipboard.writeText(field.value);else{field.focus();field.select();if(!document.execCommand('copy'))throw new Error('cópia indisponível')}if(status)status.textContent='Link copiado.'}catch(e){field.focus();field.select();if(status)status.textContent='Selecione e copie o endereço exibido acima.'}}
@@ -1836,12 +1958,13 @@ function saveForecast(rows){S.wxl=rows.map(r=>r.join('|')).join('\n');save();R()
 function editForecast(i,k,v){if(readerMode)return;const rows=forecastRows();if(!rows[i])return;rows[i][k]=String(v).replace(/[|\n]/g,' ');saveForecast(rows)}
 function removeForecast(i){if(readerMode)return;const rows=forecastRows();rows.splice(i,1);document.activeElement.blur();saveForecast(rows)}
 function addForecastDay(){if(readerMode)return;const rows=forecastRows();if(rows.length>=10)return;rows.push(['Day','sun','14','24']);saveForecast(rows)}
-function sync7(){LiquidTabs.sync($('#app'),locked?null:cur);renderStories();
+function sync7(){LiquidTabs.sync($('#app'),locked?null:cur);
 const c=isMessenger(cur)&&cid?activeChatsFor(cur).find(x=>x.id==cid):null,q=$('#mqa');
 if(q)q.innerHTML=c?`<div class="conv-action"><div class="conv-current"><b>${esc(cname(c))}</b><span>${c.msgs.length} item${c.msgs.length===1?'':'s'} nesta conversa</span></div><div class="conv-section"><h3>Enviar próxima mensagem como</h3><div class="sender-list">${snd(c).map((s,k)=>`<button type="button" aria-pressed="${k==who%snd(c).length}" class="${k==who%snd(c).length?'on':''}" onclick="who=${k};R()">${esc(s.n)}</button>`).join('')}</div></div><div class="conv-section"><h3>Ferramentas da conversa</h3><button type="button" data-panel-action="clock" onclick="addTime()">Adicionar data e hora</button>${cur!=='msg'?`<button type="button" data-panel-action="star" onclick="thirdToggleFavorite()">${c.favorite?'Remover dos favoritos':'Adicionar aos favoritos'}</button>`:''}<button type="button" data-panel-action="mail" onclick="markUnread()">Marcar como não lida</button></div></div>`:'<div class="mb2"><p class="m">Abra uma conversa para editar suas ações.</p></div>';
-$('#cl').innerHTML=S.chars.map((c,i)=>`<div class="cr">${av(c,32)}<span style="cursor:pointer" onclick="editChar(${i})">${esc(c.name)}</span><button type="button" class="story-character-connections" data-story-person="${esc(c.id)}" aria-label="Conexões de ${esc(c.name)}">Conexões</button><a onclick="del('chars',${i})" aria-label="Remover personagem">✕</a></div>`).join('')||'<div class="cr empty"><span>Nenhum personagem ainda.</span></div>';
-$('#pl2').innerHTML=S.profiles.map((p,i)=>`<div class="cr">${avp(p,32)}<span style="cursor:pointer" onclick="editProf(${p.id})">@${esc(p.user)}${p.story?' ◉':''}</span><a onclick="del('profiles',${i})">✕</a></div>`).join('')||'<p>Nenhum perfil ainda.</p>';
- for(const [id,v] of [['pw2',S.wx],['pwl',S.wxl]])if(document.activeElement.id!=id&&$('#'+id))$('#'+id).value=v;syncWeatherPanelFields();renderForecastEditor();StoryConnections.decorateApp();MessageCallLog.decorate();MessageAudio.sync();window.EditorPanelList?.decorateActions(q)}
+updateEditorMarkup($('#cl'),S.chars.map((c,i)=>`<div class="cr">${av(c,32)}<span style="cursor:pointer" onclick="editChar(${i})">${esc(c.name)}</span><button type="button" class="story-character-connections" data-story-person="${esc(c.id)}" aria-label="Conexões de ${esc(c.name)}">Conexões</button><a onclick="del('chars',${i})" aria-label="Remover personagem">✕</a></div>`).join('')||'<div class="cr empty"><span>Nenhum personagem ainda.</span></div>');
+updateEditorMarkup($('#pl2'),S.profiles.map((p,i)=>`<div class="cr">${avp(p,32)}<span style="cursor:pointer" onclick="editProf(${p.id})">@${esc(p.user)}${p.story?' ◉':''}</span><a onclick="del('profiles',${i})">✕</a></div>`).join('')||'<p>Nenhum perfil ainda.</p>');
+ if(document.activeElement.id!=='pwl')$('#pwl').value=S.wxl;
+ renderForecastEditor();StoryConnections.decorateApp();MessageCallLog.decorate();MessageAudio.sync();window.EditorPanelList?.decorateActions(q)}
 
 /* v3 — conversation applications and independent story data */
 const isMessenger=k=>['msg','wa','ka'].includes(k);
@@ -1875,11 +1998,20 @@ function thirdConversation(){
   if(m.m===2)return `<div class="third-date"${ChatEditing.time(i,true)}>${esc(fFull(m.ts||c.base||nowTs()))}</div>`;
   const participant=m.m===0;
   const label=group&&participant?`<span class="third-sender">${esc(ch(m.s).name)}</span>`:'';
-  return `<div class="third-bubble ${participant?'them':'me'}"${m.image?' data-chat-image="true"':''} data-sc-msg="${i}"${ChatEditing.bubble(i,m)}>${label}${chatImageContent(m)}${ChatEditing.attachmentButton(i,m)}<small>${esc(m.ts?fT(m.ts):S.time)} ${participant?'':wa?'✓✓':''}</small></div>`;
+  return `<div class="third-bubble ${participant?'them':'me'}"${m.image?' data-chat-image="true"':''} data-sc-msg="${i}"${ChatEditing.bubble(i,m)}>${label}${chatImageContent(m)}${ChatEditing.attachmentButton(i,m)}<small>${esc(m.ts?fT(m.ts):S.time)}</small></div>`;
  }).join('');
  return `<div class="third-chat-detail"><header class="third-detail-header"><button class="third-icon-btn" onclick="cid=null;R()" aria-label="Voltar">${thirdSvg('back')}</button>${gav(c,36)}<span class="third-detail-title"><b>${esc(cname(c))}</b><small>${wa?'tap here for contact info':'chatroom'}</small></span><button class="third-icon-btn" aria-label="Buscar" onclick="thirdSwitchTab('chats')">${thirdSvg('search')}</button><button class="third-icon-btn" aria-label="Opções" onclick="openChatContact()">${thirdSvg('more')}</button></header><div class="third-messages" id="third-messages">${items||'<p class="third-empty">Comece a conversar</p>'}</div><div class="third-compose"><button class="third-icon-btn" type="button" aria-label="Anexar imagem" onclick="chatPickImage()">${thirdSvg('plus')}</button><button class="chat-once-compose" type="button" aria-label="Enviar visualização única" title="Visualização única" onclick="chatPickImage(null,true,true)">${chatOnceIcon()}</button><input type="text" id="third-input" placeholder="${wa?'Message':'메시지 입력'}" aria-label="Escrever mensagem" onkeydown="if(event.key==='Enter')thirdSend()"><button type="button" class="third-send" aria-label="Enviar" onclick="thirdSend()">${thirdSvg('send')}</button></div></div>`;
 }
-function waListView(){const list=activeChatsFor('wa'),unread=list.filter(c=>c.unread).length,filtered=list.map((c,i)=>({c,i})).filter(({c})=>messengerFilter==='all'||(messengerFilter==='unread'&&c.unread)||(messengerFilter==='groups'&&c.mem.length>1)||(messengerFilter==='favorites'&&c.favorite));return `<div class="wa-toolbar"><button class="third-icon-btn" aria-label="Opções" onclick="waOptions()">${thirdSvg('more')}</button><div class="third-top-actions"><button class="third-icon-btn" aria-label="Câmera" onclick="go('pho')">${thirdSvg('camera')}</button><button class="third-icon-btn accent" aria-label="Nova conversa" onclick="addChat()">${thirdSvg('plus')}</button></div></div><header class="third-top"><h1>Chats</h1></header><div class="third-search"><span class="wa-ai-ring" aria-hidden="true"></span><input aria-label="Pesquisar conversas" placeholder="Search chats" value="${esc(messengerSearch)}" oninput="thirdSearch(this.value)"></div><div class="third-filter">${[['all','All'],['unread','Unread'+(unread?' '+unread:'')],['groups','Groups'],['favorites','Favourites']].map(([id,n])=>`<button class="${messengerFilter===id?'on':''}" onclick="thirdChooseFilter('${id}')">${n}</button>`).join('')}</div><div class="third-list" id="third-list">${filtered.map(({c,i})=>{const last=[...c.msgs].reverse().find(m=>m.m!==2),preview=last?chatPreview(last):'',t=last?.ts?fList(last.ts):'',search=(cname(c)+' '+preview).toLowerCase();return `<div class="third-chat-row" ${search.includes(messengerSearch.toLowerCase())?'':'hidden'} data-search="${esc(search)}" onclick="if(ed)thirdDeleteChat(${i});else thirdOpenChat(${c.id})">${gav(c,51)}<div class="third-row-content"><div class="third-row-top"><b>${esc(cname(c))}</b><time>${esc(t)}</time></div><p>${last?.m===1?'<span style="color:#8c9397">✓✓ </span>':''}${esc(preview)}</p></div>${c.unread?'<i class="third-unread"></i>':''}</div>`}).join('')||'<div class="third-empty">No chats</div>'}</div>${thirdTabs()}`}
+function waListView(){
+ const tr=SiteLanguage.text,list=activeChatsFor('wa'),unread=list.filter(c=>c.unread).length;
+ const filtered=list.map((c,i)=>({c,i})).filter(({c})=>messengerFilter==='all'||(messengerFilter==='unread'&&c.unread)||(messengerFilter==='groups'&&c.mem.length>1)||(messengerFilter==='favorites'&&c.favorite));
+ const searchLabel=tr('Pesquisar conversas','Search chats');
+ const rows=filtered.map(({c,i})=>{
+  const last=[...c.msgs].reverse().find(m=>m.m!==2),preview=last?chatPreview(last):'',t=last?.ts?fList(last.ts):'',search=(cname(c)+' '+preview).toLowerCase();
+  return `<div class="third-chat-row" ${search.includes(messengerSearch.toLowerCase())?'':'hidden'} data-search="${esc(search)}" onclick="if(ed)thirdDeleteChat(${i});else thirdOpenChat(${c.id})">${gav(c,51)}<div class="third-row-content"><div class="third-row-top"><b>${esc(cname(c))}</b><time>${esc(t)}</time></div><p>${last?.m===1?WhatsAppUI.receipt():''}${esc(preview)}</p></div>${c.unread?'<i class="third-unread"></i>':''}</div>`;
+ }).join('');
+ return `<div class="wa-toolbar"><button class="third-icon-btn" aria-label="${tr('Opções','Options')}" onclick="waOptions()">${thirdSvg('more')}</button><div class="third-top-actions"><button class="third-icon-btn" aria-label="${tr('Câmera','Camera')}" onclick="go('pho')">${thirdSvg('camera')}</button><button class="third-icon-btn accent" aria-label="${tr('Nova conversa','New chat')}" onclick="addChat()">${thirdSvg('plus')}</button></div></div><header class="third-top"><h1>Chats</h1></header><div class="third-search"><span class="wa-ai-ring" aria-hidden="true"></span><input aria-label="${searchLabel}" placeholder="${searchLabel}" value="${esc(messengerSearch)}" oninput="thirdSearch(this.value)"></div><div class="third-filter">${[['all','All'],['unread','Unread'+(unread?' '+unread:'')],['groups','Groups'],['favorites','Favourites']].map(([id,n])=>`<button class="${messengerFilter===id?'on':''}" onclick="thirdChooseFilter('${id}')">${n}</button>`).join('')}</div><div class="third-list" id="third-list">${rows||'<div class="third-empty">No chats</div>'}</div>${thirdTabs()}`;
+}
 function waOptions(){thirdChooseFilter(messengerFilter==='all'?'unread':'all')}
 function vThirdPartyChat(){const k=cur,wa=k==='wa',title=wa?({updates:'Updates',calls:'Calls',communities:'Communities',settings:'Settings'}[messengerTab]||'Chats'):messengerTab==='friends'?'Friends':messengerTab==='more'?'More':messengerTab==='open'?'Open Chat':'Chats', list=activeChatsFor(k);let inner;if(cid){inner=wa?WhatsAppUI.conversation():thirdConversation()}else if(wa&&messengerTab==='settings'){inner=WhatsAppUI.settings()}else if(wa&&messengerTab==='chats'){inner=waListView()}else if(messengerTab==='friends' && !wa){inner=`<header class="third-top"><h1>Friends</h1><div class="third-top-actions"><button class="third-icon-btn accent" onclick="addChar()" aria-label="Novo contato">${thirdSvg('plus')}</button></div></header><div class="third-search">${thirdSvg('search')}<input placeholder="Search friends" oninput="thirdSearch(this.value)"></div><div class="third-list" id="third-list">${S.chars.map(p=>`<div class="third-chat-row" data-search="${esc(p.name.toLowerCase())}" onclick="thirdStartFriend(${p.id})">${av(p,51)}<div class="third-row-content"><div class="third-row-top"><b>${esc(p.name)}</b></div><p>Toque para conversar</p></div></div>`).join('')||'<div class="third-empty">Adicione personagens para ver seus amigos aqui.</div>'}</div>${thirdTabs()}`} else if(!['chats','friends'].includes(messengerTab)){inner=`<div class="third-top"><h1>${title}</h1></div><div class="third-empty">${wa?'Personalize suas conversas no editor.':'Personalize os personagens e grupos no editor.'}</div>${thirdTabs()}`}else{const filtered=list.map((c,i)=>({c,i})).filter(({c})=>(messengerFilter==='all'||(messengerFilter==='unread'&&c.unread)||(messengerFilter==='groups'&&c.mem.length>1)||(messengerFilter==='favorites'&&c.favorite)));inner=`<header class="third-top"><h1>${title}</h1><div class="third-top-actions"><button class="third-icon-btn" aria-label="Câmera" onclick="go('pho')">${thirdSvg('camera')}</button><button class="third-icon-btn accent" aria-label="Nova conversa" onclick="addChat()">${thirdSvg('plus')}</button></div></header><div class="third-search">${thirdSvg('search')}<input aria-label="Pesquisar conversas" placeholder="${wa?'Ask Meta AI or Search':'Search'}" value="${esc(messengerSearch)}" oninput="thirdSearch(this.value)"></div>${messengerTab==='chats'?`<div class="third-filter">${[['all','All'],['unread','Unread'],['favorites','Favorites'],['groups','Groups']].map(([id,n])=>`<button class="${messengerFilter===id?'on':''}" onclick="thirdChooseFilter('${id}')">${n}</button>`).join('')}</div>`:''}<div class="third-list" id="third-list">${filtered.map(({c,i})=>{const last=[...c.msgs].reverse().find(m=>m.m!==2),preview=last?chatPreview(last):'Toque para escrever',t=last?.ts?fList(last.ts):'';return `<div class="third-chat-row" data-search="${esc((cname(c)+' '+preview).toLowerCase())}" onclick="if(ed)thirdDeleteChat(${i});else thirdOpenChat(${c.id})">${gav(c,51)}<div class="third-row-content"><div class="third-row-top"><b>${esc(cname(c))}</b><time>${esc(t)}</time></div><p>${esc(preview)}</p></div>${c.unread?'<i class="third-unread"></i>':''}</div>`}).join('')||'<div class="third-empty">Ainda não há conversas.<br>Use o botão + para criar uma.</div>'}</div>${thirdTabs()}`}return `<section class="third-chat ${wa?'wa':'ka'}"${wa?` data-wa-theme="${WhatsAppUI.theme()}"`:''}>${inner}</section>`}
 
@@ -2071,13 +2203,13 @@ function xPostForm(id,parent){
  const profiles=xData();if(!profiles.length)return xProfileForm();
  const p=id==null?null:xFindPost(id),parentId=p?.parent??parent??null,target=parentId!=null?xFindPost(parentId):null;
  if(!p&&parentId!=null&&!target)return;
- form(parentId!=null?(target?`Resposta a @${xPerson(target.pid).user}`:'Resposta'):'Publicação',[
+ form(parentId!=null?(target?`${SiteLanguage.text('Resposta a','Reply to')} @${xPerson(target.pid).user}`:'Resposta'):'Publicação',[
   {k:'pid',l:'Autor',t:'sel',v:p?.pid??S.xOwner,o:profiles.map(q=>({v:q.id,l:'@'+q.user}))},
   {k:'text',l:'Texto',t:'area',v:p?.text},{k:'time',l:'Horário',v:p?.time||'now'},{k:'date',l:'Data (opcional)',v:p?.date},
   {k:'likes',l:'Curtidas',v:String(p?.likes||0)},{k:'reposts',l:'Reposts',v:String(p?.reposts||0)},{k:'views',l:'Visualizações',v:String(p?.views||0)},{k:'photo',l:'Imagem',t:'file'}
  ],v=>{
   const photo=v.photo||p?.photo||'';
-  if(!v.text.trim()&&!photo){alert('Escreva um texto ou adicione uma imagem.');return false}
+  if(!v.text.trim()&&!photo){alert(SiteLanguage.editorText('Escreva um texto ou adicione uma imagem.'));return false}
   const q={id:p?.id??(globalThis.crypto?.randomUUID?.()||String(Date.now())),ts:p?.ts??(Number(p?.id)||Date.now()),pid:v.pid,text:v.text,time:v.time,date:v.date,likes:Math.max(0,+v.likes||0),reposts:Math.max(0,+v.reposts||0),views:Math.max(0,+v.views||0),photo,parent:parentId};
   if(p)Object.assign(p,q);else S.xPosts.unshift(q);
  },'#pm',p||{});
@@ -2370,11 +2502,18 @@ function vX(){
  return `<div class="x-view-shell" data-x-theme="${xTheme()}">${head}<div class="bd x-body${xTab==='post'?' x-thread-body':bodyClass}"${xTab==='search'?' id="x-results"':''}>${body}</div>${footer}${nav}</div>${['post','profile','menu','news','dm'].includes(xTab)?'':xDrawerContent(owner)}`;
 }
 
+const editorMarkup=new WeakMap();
+function updateEditorMarkup(node,markup){
+ if(editorMarkup.get(node)===markup)return;
+ node.innerHTML=markup;
+ editorMarkup.set(node,markup);
+}
 function R(){EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
+if(!cur&&$('#app').firstChild)$('#app').replaceChildren();
 $('#t1').innerHTML=esc(sT());
 $('#lt').textContent=sT();$('#ld').textContent=S.date;
 applyStatusTheme();
-for(const [id,k] of [['pt','time'],['pwW','wx']]){const el=$('#'+id);if(el&&document.activeElement.id!=id)el.value=S[k]}syncWeatherPanelFields();
+const timeField=$('#pt');if(timeField&&document.activeElement!==timeField)timeField.value=S.time;
 const pd=$('#pd');if(pd&&document.activeElement.id!='pd')pd.value=phoneDateValue();
 $('#hm').style.background=S.wpH?`url(${S.wpH}) center/cover`:'';$('#lk').style.background=S.wpL?`url(${S.wpL}) center/cover`:'';
  const d=dparts(),w=wxData(),weatherHour=new Date(nowTs()).getHours();
@@ -2382,14 +2521,11 @@ $('#hm').style.background=S.wpH?`url(${S.wpH}) center/cover`:'';$('#lk').style.b
 const chosen=selectedChatApps(),main=primaryChatApp(),shown=visibleApps();
 const dock=['ph','saf',main,'mu'].filter(k=>k&&shown.includes(k));
 homeRender(shown,dock);
-$('#dk').innerHTML=dock.map(k=>cell(k,0)).join('');$('#dk').style.display=dock.length?'':'none';
+updateEditorMarkup($('#dk'),dock.map(k=>cell(k,0)).join(''));$('#dk').style.display=dock.length?'':'none';
 $('#wg').querySelector('.w1').style.display=shown.includes('cal')?'':'none';$('#wg').querySelector('.w2').style.display=shown.includes('wx')?'':'none';$('#wg').hidden=homePage!==0;
 renderChatAppPanel();xEditor();walletEditor();ytEditor();AppleMusic.editor();if(cur==='map')renderMapPinEditor();if(cur==='find')findEditor();
 renderLockNotices($('#nts'));
 const notificationApp=$('#na');if(!notificationApp.options.length){notificationApp.innerHTML=Object.keys(FN).map(k=>`<option value="${k}">${FN[k]}</option>`).join('');notificationApp.value='msg'}window.refreshNotificationPreview?.();
-const li=(arr,f)=>arr.map((x,i)=>`<div class="cr">${f(x)}<a onclick="del('${arr==S.chars?'chars':arr==S.profiles?'profiles':'notifs'}',${i})">✕</a></div>`).join('');
-$('#cl').innerHTML=li(S.chars,c=>av(c,32)+`<span>${esc(c.name)}</span>`)||'<p>Nenhum personagem ainda.</p>';
-$('#pl2').innerHTML=li(S.profiles,p=>avp(p,32)+`<span>@${esc(p.user)}${p.story?' ◉':''}</span>`)||'<p>Nenhum perfil ainda.</p>';
 $('#nl').innerHTML=S.notifs.map((n,i)=>`<div class="cr"><div class="notif-existing"><span class="notif-existing-icon">${iconOf(n.app)}</span><span>${esc(n.title)}</span></div><button type="button" class="lock-notification-remove" aria-label="Remover notificação ${esc(n.title)}" onclick="del('notifs',${i})">×</button></div>`).reverse().join('')||'<p>Nenhuma notificação adicionada.</p>';
 window.refreshSavedNotices?.();
  const a=$('#app');a.classList.toggle('on',!!cur);a.classList.toggle('ios-weather',cur==='wx');a.classList.toggle('ios-clock',cur==='clk');a.style.background=(cur=='clk'||cur=='wallet')?'#000':cur=='wx'?wxBg():(cur=='saf'||cur=='st'||(cur=='nt'&&nview<2))?'#f2f2f7':'#fff';if(cur){const ob=a.querySelector('.bd'),st=ob?ob.scrollTop:0,key=[cur,cid,mid,JSON.stringify(igv),nview,nid,cmo,cur==='x'?xTab:'',cur==='x'?xDetail:'',cur==='yt'?ytTab:'',cur==='yt'?ytIndex:''].join('|');const igChanged=cur==='ig'&&key!==lastKey; a.classList.toggle('ig-live',cur==='ig');a.classList.remove('ig-soft-enter');if(['map','find'].includes(cur)&&a.querySelector('#vectorMap')){const next=document.createElement('div');next.innerHTML=V[cur]();const sheet=a.querySelector('.globe-sheet'),fresh=next.querySelector('.globe-sheet');if(sheet&&fresh)sheet.replaceWith(fresh);syncMapMarkers();if(!onlineMap&&!mapStarting&&!globeMode&&a.querySelector('#mapNetworkStatus')?.textContent.includes('Starting map'))startOnlineMap()}else{a.innerHTML=V[cur]();if(['map','find'].includes(cur))setupMapDrag()}if(['map','find'].includes(cur)){refreshPinMode();if(!mapReady)drawGlobe()}if(cur==='yt'&&key===lastKey)a.querySelector('.yt-enter')?.classList.remove('yt-enter');a.querySelectorAll('.sbar').forEach(el=>el.innerHTML=nativeSearchIcon()+'<span>Search</span>');if(igChanged){a.classList.add('ig-soft-enter')}if(cur==='msg'&&!cid)IMessageUI.filterRows();WhatsAppUI.sync();const nb=a.querySelector('.bd');if(nb&&key==lastKey)nb.scrollTop=st;lastKey=key;const b=$('#bd');if(b&&cid)b.scrollTop=1e6;}pop=false;noteSync();extraSync();sync7();applyStatusTheme();if(readerMode)readerLock();scTrack();storyEventTrack()}
@@ -2444,7 +2580,14 @@ function scData(){return Array.isArray(S.scriptedCalls)?S.scriptedCalls:[]}
 function scPerson(id){return S.chars.find(x=>String(x.id)===String(id))||null}
 function scName(c){return scPerson(c.person)?.name||c.name||'Unknown Caller'}
 function scChats(app){return activeChatsFor(app)||[]}
-function scList(){if(readerMode)return;$('#sc-list').innerHTML=scData().map((c,i)=>`<div class="sc-list-row"><strong>${esc(scName(c))}<br><small style="font-weight:400;color:#777">${esc(({message:'Após mensagem',chat:'Ao abrir conversa',time:'Após tempo',app:'Ao abrir app'})[c.trigger]||'Manual')} · ${c.lines?.length||0} falas</small></strong><button onclick="scEdit(${i})">Editar</button><button onclick="scPreview(${i})">Testar</button><button class="sc-danger" onclick="scRemove(${i})" aria-label="Excluir">×</button></div>`).join('')||'<p class="sc-help">Nenhuma chamada criada.</p>'}
+function scList(){
+ if(readerMode)return;
+ const tr=SiteLanguage.text,triggers={message:tr('Após mensagem','After a message'),chat:tr('Ao abrir conversa','When a chat opens'),time:tr('Após tempo','After a delay'),app:tr('Ao abrir app','When an app opens')};
+ $('#sc-list').innerHTML=scData().map((c,i)=>{
+  const count=c.lines?.length||0;
+  return `<div class="sc-list-row"><strong><span data-story-text>${esc(scName(c))}</span><br><small style="font-weight:400;color:#777">${esc(triggers[c.trigger]||'Manual')} · ${count} ${count===1?tr('fala','line'):tr('falas','lines')}</small></strong><button onclick="scEdit(${i})">${tr('Editar','Edit')}</button><button onclick="scPreview(${i})">${tr('Testar','Test')}</button><button class="sc-danger" onclick="scRemove(${i})" aria-label="${tr('Excluir','Delete')}">×</button></div>`;
+ }).join('')||`<p class="sc-help">${tr('Nenhuma chamada criada.','No calls created.')}</p>`;
+}
 function scNew(){scDraft={id:'call-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),person:'',name:'',trigger:'message',app:'msg',chat:'',message:0,delay:2,lines:[{speaker:'caller',text:''}]};scEditor()}
 function scSubtitle(text,speed){
  const fragments=String(text||'').match(/\s+|\S+/g)||[];
@@ -2527,7 +2670,7 @@ function scSavePast(d){
 }
 function scEdit(i){const c=scData()[i];if(c){scDraft=JSON.parse(JSON.stringify(c));scEditor()}}
 function scRemove(i){
- if(readerMode||!confirm('Excluir esta chamada?'))return;
+ if(readerMode||!confirm(SiteLanguage.editorText('Excluir esta chamada?')))return;
  const calls=scData(),call=calls[i];
  if(!EditorUndo.remove(calls,i,{pt:'Chamada excluída.',en:'Call deleted.'},()=>scData()===calls,scList))return;
  if(scDraft?.id===call.id)scCancelDraft(false);
@@ -2542,7 +2685,25 @@ function scEditor(){
  const msgs=(chat?.msgs||[]).map((m,i)=>[i,m]).filter(([i,m])=>m.m!==2&&!m.callLog);
  editor.innerHTML=`<div class="sc-fields"><h3>Configurar chamada</h3><label>Personagem<select onchange="scDraft.person=this.value;scEditor()">${opts([['','Nome personalizado'],...S.chars.map(c=>[c.id,c.name])],d.person)}</select></label>${d.person?'':`<label>Nome de quem liga<input value="${esc(d.name)}" oninput="scDraft.name=this.value" placeholder="Nome do contato"></label>`}<label>Quando tocar<select onchange="scDraft.trigger=this.value;if(scDraft.trigger!=='app'&&!scApps[scDraft.app])scDraft.app='msg';scEditor()">${opts([['message','Após visualizar uma mensagem'],['chat','Ao abrir uma conversa'],['app','Ao abrir um aplicativo'],['time','Após desbloquear o iPhone']],d.trigger)}</select></label>${d.trigger!=='time'?`<label>Aplicativo<select onchange="scDraft.app=this.value;scDraft.chat='';scDraft.message=0;scEditor()">${opts(d.trigger==='app'?[...Object.entries(scApps),['ig','Instagram'],['mail','Mail'],['pho','Photos'],['map','Maps'],['wx','Weather'],['clk','Clock'],['ph','Phone'],['saf','Safari'],['nt','Notes'],['cal','Calendar'],['st','Settings']]:Object.entries(scApps),d.app)}</select></label>`:''}${['message','chat'].includes(d.trigger)?`<label>Conversa<select onchange="scDraft.chat=this.value;scDraft.message=-1;scEditor()">${opts([['','Selecionar conversa'],...chats.map(c=>[c.id,cname(c)])],d.chat)}</select></label>`:''}${d.trigger==='message'?`<label>Mensagem<select onchange="scDraft.message=+this.value">${opts([['-1','Selecionar mensagem'],...msgs.map(([i,m])=>[i,(m.m===1?'Me: ':'Contato: ')+String(m.t||'').slice(0,90)])],msgs.some(([i])=>i===d.message)?d.message:-1)}</select></label><p class="sc-help">A chamada começa quando a mensagem estiver visível na conversa, depois do atraso escolhido.</p>`:''}<label>Atraso (segundos)<input type="number" min="0" max="3600" value="${esc(d.delay)}" oninput="scDraft.delay=+this.value"></label>${scLineFields(d)}</div>`;
 }
-function scCommit(){if(readerMode||!scDraft)return;const d=scDraft;if(d.onSave){scSavePast(d);return}if(!scPerson(d.person)&&!d.name.trim()){alert('Escolha um personagem ou informe um nome.');return}if(['chat','message'].includes(d.trigger)&&!scChats(d.app).some(c=>String(c.id)===String(d.chat))){alert('Selecione uma conversa.');return}if(d.trigger==='message'){const m=scChats(d.app).find(c=>String(c.id)===String(d.chat))?.msgs?.[d.message];if(!m||m.m===2||m.callLog){alert('Selecione uma mensagem.');return}d.messageText=m.t;d.messageType=m.m;d.messageTs=m.ts||null}d.lines=scCleanLines(d.lines);if(!d.lines.length){alert('Adicione pelo menos uma fala.');return}d.delay=Math.max(0,Math.min(3600,+d.delay||0));if(!Array.isArray(S.scriptedCalls))S.scriptedCalls=[];const i=S.scriptedCalls.findIndex(c=>c.id===d.id);if(i<0)S.scriptedCalls.push(d);else S.scriptedCalls[i]=d;scCancelDraft();save();scList()}
+function scCommit(){
+ if(readerMode||!scDraft)return;
+ const d=scDraft,copy=SiteLanguage.editorText;
+ if(d.onSave){scSavePast(d);return}
+ if(!scPerson(d.person)&&!d.name.trim())return alert(copy('Escolha um personagem ou informe um nome.'));
+ if(['chat','message'].includes(d.trigger)&&!scChats(d.app).some(c=>String(c.id)===String(d.chat)))return alert(copy('Selecione uma conversa.'));
+ if(d.trigger==='message'){
+  const m=scChats(d.app).find(c=>String(c.id)===String(d.chat))?.msgs?.[d.message];
+  if(!m||m.m===2||m.callLog)return alert(copy('Selecione uma mensagem.'));
+  d.messageText=m.t;d.messageType=m.m;d.messageTs=m.ts||null;
+ }
+ d.lines=scCleanLines(d.lines);
+ if(!d.lines.length)return alert(copy('Adicione pelo menos uma fala.'));
+ d.delay=Math.max(0,Math.min(3600,+d.delay||0));
+ if(!Array.isArray(S.scriptedCalls))S.scriptedCalls=[];
+ const i=S.scriptedCalls.findIndex(c=>c.id===d.id);
+ if(i<0)S.scriptedCalls.push(d);else S.scriptedCalls[i]=d;
+ scCancelDraft();save();scList();
+}
 function scReset(){scEpoch++;for(const t of scPending.values())clearTimeout(t);scPending.clear();scSeen.clear();clearInterval(scTimer);scActive=null;scLastView='';scStoryStart=0;scObserver?.disconnect();scHide();scCancelDraft(false);if(!readerMode&&$('#narration').open)scList()}
 function scSchedule(c){if(!readerMode||!scReady||scSeen.has(c.id)||scPending.has(c.id))return;const epoch=scEpoch;const fire=()=>{if(epoch!==scEpoch)return;if(scActive||$('#message-call-details').open){scPending.set(c.id,setTimeout(fire,400));return}scPending.delete(c.id);scSeen.add(c.id);scStart(c,false)};scPending.set(c.id,setTimeout(fire,Math.max(0,Math.min(3600,+c.delay||0))*1000))}
 function scTrack(){if(scIdentity!==IDX.cur||scStoryObject!==S){scIdentity=IDX.cur;scStoryObject=S;scReset()}if(!readerMode||!scReady)return;scObserver?.disconnect();if(!locked&&!scStoryStart){scStoryStart=Date.now();scData().filter(c=>c.trigger==='time').forEach(scSchedule)}const view=locked?'locked':String(cur||'home')+':'+String(cid||'');if(view!==scLastView){scLastView=view;if(!locked)scData().forEach(c=>{if(c.app===cur&&(c.trigger==='app'||(c.trigger==='chat'&&String(c.chat)===String(cid))))scSchedule(c)})}if(locked||!isMessenger(cur)||!cid)return;const chat=scChats(cur).find(c=>String(c.id)===String(cid));if(!chat)return;const relevant=scData().filter(c=>c.trigger==='message'&&c.app===cur&&String(c.chat)===String(cid)&&!scSeen.has(c.id)&&!scPending.has(c.id));if(!relevant.length)return;const root=$('#app');const targets=new Map();for(const c of relevant){const matches=m=>m&&m.m===c.messageType&&m.t===c.messageText&&(!c.messageTs||m.ts===c.messageTs);let index=+c.message;if(!matches(chat.msgs[index]))index=chat.msgs.findIndex(matches);const node=root.querySelector(`[data-sc-msg="${index}"]`);if(index>=0&&node){if(!targets.has(node))targets.set(node,[]);targets.get(node).push(c)}}if(!targets.size)return;scObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting&&e.intersectionRatio>=.6){for(const c of targets.get(e.target)||[])scSchedule(c);scObserver?.unobserve(e.target)}},{root,threshold:.6});targets.forEach((v,k)=>scObserver.observe(k))}
@@ -2634,7 +2795,26 @@ function eventRemove(i){
 }
 function eventForm(kind,i=-1){if(readerMode)return;narDraft=i<0?{id:'event-'+Date.now()+'-'+Math.random().toString(36).slice(2),kind,targetApp:'msg',targetChat:'',person:'',text:'',title:'',trigger:'time',app:'msg',chat:'',message:-1,delay:5}:JSON.parse(JSON.stringify(storyEvents()[i]));eventEditor()}
 function eventEditor(){const d=narDraft;if(!d)return;const opts=(a,v)=>a.map(([k,n])=>`<option value="${esc(String(k))}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`).join('');const sel=(k,label,a,refresh=true)=>`<label>${label}<select onchange="narDraft.${k}=this.value;${k==='trigger'?"if(['chat','message'].includes(narDraft.trigger)&&!scApps[narDraft.app])narDraft.app='msg';":k==='app'?"narDraft.chat='';narDraft.message=-1;":k==='chat'?"narDraft.message=-1;":k==='targetApp'?"narDraft.targetChat='';narDraft.person='';":k==='targetChat'?"narDraft.person='';":''}${refresh?'eventEditor()':''}">${opts(a,d[k])}</select></label>`;const chats=activeChatsFor(d.app),chat=chats.find(c=>String(c.id)===String(d.chat)),target=activeChatsFor(d.targetApp).find(c=>String(c.id)===String(d.targetChat));$('#nar-form').innerHTML=`<h3>${d.kind==='message'?'Mensagem programada':'Notificação dinâmica'}</h3>${sel('targetApp','Aplicativo de destino',d.kind==='message'?Object.entries(scApps):Object.entries(FN))}${d.kind==='message'?sel('targetChat','Conversa',[['','Selecione'],...activeChatsFor(d.targetApp).map(c=>[c.id,cname(c)])])+sel('person','Remetente',[['','Primeiro participante'],...(target?.mem||[]).map(id=>[id,ch(id).name])],false):`<label>Título<input value="${esc(d.title)}" oninput="narDraft.title=this.value"></label>`}<label>Texto<textarea oninput="narDraft.text=this.value">${esc(d.text)}</textarea></label>${sel('trigger','Quando acontece',[['time','Após desbloquear'],['app','Ao abrir aplicativo'],['chat','Ao abrir conversa'],['message','Após visualizar mensagem']])}${d.trigger!=='time'?sel('app','Aplicativo gatilho',d.trigger==='app'?Object.entries(FN):Object.entries(scApps)):''}${['chat','message'].includes(d.trigger)?sel('chat','Conversa gatilho',[['','Selecione'],...chats.map(c=>[c.id,cname(c)])]):''}${d.trigger==='message'?sel('message','Mensagem gatilho',[[-1,'Selecione'],...(chat?.msgs||[]).map((m,i)=>[i,m]).filter(([i,m])=>m.m!==2).map(([i,m])=>[i,m.t])],false):''}<label>Atraso em segundos<input type="number" min="0" max="3600" value="${esc(String(d.delay))}" oninput="narDraft.delay=+this.value"></label><div class="nar-actions"><button onclick="eventCommit()">Salvar evento</button><button onclick="narDraft=null;document.getElementById('nar-form').innerHTML=''">Cancelar</button></div>`}
-function eventCommit(){const d=narDraft;if(readerMode||!d)return;if(!d.text.trim()||(d.kind==='notification'&&!d.title.trim()))return alert('Preencha o texto e o título quando necessário.');if(d.kind==='message'&&!activeChatsFor(d.targetApp).some(c=>String(c.id)===String(d.targetChat)))return alert('Selecione a conversa de destino.');if(['chat','message'].includes(d.trigger)){const c=activeChatsFor(d.app).find(c=>String(c.id)===String(d.chat));if(!c)return alert('Selecione a conversa gatilho.');if(d.trigger==='message'){const m=c.msgs[+d.message];if(!m||m.m===2)return alert('Selecione a mensagem gatilho.');d.messageText=m.t;d.messageType=m.m;d.messageTs=m.ts||null}}d.delay=Math.max(0,Math.min(3600,+d.delay||0));if(!Array.isArray(S.storyEvents))S.storyEvents=[];const i=S.storyEvents.findIndex(e=>e.id===d.id);if(i<0)S.storyEvents.push(d);else S.storyEvents[i]=d;save();narDraft=null;$('#nar-form').innerHTML='';narrationList()}
+function eventCommit(){
+ const d=narDraft,copy=SiteLanguage.editorText;
+ if(readerMode||!d)return;
+ if(!d.text.trim()||(d.kind==='notification'&&!d.title.trim()))return alert(copy('Preencha o texto e o título quando necessário.'));
+ if(d.kind==='message'&&!activeChatsFor(d.targetApp).some(c=>String(c.id)===String(d.targetChat)))return alert(copy('Selecione a conversa de destino.'));
+ if(['chat','message'].includes(d.trigger)){
+  const c=activeChatsFor(d.app).find(c=>String(c.id)===String(d.chat));
+  if(!c)return alert(copy('Selecione a conversa gatilho.'));
+  if(d.trigger==='message'){
+   const m=c.msgs[+d.message];
+   if(!m||m.m===2)return alert(copy('Selecione a mensagem gatilho.'));
+   d.messageText=m.t;d.messageType=m.m;d.messageTs=m.ts||null;
+  }
+ }
+ d.delay=Math.max(0,Math.min(3600,+d.delay||0));
+ if(!Array.isArray(S.storyEvents))S.storyEvents=[];
+ const i=S.storyEvents.findIndex(e=>e.id===d.id);
+ if(i<0)S.storyEvents.push(d);else S.storyEvents[i]=d;
+ save();narDraft=null;$('#nar-form').innerHTML='';narrationList();
+}
 function storyEventReset(){narSession++;narTimers.forEach(clearTimeout);narTimers.clear();narSeen.clear();narStarted=false;narObserver?.disconnect();clearTimeout(narBannerTimer);$('#story-banner').hidden=true}
 function storyEventSchedule(e){if(!readerMode||narSeen.has(e.id)||narTimers.has(e.id))return;const session=narSession;narTimers.set(e.id,setTimeout(()=>{narTimers.delete(e.id);if(session!==narSession)return;narSeen.add(e.id);storyEventFire(e)},Math.max(0,Math.min(3600,+e.delay||0))*1000))}
 function storyEventFire(e){let title=e.title,body=e.text,contact='';if(e.kind==='message'){const c=activeChatsFor(e.targetApp).find(c=>String(c.id)===String(e.targetChat));if(!c)return;const sender=c.mem.find(id=>String(id)===String(e.person))??c.mem[0];c.msgs.push({m:0,s:sender,t:e.text,ts:nowTs()});c.unread=!(cur===e.targetApp&&String(cid)===String(c.id));title=ch(sender).name;contact=c.mem.length>1?cname(c):title}const n={app:e.targetApp,title:title||FN[e.targetApp],body,time:'now',createdAt:Date.now(),...(contact?{contact}:{})};S.notifs.push(n);R();const banner=$('#story-banner');if(!locked){banner.innerHTML=`<div class="nar-banner-row"><div class="ic">${iconOf(n.app)}</div><div><small>${esc(FN[n.app]||'Notification')} · now</small><p><b>${esc(n.title)}</b></p><p>${esc(n.body)}</p></div></div>`;banner.hidden=false;banner.onclick=()=>{banner.hidden=true;if(visibleApps().includes(n.app)){go(n.app);if(e.kind==='message'){const c=activeChatsFor(n.app).find(c=>String(c.id)===String(e.targetChat));if(c){cid=c.id;c.unread=false;R()}}}};clearTimeout(narBannerTimer);narBannerTimer=setTimeout(()=>banner.hidden=true,6500)}}
@@ -2660,8 +2840,8 @@ function homeRender(shown,dock){
  const l=homeLayout();homePage=Math.max(0,Math.min(l.pages-1,homePage));
  const apps=shown.filter(k=>!dock.includes(k)&&l.loc[k]===homePage);
  const folders=l.folders.filter(f=>f.page===homePage&&homeFolderMembers(f,l,shown,dock).length);
- $('#gr').innerHTML=apps.map(k=>cell(k)).join('')+folders.map(f=>`<div role="button" tabindex="0" onclick="homeOpenFolder('${f.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenFolder('${f.id}')}" aria-label="${esc(f.name)}"><div class="ap"><div class="ic home-folder-icon">${homeFolderMembers(f,l,shown,dock).slice(0,9).map(k=>`<span>${iconOf(k)}</span>`).join('')}</div></div>${esc(f.name)}</div>`).join('');
- const dots=$('#home-pages');dots.hidden=l.pages===1;dots.innerHTML=Array.from({length:l.pages},(_,i)=>`<button aria-label="Página ${i+1}" aria-current="${i===homePage}" onclick="homeSwitch(${i})"></button>`).join('');
+ updateEditorMarkup($('#gr'),apps.map(k=>cell(k)).join('')+folders.map(f=>`<div role="button" tabindex="0" onclick="homeOpenFolder('${f.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeOpenFolder('${f.id}')}" aria-label="${esc(f.name)}"><div class="ap"><div class="ic home-folder-icon">${homeFolderMembers(f,l,shown,dock).slice(0,9).map(k=>`<span>${iconOf(k)}</span>`).join('')}</div></div>${esc(f.name)}</div>`).join(''));
+ const dots=$('#home-pages');dots.hidden=l.pages===1;updateEditorMarkup(dots,Array.from({length:l.pages},(_,i)=>`<button aria-label="Página ${i+1}" aria-current="${i===homePage}" onclick="homeSwitch(${i})"></button>`).join(''));
  $('#wg').hidden=homePage!==0;
  const f=l.folders.find(f=>f.id===homeFolder);const members=f?homeFolderMembers(f,l,shown,dock):[];
  if(!f||!members.length||cur||locked){homeCloseFolder();return}
@@ -2679,10 +2859,10 @@ function homeQuickClearSearch(){homeOrgState.query='';homeOrganizer()}
 function homeQuickMove(k){const dest=$('#homeQuickDest')?.value??homeOrgState.dest??'0';homeOrgState.dest=dest;homeMoveApp(k,dest);homeOrganizer()}
 function homeQuickMoveFiltered(){const apps=homeOrganizerFiltered();if(!apps.length)return;const dest=$('#homeQuickDest')?.value??homeOrgState.dest??'0';homeOrgState.dest=dest;homeChange(l=>apps.forEach(k=>{if(Object.hasOwn(FN,k))l.loc[k]=l.folders.some(f=>f.id===dest)?dest:Math.max(0,Math.min(l.pages-1,+dest||0))}));homeOrganizer()}
 function homeAddPage(){homeChange(l=>{if(l.pages<8)l.pages++})}
-function homeRemovePage(){if(readerMode||homeLayout().pages<=1)return;if(!confirm('Remover a última página? Os aplicativos e pastas irão para a página anterior.'))return;homeChange(l=>{l.pages--;for(const k in l.loc)if(typeof l.loc[k]==='number')l.loc[k]=Math.min(l.loc[k],l.pages-1);l.folders.forEach(f=>f.page=Math.min(f.page,l.pages-1))})}
+function homeRemovePage(){if(readerMode||homeLayout().pages<=1)return;if(!confirm(SiteLanguage.editorText('Remover a última página? Os aplicativos e pastas irão para a página anterior.')))return;homeChange(l=>{l.pages--;for(const k in l.loc)if(typeof l.loc[k]==='number')l.loc[k]=Math.min(l.loc[k],l.pages-1);l.folders.forEach(f=>f.page=Math.min(f.page,l.pages-1))})}
 function homeNewFolder(){if(readerMode||homeLayout().folders.length>=32)return;const name=prompt('Nome da pasta','Social');if(!name?.trim())return;homeChange(l=>l.folders.push({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.trim().slice(0,40),page:homePage}))}
 function homeRenameFolder(id){if(readerMode)return;const f=homeLayout().folders.find(x=>x.id===id);if(!f)return;const name=prompt('Nome da pasta',f.name);if(!name?.trim())return;homeChange(l=>{l.folders.find(x=>x.id===id).name=name.trim().slice(0,40)})}
-function homeDeleteFolder(id){if(readerMode||!confirm('Excluir pasta? Os aplicativos voltarão para a página da pasta.'))return;homeChange(l=>{const f=l.folders.find(x=>x.id===id);if(!f)return;for(const k in l.loc)if(l.loc[k]===id)l.loc[k]=f.page;l.folders=l.folders.filter(x=>x.id!==id)})}
+function homeDeleteFolder(id){if(readerMode||!confirm(SiteLanguage.editorText('Excluir pasta? Os aplicativos voltarão para a página da pasta.')))return;homeChange(l=>{const f=l.folders.find(x=>x.id===id);if(!f)return;for(const k in l.loc)if(l.loc[k]===id)l.loc[k]=f.page;l.folders=l.folders.filter(x=>x.id!==id)})}
 function homeMoveFolder(id,page){homeChange(l=>{const f=l.folders.find(x=>x.id===id);if(f)f.page=Math.max(0,Math.min(l.pages-1,page))})}
 function homeMoveApp(k,v){if(!Object.hasOwn(FN,k))return;homeChange(l=>{l.loc[k]=l.folders.some(f=>f.id===v)?v:Math.max(0,Math.min(l.pages-1,+v||0))})}
 (function(){const h=$('#hm');let start=null,swipe=false;

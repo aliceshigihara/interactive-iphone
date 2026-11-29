@@ -5,23 +5,20 @@
   const reader = url.searchParams.get('reader') === '1';
   const key = 'fablyphone:language';
   const explicit = url.searchParams.get('lang');
-  let lang = 'pt';
-  if (!reader) {
-    try {
-      if (explicit === 'en' || explicit === 'pt') localStorage.setItem(key, explicit);
-      lang = explicit === 'en' || explicit === 'pt' ? explicit : localStorage.getItem(key) === 'en' ? 'en' : 'pt';
-    } catch {
-      if (explicit === 'en') lang = 'en';
-    }
-    root.lang = lang === 'en' ? 'en' : 'pt-BR';
-  }
+  const chosen = explicit === 'en' || explicit === 'pt' ? explicit : null;
+  let lang = chosen || 'en';
+  try {
+    if (chosen && !reader) localStorage.setItem(key, chosen);
+    if (!chosen && localStorage.getItem(key) === 'pt') lang = 'pt';
+  } catch {}
+  root.lang = lang === 'en' ? 'en' : 'pt-BR';
   function linkLanguage(link, next) {
     const target = new URL(link.getAttribute('href'), location.href);
     target.searchParams.set('lang', next);
     link.href = target.href;
   }
   const dictionary = lines => new Map(lines.trim().split('\n').filter(Boolean).map(line => line.split('|')));
-  function translate(node, copy, allow = () => true) {
+  function translate(node, copy, allow = () => true, deep = true) {
     const attrs = ['title','aria-label','placeholder','alt','data-title','data-copy'];
     const normalized = value => value.trim().replace(/\s+/g,' ');
     function apply(current) {
@@ -41,12 +38,12 @@
     }
     if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.TEXT_NODE) return;
     apply(node);
-    if (node.nodeType === Node.TEXT_NODE) return;
+    if (!deep || node.nodeType === Node.TEXT_NODE) return;
     const walk = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) apply(walk.currentNode);
   }
   window.SiteLanguage = {
-    lang, reader, text: (pt, en) => lang === 'en' ? en : pt, dictionary, translate
+    lang, reader, text: (pt, en) => lang === 'en' ? en : pt, editorText: value => value, dictionary, translate
   };
   if (reader) return;
   document.addEventListener('DOMContentLoaded', () => {
@@ -57,8 +54,6 @@
       link.href = target.href;
       if (next === lang) link.setAttribute('aria-current','true');
     }
-    if (explicit || lang === 'en') {
-      for (const link of document.querySelectorAll('[data-keep-language]')) linkLanguage(link, lang);
-    }
+    for (const link of document.querySelectorAll('[data-keep-language]')) linkLanguage(link, lang);
   });
 })();
