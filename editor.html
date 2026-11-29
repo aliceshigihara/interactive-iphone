@@ -677,7 +677,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
  #narration .sc-two{grid-template-columns:minmax(0,1fr)}
 }
 </style><link rel="stylesheet" href="css/story-planner.css"><link rel="stylesheet" href="css/photo-editor.css"><link rel="stylesheet" href="css/editor-panels.css"><link rel="stylesheet" href="css/form-previews.css"><link rel="stylesheet" href="css/story-connections.css"><link rel="stylesheet" href="css/phone-app.css"><link rel="stylesheet" href="css/scripted-call-ui.css"><link rel="stylesheet" href="css/liquid-tabs.css"><link rel="stylesheet" href="css/twitter-extra.css?v=ui2"><link rel="stylesheet" href="css/instagram-profile.css?v=2"><link rel="stylesheet" href="css/button-colors.css"><link rel="stylesheet" href="css/editor-theme.css"><link rel="stylesheet" href="css/theme-toggle.css"><link rel="stylesheet" href="css/editor-bubbles.css"><link rel="stylesheet" href="css/editor-controls.css"><link rel="stylesheet" href="css/story-collection.css"><script src="js/story-collection.js"></script><link rel="stylesheet" href="css/apple-music.css?v=2"><link rel="stylesheet" href="css/imessage-ui.css?v=2"><link rel="stylesheet" href="css/whatsapp-ui.css?v=1"><link rel="stylesheet" href="css/linkedin.css">
-<link rel="stylesheet" href="css/tinder.css?v=1"><link rel="stylesheet" href="css/app-store.css?v=1"><link rel="stylesheet" href="css/temporal.css?v=1"><link rel="stylesheet" href="css/app-visibility.css?v=2"><link rel="stylesheet" href="css/temporal-tools.css?v=1"><link rel="stylesheet" href="css/multi-devices.css?v=2"><link rel="stylesheet" href="css/editor-studio.css?v=1"><link rel="stylesheet" href="css/editor-viewport.css?v=1"></head><body>
+<link rel="stylesheet" href="css/tinder.css?v=1"><link rel="stylesheet" href="css/app-store.css?v=1"><link rel="stylesheet" href="css/temporal.css?v=1"><link rel="stylesheet" href="css/app-visibility.css?v=2"><link rel="stylesheet" href="css/temporal-tools.css?v=1"><link rel="stylesheet" href="css/multi-devices.css?v=2"><link rel="stylesheet" href="css/editor-studio.css?v=1"><link rel="stylesheet" href="css/editor-viewport.css?v=1"><link rel="stylesheet" href="css/shared-instagram.css?v=1"></head><body>
 <script>if(new URLSearchParams(location.search).get('reader')==='1'){document.documentElement.classList.add('reader-mode');if(window.parent!==window)document.documentElement.classList.add('reader-embedded')}document.addEventListener('dragstart',e=>{if(e.target.closest?.('img,svg'))e.preventDefault()});</script>
 <div class="editor-bubbles" aria-hidden="true">
  <svg width="0" height="0"><defs><filter id="editor-bubble-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" result="goo"/><feBlend in="SourceGraphic" in2="goo"/></filter></defs></svg>
@@ -892,7 +892,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 <div class="pc ps store-editor-panel" data-s="store"><h2>App Store</h2><p>Crie fichas fictícias, personalize aplicativos e simule downloads. Instalações pela loja valem a partir do dia em edição e preservam os dados.</p><button type="button" data-store-action="new" class="g">＋ Criar ficha fictícia</button><div id="store-editor-list"></div></div>
 <div class="pc ps" data-s="li"><h2>LinkedIn</h2><p>Crie perfis e histórias profissionais fictícias. Abra o perfil para adicionar experiências, formação, habilidades e certificados.</p><div class="panel-actions"><button type="button" data-panel-action="person" data-copy="Cargo, empresa, biografia e fotos" onclick="LinkedIn.profileForm()">Criar perfil</button><button type="button" data-panel-action="page" data-copy="Notícias, promoções e anúncios" onclick="LinkedIn.postForm()">Criar publicação</button><button type="button" data-panel-action="page" data-copy="Cargo, empresa e descrição" onclick="LinkedIn.jobForm()">Criar vaga</button><button type="button" data-panel-action="mail" data-copy="Eventos profissionais" onclick="LinkedIn.alertForm()">Criar notificação</button><button type="button" data-panel-action="mail" onclick="LinkedIn.messageForm()">Criar mensagem</button></div><div id="li-editor"></div></div>
 <div class="pc ps" data-s="ig"><h2>Perfis do Instagram</h2><p>Independentes dos personagens. Para postar, use o ＋ no topo do perfil.</p>
-<label>Seu perfil (dono do iPhone)<select id="meSel" onchange="S.meId=+this.value;save();R()"></select></label>
+<div id="ig-network-panel"></div><label>Seu perfil (dono do iPhone)<select id="meSel" onchange="S.meId=+this.value;save();R()"></select></label>
 <div id="pl2"></div>
 <button type="button" data-panel-action="person" data-copy="Nome, foto e biografia" onclick="addProf()">＋ Criar perfil</button></div>
 <div class="pc ps" data-s="nt"><h2>Nota aberta</h2>
@@ -1037,14 +1037,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{displa
 <script src="js/chat-time.js"></script>
 <script src="js/editor-undo.js"></script>
 <script src="js/notification-stack.js"></script>
-<script src="js/story-connections.js"></script><script src="js/message-call-log.js"></script><script src="js/phone-app.js"></script><script src="js/scripted-call-ui.js"></script><script src="js/liquid-tabs.js"></script><script src="js/twitter-extra.js"></script><script src="js/instagram-profile.js?v=2"></script>
+<script src="js/story-connections.js"></script><script src="js/message-call-log.js"></script><script src="js/phone-app.js"></script><script src="js/scripted-call-ui.js"></script><script src="js/liquid-tabs.js"></script><script src="js/twitter-extra.js"></script><script src="js/instagram-profile.js?v=3"></script>
 <script src="js/chat-editing.js"></script>
 <script src="js/message-audio.js"></script>
 <script src="js/imessage-ui.js?v=2"></script>
 <script src="js/whatsapp-ui.js?v=1"></script>
 <script src="js/linkedin.js"></script><script src="js/tinder-model.js?v=1"></script><script src="js/tinder.js?v=1"></script><script src="js/app-store-model.js?v=1"></script><script src="js/app-store.js?v=1"></script>
 <script src="js/weather-navigation.js"></script><script src="js/apple-music.js"></script>
-<script src="js/temporal-engine.js?v=3"></script><script src="js/character-identity.js"></script><script src="js/temporal-ui.js?v=2"></script><script src="js/temporal-story.js?v=4"></script><script src="js/temporal-tools.js?v=2"></script><script src="js/multi-device-model.js?v=1"></script><script src="js/multi-devices.js?v=2"></script><script src="js/character-identity-ui.js"></script>
+<script src="js/temporal-engine.js?v=3"></script><script src="js/character-identity.js?v=2"></script><script src="js/temporal-ui.js?v=2"></script><script src="js/temporal-story.js?v=5"></script><script src="js/temporal-tools.js?v=2"></script><script src="js/multi-device-model.js?v=1"></script><script src="js/multi-devices.js?v=3"></script><script src="js/shared-instagram-model.js?v=1"></script><script src="js/shared-instagram.js?v=1"></script><script src="js/character-identity-ui.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const readerMode=new URLSearchParams(location.search).get('reader')==='1';
@@ -1118,6 +1118,7 @@ const ch=id=>S.chars.find(c=>c.id==id)||[...S.chats,...(S.waChats||[]),...(S.kaC
 const av=(c,s=44)=>{const ini=String(c.name||'?').replace(/[{}]/g,'').trim().charAt(0).toUpperCase()||'?';return `<i class="av" style="width:${s}px;height:${s}px;font-size:${s*.42}px;${c.photo?`background-image:url(${c.photo});background-size:cover;background-position:center;background-repeat:no-repeat`:''}">${c.photo?'':esc(ini)}</i>`};
 const del=(a,i)=>{
  const items=S[a];
+ if(items?.[i]?._igRemote||a==='profiles'&&S.igAccount!=null&&String(items?.[i]?.id)===String(S.igAccount))return alert(SiteLanguage.text('Edite o perfil no iPhone de origem. Uma conta conectada não pode ser excluída.','Edit the profile on its original iPhone. A connected account cannot be deleted.'));
  const labels={
   mails:{pt:'E-mail excluído.',en:'Email deleted.'},chats:{pt:'Conversa excluída.',en:'Conversation deleted.'},
   calls:{pt:'Ligação excluída.',en:'Call deleted.'},notifs:{pt:'Notificação excluída.',en:'Notification deleted.'},
@@ -1436,8 +1437,8 @@ function vIgDm(id){
  }).join('');
  return `<div class="ig-dm-head"><a onclick="igv={t:'inbox'};R()">${BK}</a><div class="ig-dm-person" onclick="igv={t:'prof',id:${id}};R()">${avp(p,32)}<b>${esc(p.user)}</b></div><span>ⓘ</span></div><div class="bd ig-chat-scroll" id="ig-chat-scroll"><div class="ig-chat-intro">${avp(p,78)}<strong>${esc(p.user)}</strong><small>${esc(p.name)}</small><button onclick="igv={t:'prof',id:${id}};R()">View profile</button></div>${messages}</div><div class="ig-chat-compose"><button onclick="igComposePhoto()" title="Photo">${I('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3"/>',23)}</button><input id="ig-dm-input" placeholder="Message..." onkeydown="if(event.key==='Enter'){event.preventDefault();igSend(${id})}"><button class="ig-send" onclick="igSend(${id})">Send</button><button onclick="igIncoming(${id})" title="Add message from ${esc(p.user)}">＋</button></div>`;
 }
-function igSend(id){if(readerMode)return;const el=$('#ig-dm-input');const text=el?.value.trim();if(!text)return;igThread(id).msgs.push({mine:true,text,time:S.time,ts:nowTs()});save();R();igScrollChat()}
-function igIncoming(id){if(readerMode)return;const text=prompt('Message from @'+pf(id).user);if(!text?.trim())return;igThread(id).msgs.push({mine:false,text:text.trim(),time:S.time,ts:nowTs()});save();R();igScrollChat()}
+function igSend(id){if(readerMode)return;const el=$('#ig-dm-input');const text=el?.value.trim();if(!text)return;const m={mine:true,text,time:S.time,ts:nowTs()};igThread(id).msgs.push(m);SharedInstagram.message(id,m);save();R();igScrollChat()}
+function igIncoming(id){if(readerMode)return;const text=prompt('Message from @'+pf(id).user);if(!text?.trim())return;const m={mine:false,text:text.trim(),time:S.time,ts:nowTs()};igThread(id).msgs.push(m);SharedInstagram.message(id,m);save();R();igScrollChat()}
 function igMsgAction(id,i){
  if(readerMode||!confirm('Delete this message?'))return;
  const chat=igThread(id),items=chat.msgs;
@@ -1473,14 +1474,15 @@ function igPostPhotoFields(post){
 }
 function addPost(id){
  if(readerMode)return;
- if(!S.profiles.length)return form('Create an Instagram profile in the side panel first.',[],()=>{});
- form('New post',[{k:'pid',l:'Author',t:'sel',v:id??me()?.id,o:S.profiles.map(p=>({v:p.id,l:p.user}))},...igPostPhotoFields(),
+ if(id!=null&&pf(id)._igRemote)return;
+ if(!S.profiles.some(p=>!p._igRemote))return form('Create an Instagram profile in the side panel first.',[],()=>{});
+ form('New post',[{k:'pid',l:'Author',t:'sel',v:id??me()?.id,o:S.profiles.filter(p=>!p._igRemote&&!p.igPeer).map(p=>({v:p.id,l:p.user}))},...igPostPhotoFields(),
   {k:'cap',l:'Caption',t:'area'},{k:'likes',l:'Likes',t:'number',v:'1024'},{k:'views',l:'Views (optional; marks it as a video/reel)',t:'number'},
   {k:'ts',l:'Date & time',t:'datetime-local',v:toL(nowTs())}],
   v=>S.posts.unshift({...v,ratio:igPostRatio(v.ratio),ts:fromL(v.ts),img:v.imgs[0]||'',pid:+v.pid,likes:+v.likes||0,liked:0,saved:0,comments:[]}));
 }
 function editPost(i){
- if(readerMode)return;const p=S.posts[i];if(ed){if(igv?.t==='post')igv=igv.id!=null?{t:'prof',id:igv.id,tab:igv.tab}:{t:'search'};return del('posts',i)}
+ if(readerMode)return;const p=S.posts[i];if(p?._igRemote)return alert(SiteLanguage.text('Edite esta publicação no iPhone de origem.','Edit this post on its original iPhone.'));if(ed){if(igv?.t==='post')igv=igv.id!=null?{t:'prof',id:igv.id,tab:igv.tab}:{t:'search'};return del('posts',i)}
  const profiles=[{v:'',l:'Nenhum'},...S.profiles.map(p=>({v:p.id,l:'@'+p.user}))];
  form('Edit post',[...igPostPhotoFields(p),{k:'cap',l:'Caption',v:p.cap},{k:'likes',l:'Likes',t:'number',v:p.likes},{k:'ts',l:'Date & time',t:'datetime-local',v:toL(p.ts||nowTs())},{k:'igTagged',l:'Perfil marcado',t:'sel',v:p.igTagged||'',o:profiles},{k:'igRepost',l:'Republicado por',t:'sel',v:p.igRepost||'',o:profiles}],v=>{
   const previous=igPostImages(p);
@@ -1488,11 +1490,11 @@ function editPost(i){
   Object.assign(p,{imgs:v.imgs,img:v.imgs[0]||'',ratio:igPostRatio(v.ratio),ci:reordered?0:p.ci,cap:v.cap,likes:+v.likes||0,ts:fromL(v.ts),igTagged:v.igTagged||null,igRepost:v.igRepost||null});
  },'#md',p)
 }
-function like(i){if(readerMode)return;const p=S.posts[i];p.liked=!p.liked;p.likes=Math.max(0,(+p.likes||0)+(p.liked?1:-1));save();R()}
+function like(i){if(readerMode)return;const p=S.posts[i];if(p?._igRemote){if(SharedInstagram.reaction(p,'liked')){save();R()}return}p.liked=!p.liked;p.likes=Math.max(0,(+p.likes||0)+(p.liked?1:-1));save();R()}
 function dbl(i){if(readerMode)return;if(!S.posts[i].liked)like(i);const e=document.querySelector(`[data-i="${i}"]`);e&&e.insertAdjacentHTML('beforeend','<b class="hb">❤</b>')}
-function sav(i){if(readerMode)return;S.posts[i].saved=!S.posts[i].saved;save();R()}
+function sav(i){if(readerMode)return;if(S.posts[i]?._igRemote){if(SharedInstagram.reaction(S.posts[i],'saved')){save();R()}return}S.posts[i].saved=!S.posts[i].saved;save();R()}
 function openSty(id){sty=id;R();setTimeout(()=>{if(sty==id){sty=null;R()}},5000)}
-function addStory(id){form('Add story',[{k:'i',l:'Image',t:'file'}],v=>{if(v.i)pf(id).story=v.i})}
+function addStory(id){if(pf(id)._igRemote)return;form('Add story',[{k:'i',l:'Image',t:'file'}],v=>{if(v.i)pf(id).story=v.i})}
 function addCom(i){if(readerMode)return;const t=$('#ci').value.trim();if(!t)return;const ps=S.profiles;S.posts[i].comments.push({pid:ps[cas%ps.length].id,text:t});save();R();$('#ci').focus()}
 const TABS=()=>InstagramProfile.nav();
 function igBackFromComments(){rep=null;igv=igv?.postBack?{...igv,t:'post',postBack:false}:igv?.reelBack?{t:'reels'}:null;R()}
@@ -1532,13 +1534,13 @@ return `<div class="nv" style="color:${YL}"><a onclick="closeNote()">${ny('<path
 /* ---- v5: Settings, Phone, Calendar, IG profile ---- */
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],YR=2026;
 const EC={Purple:'#af52de',Orange:'#ff9500',Red:'#ff3b30',Blue:'#0a84ff',Green:'#34c759'};
-const me=()=>S.profiles.find(p=>p.id==S.meId)||S.profiles[0];
+const me=()=>S.profiles.find(p=>!p._igRemote&&p.id==(S.igAccount??S.meId))||S.profiles.find(p=>!p._igRemote&&!p.igPeer);
 function goMe(){const m=me();igv=m?{t:'prof',id:m.id}:null;R()}
 const tod=()=>{const m=MN.findIndex(x=>S.date.includes(x));return{m:m<0?10:m,d:+dparts().day||1}};
 const CHV=I('<path d="M9 5l7 7-7 7"/>',14,'none','#c4c4c7',2.4);
 function evW(){const T=tod(),year=storyYear(),te=S.events.filter(e=>e.y==year&&e.m==T.m&&e.d==T.d).slice(0,2).map(e=>[e.title,e.time]),it=te.length?te:S.cal.split('\n').filter(Boolean).slice(0,2).map(l=>l.split('|'));return it.map(q=>`<div class="ev">${esc(q[0])}<small>${esc(q[1]||'All-day')}</small></div>`).join('')}
 function extraSync(){const f=[['so_name',S.owner.name],['so_wifi',S.st.wifi],['so_bt',S.st.bt],['so_batt',S.st.batt]];for(const [i,v] of f)if(document.activeElement.id!=i)$('#'+i).value=v;
-$('#meSel').innerHTML=S.profiles.map(p=>`<option value="${p.id}">@${esc(p.user)}</option>`).join('');if(me())$('#meSel').value=me().id;
+SharedInstagram.ownerOptions();SharedInstagram.panel();
 $('#bf').setAttribute('width',20*Math.max(0,Math.min(100,Number(S.st.batt)||0))/100)}
 async function setOwnerPh(input){if(readerMode)return;const story=S;const [photo]=await cropPhotoSelection(input,1,320);if(photo&&S===story){CharacterIdentity.profileEdited(S.owner,{photo});S.owner.photo=photo;save();R()}}
 function editOwner(){form('Apple ID',[{k:'name',l:'Name',v:S.owner.name},{k:'photo',l:'Photo',t:'file'}],v=>{CharacterIdentity.profileEdited(S.owner,v);S.owner.name=v.name||S.owner.name;if(v.photo)S.owner.photo=v.photo},'#md',S.owner)}
@@ -1574,7 +1576,7 @@ let rows='';for(let i=0;i<cs.length;i+=7)rows+=`<div class="rw">${cs.slice(i,i+7
 return `<div class="nv" style="color:${R_}"><a>${I('<path d="M15 5l-7 7 7 7"/>',26,'none',R_,2.4)} ${cy_}</a><a onclick="addEvent()">${I('<path d="M12 5v14M5 12h14"/>',26,'none',R_,2.2)}</a></div><div class="cmh"><b>${MN[cmo]}</b><span><a onclick="cm(-1)">‹</a><a onclick="cm(1)">›</a></span></div><div class="cwd">${'SMTWTFS'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div>${rows}</div><div class="bd cev">${evs.map(({e,i})=>`<div class="ev2" onclick="editEv(${i})"><u style="background:${e.c}"></u><span>${esc(e.title)}</span><em>${esc(e.time)}</em></div>`).join('')||'<div class="mb2" style="text-align:center"><p class="m">No Events</p></div>'}</div><div class="ctb"><a onclick="cmo=null;cy_=YR;R()">Today</a><a>Calendars</a><a>Inbox</a></div>`}
 /* Instagram: profile */
 function editProf(id){
- if(readerMode)return;const p=pf(id);
+ if(readerMode)return;const p=pf(id);if(p._igRemote)return alert(SiteLanguage.text('Edite este perfil no iPhone de origem.','Edit this profile on its original iPhone.'));
  form('Edit profile',[{k:'name',l:'Name',v:p.name},{k:'user',l:'Username',v:p.user},{k:'bio',l:'Bio (multiple lines allowed)',t:'area',v:p.bio},{k:'link',l:'Link',v:p.link||''},{k:'fol',l:'Followers',v:p.fol},{k:'fng',l:'Following',v:p.fng},...InstagramProfile.fields(p),{k:'photo',l:'Change photo',t:'file'}],({photo,private:locked,...v})=>{CharacterIdentity.profileEdited(p,{name:v.name,photo});Object.assign(p,{...v,private:locked==='yes',photo:photo||p.photo})},'#md',p);
 }
 function vProf(id){return InstagramProfile.render(id)}
@@ -1687,13 +1689,13 @@ nview=1;const sorted=[...S.notes].sort((a,b)=>b.ts-a.ts),gs=[];sorted.forEach(n=
 return `<div class="nv" style="color:${YL}"><span></span><a>${ny('<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.600"/>')}</a></div><div class="lg">Notes</div><div class="sbar">🔍 Search</div><div class="bd">`+gs.map(g=>`<div class="nh2">${g=='Pinned'?'📌 ':''}${esc(g)}</div><div class="nc">${sorted.filter(n=>ngrp(n)==g).map(n=>`<div class="nr" onclick="if(ed)delN(${n.id});else openNote(${n.id})"><b>${esc(n.title||'New Note')}</b><div>${esc(fList(n.ts))}<em>${esc((n.body.split('\n')[0])||'No additional text')}</em></div></div>`).join('')}</div>`).join('')+`</div><div class="mt" style="background:none;border:0"><span style="width:24px"></span><span>${cnt} Note${cnt==1?'':'s'}</span><a onclick="newNote()">${CMPY}</a></div>`}
 /* Instagram: comments with replies, carousel */
 function setRep(id){if(readerMode)return;const c=S.posts[igv.i].comments.find(x=>x.id==id);rep=c.par||c.id;R();const i=$('#ci');i.value='@'+pf(c.pid).user+' ';i.focus()}
-function addCom(i){if(readerMode)return;const t=$('#ci').value.trim();if(!t)return;const ps=S.profiles,c={id:'c'+Date.now(),pid:ps[cas%ps.length].id,text:t};if(rep){c.par=rep;const p=S.posts[i].comments.find(x=>x.id==rep);if(p)p.open=1}S.posts[i].comments.push(c);rep=null;save();R();$('#ci').focus()}
+function addCom(i){if(readerMode)return;const t=$('#ci').value.trim();if(!t)return;const post=S.posts[i],ps=S.profiles,c={id:'c'+Date.now()+'-'+Math.random().toString(36).slice(2,8),pid:post._igRemote?me()?.id:ps[cas%ps.length]?.id,text:t};if(rep){c.par=rep;const p=post.comments.find(x=>x.id==rep);if(p)p.open=1}if(post._igRemote){if(!SharedInstagram.comment(post,c))return}else post.comments.push(c);rep=null;save();R();$('#ci').focus()}
 function togCom(i,id){const c=S.posts[i].comments.find(x=>x.id==id);c.open=!c.open;save();R()}
 function likeCom(i,id){if(readerMode)return;const c=S.posts[i].comments.find(x=>x.id==id);c.l=!c.l;save();R()}
-function delCom(i,id){if(readerMode)return;S.posts[i].comments=S.posts[i].comments.filter(x=>x.id!=id&&x.par!=id);save();R()}
+function delCom(i,id){if(readerMode)return;const p=S.posts[i];if(p._igRemote){SharedInstagram.removeComment(p,id);save();R();return}if(p.comments.find(c=>c.id===id)?._igRemoteComment)return;S.posts[i].comments=S.posts[i].comments.filter(x=>x.id!=id&&x.par!=id);save();R()}
 function igCommentText(value){return String(value??'').split(/(@[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)*)/g).map((part,i)=>i%2?`<span class="ig-comment-mention">${esc(part)}</span>`:esc(part)).join('')}
-function vCom(i){const p=S.posts[i],a=pf(p.pid),ps=S.profiles,me_=ps[cas%ps.length]||pf(0),top=p.comments.filter(c=>!c.par),rt=rep?p.comments.find(x=>x.id==rep):null;if(!rt)rep=null;
-const row=(c,sm)=>{const u=pf(c.pid);return `<div class="cm${sm?' rp':''}"><div class="aw" onclick="igv={t:'prof',id:${u.id}};R()">${avp(u,sm?24:34)}</div><div><b>${esc(u.user)}</b> ${igCommentText(c.text)}<div class="cs"><span onclick="setRep('${c.id}')">Reply</span>${ed?`<span style="color:#ff3b30" onclick="delCom(${i},'${c.id}')">Delete</span>`:''}</div></div><a onclick="likeCom(${i},'${c.id}')">${I(HRT,sm?12:14,c.l?'#ff3040':'none',c.l?'#ff3040':'#8e8e93')}</a></div>`};
+function vCom(i){const p=S.posts[i],a=pf(p.pid),ps=S.profiles,me_=(p._igRemote?me():ps[cas%ps.length])||pf(0),top=p.comments.filter(c=>!c.par),rt=rep?p.comments.find(x=>x.id==rep):null;if(!rt)rep=null;
+const row=(c,sm)=>{const u=pf(c.pid);return `<div class="cm${sm?' rp':''}"><div class="aw" onclick="igv={t:'prof',id:${u.id}};R()">${avp(u,sm?24:34)}</div><div><b>${esc(u.user)}</b> ${igCommentText(c.text)}<div class="cs"><span onclick="setRep('${c.id}')">Reply</span>${ed&&(!p._igRemote&&!c._igRemoteComment||p._igRemote&&c._igCommentDevice===MultiDevices.id())?`<span style="color:#ff3b30" onclick="delCom(${i},'${c.id}')">Delete</span>`:''}</div></div><a onclick="likeCom(${i},'${c.id}')">${I(HRT,sm?12:14,c.l?'#ff3040':'none',c.l?'#ff3040':'#8e8e93')}</a></div>`};
  return `<div class="nv ig-comments-head"><a onclick="igBackFromComments()">${InstagramProfile.icon('back')}</a><b style="color:#000">Comments</b><span style="width:26px"></span></div><div class="bd ig-comments-body"><div class="cm">${avp(a,34)}<div><b>${esc(a.user)}</b> ${esc(p.cap)}</div></div>${top.map(c=>{const rs=p.comments.filter(x=>x.par==c.id);return row(c)+(rs.length?`<div class="vr" onclick="togCom(${i},'${c.id}')">—— ${c.open?'Hide replies':`View ${rs.length} ${rs.length>1?'replies':'reply'}`}</div>`+(c.open?rs.map(x=>row(x,1)).join(''):''):'')}).join('')}</div>${rt?`<div class="rb"><span>Replying to ${esc(pf(rt.pid).user)}</span><a onclick="rep=null;R()">✕</a></div>`:''}<div class="cmp ig-comments-compose"><a onclick="cas++;R()">${avp(me_,32)}</a><div class="pill"><input id="ci" placeholder="Comment as ${esc(me_.user)}…" onkeydown="if(event.key==='Enter')addCom(${i})"><button onclick="addCom(${i})">${I('<path d="M12 19V5m-6 6 6-6 6 6"/>',20,'none','currentColor',2)}</button></div></div>`}
 function pimg(p,i){
  const images=igPostImages(p),ratio=igPostRatio(p.ratio);
@@ -1734,7 +1736,7 @@ lk.addEventListener('pointerup',()=>{if(y0==null)return;lk.style.transition='';c
  lk.addEventListener('click',e=>{if(!e.target.closest('#nts')&&!lk.classList.contains('up')&&!$('#pw').classList.contains('on')&&locked)unlock()})})();
 function extraSync(){const f=[['so_name',S.owner.name],['so_wifi',S.st.wifi],['so_bt',S.st.bt],['so_batt',S.st.batt],['ppass',S.pass]];for(const [i,v] of f)if(document.activeElement.id!=i)$('#'+i).value=v;const ord=$('#pord');if(ord)ord.value=S.ord;$('#ordDescBtn')?.classList.toggle('on',S.ord==='desc');$('#ordAscBtn')?.classList.toggle('on',S.ord==='asc');const edt=$('#editModeToggle');if(edt&&document.activeElement!==edt)edt.checked=!!ed;syncWeatherPanelFields();
 updatePassStatus();
-$('#meSel').innerHTML=S.profiles.map(p=>`<option value="${p.id}">@${esc(p.user)}</option>`).join('');if(me())$('#meSel').value=me().id;
+SharedInstagram.ownerOptions();SharedInstagram.panel();
 $('#bf').setAttribute('width',20*Math.max(0,Math.min(100,Number(S.st.batt)||0))/100);
 $('#cul').innerHTML=activeChatsFor(cur).map((c,i)=>`<div class="cr"><span>${esc(cname(c))}</span><button type="button" class="read-toggle" onclick="toggleChatRead(${i})">${c.unread?'Não lida':'Lida'}</button></div>`).join('')||'<div class="cr empty"><span>Nenhuma conversa ainda.</span></div>';
 document.querySelectorAll('.car').forEach(e=>{e.scrollLeft=(+e.dataset.ci||0)*e.clientWidth})}
@@ -1973,7 +1975,7 @@ function sync7(){LiquidTabs.sync($('#app'),locked?null:cur);
 const c=isMessenger(cur)&&cid?activeChatsFor(cur).find(x=>x.id==cid):null,q=$('#mqa');
 if(q)q.innerHTML=c?`<div class="conv-action"><div class="conv-current"><b>${esc(cname(c))}</b><span>${c.msgs.length} item${c.msgs.length===1?'':'s'} nesta conversa</span></div><div class="conv-section"><h3>Enviar próxima mensagem como</h3><div class="sender-list">${snd(c).map((s,k)=>`<button type="button" aria-pressed="${k==who%snd(c).length}" class="${k==who%snd(c).length?'on':''}" onclick="who=${k};R()">${esc(s.n)}</button>`).join('')}</div></div><div class="conv-section"><h3>Ferramentas da conversa</h3><button type="button" data-panel-action="clock" onclick="addTime()">Adicionar data e hora</button>${cur!=='msg'?`<button type="button" data-panel-action="star" onclick="thirdToggleFavorite()">${c.favorite?'Remover dos favoritos':'Adicionar aos favoritos'}</button>`:''}<button type="button" data-panel-action="mail" onclick="markUnread()">Marcar como não lida</button></div></div>`:'<div class="mb2"><p class="m">Abra uma conversa para editar suas ações.</p></div>';
 updateEditorMarkup($('#cl'),S.chars.map((c,i)=>`<div class="cr">${av(c,32)}<span style="cursor:pointer" onclick="editChar(${i})">${esc(c.name)}</span><button type="button" class="story-character-connections" data-story-person="${esc(c.id)}" aria-label="Conexões de ${esc(c.name)}">Conexões</button><a onclick="del('chars',${i})" aria-label="Remover personagem">✕</a></div>`).join('')||'<div class="cr empty"><span>Nenhum personagem ainda.</span></div>');
-updateEditorMarkup($('#pl2'),S.profiles.map((p,i)=>`<div class="cr">${avp(p,32)}<span style="cursor:pointer" onclick="editProf(${p.id})">@${esc(p.user)}${p.story?' ◉':''}</span><a onclick="del('profiles',${i})">✕</a></div>`).join('')||'<p>Nenhum perfil ainda.</p>');
+updateEditorMarkup($('#pl2'),S.profiles.map((p,i)=>`<div class="cr">${avp(p,32)}<span style="cursor:pointer" onclick="${p._igRemote?`igv={t:'prof',id:${p.id}};R()`:`editProf(${p.id})`}">@${esc(p.user)}${p.story?' ◉':''}</span>${p._igRemote?`<small class="ig-network-tag">${SiteLanguage.text('Compartilhado','Shared')}</small>`:String(p.id)===String(S.igAccount)?'':`<a onclick="del('profiles',${i})">✕</a>`}</div>`).join('')||'<p>Nenhum perfil ainda.</p>');
  if(document.activeElement.id!=='pwl')$('#pwl').value=S.wxl;
  renderForecastEditor();StoryConnections.decorateApp();MessageCallLog.decorate();MessageAudio.sync();window.EditorPanelList?.decorateActions(q)}
 
@@ -2533,7 +2535,7 @@ function updateEditorMarkup(node,markup){
  node.innerHTML=markup;
  editorMarkup.set(node,markup);
 }
-function R(){MultiDevices.ensure();TemporalStory.sync();MultiDevices.render();CharacterIdentity.sync(S);TemporalTools.settings();EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
+function R(){MultiDevices.ensure();TemporalStory.sync();MultiDevices.render();CharacterIdentity.sync(S);SharedInstagram.refresh();TemporalTools.settings();EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
 if(!cur&&$('#app').firstChild)$('#app').replaceChildren();
 $('#t1').innerHTML=esc(sT());
 $('#lt').textContent=sT();$('#ld').textContent=S.date;
@@ -2922,8 +2924,8 @@ function chatCompress(source){
  }
  throw Error(SiteLanguage.text('Não foi possível reduzir a imagem.','Could not compress the image.'));
 }
-function chatPickImage(igId=null,mine=true,viewOnce=false){if(readerMode)return;const story=S,app=cur,chat=igId===null?activeChatsFor(app).find(c=>c.id==cid):null;if(igId===null&&(!chat||!['msg','wa','ka'].includes(app)))return;const sender=chat?snd(chat)[who%snd(chat).length]:null;const field=igId!==null?'#ig-dm-input':app==='msg'?'#mi':'#third-input',caption=viewOnce?'':($(field)?.value.trim()||'');const input=document.createElement('input');input.type='file';input.accept='image/*';input.style.display='none';document.body.appendChild(input);input.addEventListener('cancel',()=>input.remove(),{once:true});input.addEventListener('change',async()=>{const file=input.files[0];input.remove();if(!file)return;try{const image=await cropImageFile(file,null,1440,'',{encode:chatCompress});if(!image||S!==story||readerMode)return;const once=viewOnce?{viewOnce:true,onceId:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()}:{};if(igId!==null){if(!S.profiles.some(p=>String(p.id)===String(igId)))return;igThread(igId).msgs.push({mine,text:caption,image,time:S.time,...once})}else{if(!activeChatsFor(app).includes(chat))return;const ts=chatCursor(chat);chat.msgs.push({... (sender.id?{m:0,s:sender.id}:{m:1}),t:caption,image,ts,...once,...(app==='wa'?WhatsAppUI.consume(chat):{})});chat.cursor=ts+60000;chat.t=S.time}pop=true;save();R();if(cur===app){const el=$(igId!==null?'#ig-chat-scroll':app==='msg'?'#bd':'#third-messages');if(el)el.scrollTop=el.scrollHeight}}catch(e){alert(e.message||'Não foi possível anexar a imagem.')}},{once:true});input.click()}
+function chatPickImage(igId=null,mine=true,viewOnce=false){if(readerMode)return;const story=S,app=cur,chat=igId===null?activeChatsFor(app).find(c=>c.id==cid):null;if(igId===null&&(!chat||!['msg','wa','ka'].includes(app)))return;const sender=chat?snd(chat)[who%snd(chat).length]:null;const field=igId!==null?'#ig-dm-input':app==='msg'?'#mi':'#third-input',caption=viewOnce?'':($(field)?.value.trim()||'');const input=document.createElement('input');input.type='file';input.accept='image/*';input.style.display='none';document.body.appendChild(input);input.addEventListener('cancel',()=>input.remove(),{once:true});input.addEventListener('change',async()=>{const file=input.files[0];input.remove();if(!file)return;try{const image=await cropImageFile(file,null,1440,'',{encode:chatCompress});if(!image||S!==story||readerMode)return;const once=viewOnce?{viewOnce:true,onceId:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()}:{};if(igId!==null){if(!S.profiles.some(p=>String(p.id)===String(igId)))return;const m={mine,text:caption,image,time:S.time,ts:nowTs(),...once};igThread(igId).msgs.push(m);SharedInstagram.message(igId,m)}else{if(!activeChatsFor(app).includes(chat))return;const ts=chatCursor(chat);chat.msgs.push({... (sender.id?{m:0,s:sender.id}:{m:1}),t:caption,image,ts,...once,...(app==='wa'?WhatsAppUI.consume(chat):{})});chat.cursor=ts+60000;chat.t=S.time}pop=true;save();R();if(cur===app){const el=$(igId!==null?'#ig-chat-scroll':app==='msg'?'#bd':'#third-messages');if(el)el.scrollTop=el.scrollHeight}}catch(e){alert(e.message||'Não foi possível anexar a imagem.')}},{once:true});input.click()}
 
 if(!readerMode)R();
 boot().then(()=>{scReady=true;scTrack();storyEventTrack()});
-</script><script src="js/editor-panels.js" defer></script><script src="js/photo-editor.js?v=2" defer></script><script src="js/story-planner.js" defer></script><script src="js/form-previews.js" defer></script><script src="js/editor-studio-model.js" defer></script><script src="js/editor-studio.js" defer></script><script src="js/editor-panel-list.js?v=4" defer></script><script src="js/editor-guide.js?v=2" defer></script><script src="js/story-hold-delete.js" defer></script><script src="js/theme-toggle.js" defer></script><script src="js/editor-select.js?v=2" defer></script></body></html>
+</script><script src="js/editor-panels.js" defer></script><script src="js/photo-editor.js?v=2" defer></script><script src="js/story-planner.js" defer></script><script src="js/form-previews.js" defer></script><script src="js/editor-studio-model.js?v=2" defer></script><script src="js/editor-studio.js" defer></script><script src="js/editor-panel-list.js?v=4" defer></script><script src="js/editor-guide.js?v=2" defer></script><script src="js/story-hold-delete.js" defer></script><script src="js/theme-toggle.js" defer></script><script src="js/editor-select.js?v=2" defer></script></body></html>

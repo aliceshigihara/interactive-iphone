@@ -4,7 +4,7 @@
  const types={profiles:'Instagram',xProfiles:'Twitter / X',liProfiles:'LinkedIn',tdProfiles:'Tinder',owner:'Apple ID'};
  const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
  const person=(s,id)=>(s.chars||[]).find(c=>same(c.id,id));
- const profiles=(s,k)=>k==='owner'?(s.owner?[s.owner]:[]):Array.isArray(s[k])?s[k]:[];
+ const profiles=(s,k)=>k==='owner'?(s.owner?[s.owner]:[]):Array.isArray(s[k])?s[k].filter(p=>!p._igRemote):[];
  const record=(s,k,id)=>Object.hasOwn(types,k)?profiles(s,k).find(p=>k==='owner'||same(p.id,id)):undefined;
  function sync(s){for(const k of Object.keys(types))for(const p of profiles(s,k)){const c=person(s,p.identity?.characterId);if(!c)continue;for(const f of ['name','photo'])if(p.identity[f])p[f]=c[f]||''}return s}
  function link(s,k,id,cid,fields){const p=record(s,k,id),c=person(s,cid);if(!p||!c)return false;p.identity={characterId:c.id,name:!!fields.name,photo:!!fields.photo};sync(s);return true}
