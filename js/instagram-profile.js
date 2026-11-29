@@ -33,7 +33,7 @@ const InstagramProfile = (() => {
     return `<nav class="ig-native-nav" aria-label="Instagram">${[['home','Home','InstagramProfile.go(null)'],['reels','Reels',`InstagramProfile.go('reels')`],['inbox','Direct messages',`InstagramProfile.go('inbox')`],['search','Search',`InstagramProfile.go('search')`],['profile','Profile','goMe()']].map(([key,label,code])=>`<button type="button" aria-label="${label}"${active===key?' aria-current="page"':''} onclick="${code}">${key==='profile'?me()?.photo?avp(me(),23):svg('user',24):svg(key,24)}${key==='inbox'&&S.igDms?.some(d=>d.unread)?'<i class="ig-nav-dot" aria-hidden="true"></i>':''}</button>`).join('')}</nav>`;
   }
   function fields(p){
-    return [{k:'private',l:'Mostrar cadeado no perfil',t:'sel',v:p.private?'yes':'no',o:[{v:'no',l:'Não'},{v:'yes',l:'Sim'}]},
+    return [{k:'private',l:'Conta privada (exige aprovação)' ,t:'sel',v:p.private?'yes':'no',o:[{v:'no',l:'Não'},{v:'yes',l:'Sim'}]},
       {k:'song',l:'Música do perfil (opcional)',v:p.song},{k:'artist',l:'Artista (opcional)',v:p.artist},{k:'threads',l:'Link do Threads (opcional)',v:p.threads}];
   }
   function musicForm(id){
@@ -47,15 +47,15 @@ const InstagramProfile = (() => {
       p.highlights=[...highlights(p),{title:v.title.trim(),image:v.igHighlight}];
     },'#pm');
   }
-  function showHighlight(id,index){const p=find(id);if(p&&highlights(p)[index]){igv={t:'highlight',id:p.id,index,tab:igv?.tab};R()}}
+  function showHighlight(id,index){const p=find(id);if(p&&SharedInstagram.canView(p)&&highlights(p)[index]){igv={t:'highlight',id:p.id,index,tab:igv?.tab};R()}}
   function highlightView(){
     const p=find(igv.id),h=p&&highlights(p)[igv.index];
-    if(!h)return render(igv.id);
+    if(!h||!SharedInstagram.canView(p))return render(igv.id);
     return `<header class="ig-profile-top ig-highlight-top">${button('Back',`InstagramProfile.fromPost(${arg(p.id)},${arg(igv.tab||'grid')})`,svg('back'))}<strong>${esc(h.title)}</strong><span></span></header><div class="bd ig-highlight-screen">${chatValidImage(h.image)?`<img src="${esc(h.image)}" alt="${esc(h.title)}">`:''}</div>${nav()}`;
   }
   function setTab(id,tab){if(!tabs.some(([key])=>key===tab))return;igv={t:'prof',id,tab};R();$('.ig-profile-tabs [aria-pressed=true]')?.focus({preventScroll:true})}
   function fromPost(id,tab){igv=id==null?{t:'search'}:{t:'prof',id,tab};R()}
-  function openTile(i,id,tab){if(!S.posts[i])return;igv={t:'post',i,id,tab};R()}
+  function openTile(i,id,tab){if(!SharedInstagram.canViewPost(S.posts[i]))return;igv={t:'post',i,id,tab};R()}
   async function share(id){
     const p=find(id);if(!p)return;
     const text=`${p.name||p.user} (@${p.user})`;
@@ -63,24 +63,24 @@ const InstagramProfile = (() => {
     catch(e){if(e.name!=='AbortError')prompt('Copiar perfil',text)}
   }
   function follow(id){
-    if(readerMode)return;const p=find(id);if(!p||own(p))return;p.f=!p.f;if(p._igRemote){const list=S.igNetworkFollows||[];S.igNetworkFollows=p.f?[...new Set([...list,p.igPeer])]:list.filter(x=>x!==p.igPeer)}save();R();
+    if(readerMode)return;const p=find(id);if(!p||own(p)||!SharedInstagram.follow(p))return;save();R();
   }
   function render(id){
     const p=find(id);if(!p)return `<div class="bd ig-profile-empty">Profile unavailable</div>${nav()}`;
     const key=arg(p.id),mine=own(p),editable=canManage(p),tab=igv?.tab||'grid';
-    const authored=S.posts.filter(post=>same(post.pid,id)),story=p.story&&chatValidImage(p.story);
+    const access=SharedInstagram.canView(p),authored=S.posts.filter(post=>same(post.pid,id)),story=access&&p.story&&chatValidImage(p.story),followLabel=p.f?'Following':p.requested?'Requested':'Follow';
     const user=`${p.private?svg('lock',15):''}<strong>${esc(p.user)}</strong>${mine?svg('down',14):''}`;
     const switcher=mine?`<details class="ig-profile-picker"><summary aria-label="Choose profile">${user}</summary><div>${S.profiles.map(n=>button('Open profile',`InstagramProfile.fromPost(${arg(n.id)},'grid')`,`${avp(n,26)} <span>${esc(n.user)}</span>`)).join('')}</div></details>`:`<div class="ig-profile-title">${user}</div>`;
     const menu=`<details class="ig-profile-menu"><summary aria-label="Profile menu">${svg('menu')}</summary><div>${editable?button('Edit profile',`this.closest('details').open=false;editProf(${key})`,'Edit profile'):''}${button('Share profile',`this.closest('details').open=false;InstagramProfile.share(${key})`,'Share profile')}${mine?button('Activity',`InstagramProfile.go('activity')`,'Activity'):''}</div></details>`;
     const avatar=story?button('View story',`openSty(${key})`,avp(p,76),'ig-profile-story-avatar'):avp(p,76);
     const controls=mine?`${editable?button('Edit profile',`editProf(${key})`,'Edit profile'):''}${button('Share profile',`InstagramProfile.share(${key})`,'Share profile')}`:
-      `${!readerMode?button(p.f?'Following':'Follow',`InstagramProfile.follow(${key})`,p.f?'Following':'Follow',p.f?'':'ig-follow') : ''}${button('Message',`igStartDm(${key})`,'Message')}`;
-    const h=highlights(p);
+      `${!readerMode?button(followLabel,`InstagramProfile.follow(${key})`,followLabel,p.f||p.requested?'':'ig-follow'):`<button type="button" disabled class="${p.f||p.requested?'':'ig-follow'}">${followLabel}</button>`}${button('Message',`igStartDm(${key})`,'Message')}`;
+    const h=access?highlights(p):[];
     const highlightBar=editable||h.length?`<div class="ig-profile-highlights">${editable?button('New highlight',`InstagramProfile.addHighlight(${key})`,`<span class="ig-highlight-cover is-new">${svg('plus',27)}</span><span>New</span>`):''}${h.map((entry,index)=>button('Open highlight',`InstagramProfile.showHighlight(${key},${index})`,`<span class="ig-highlight-cover">${chatValidImage(entry.image)?`<img src="${esc(entry.image)}" alt="">`:''}</span><span>${esc(entry.title)}</span>`)).join('')}</div>`:'';
     const link=xWebsite(p.link);
     const music=p.song||editable?`<div class="ig-profile-music">${p.song?`<span>${svg('music',14)} <b>${esc(p.song)}</b>${p.artist?` ${esc(p.artist)}`:''}</span>`:''}${editable?button(p.song?'Edit profile music':'Add profile music',`InstagramProfile.musicForm(${key})`,`${svg('plus',13)} ${p.song?'Edit':'Add'}`):''}</div>`:'';
     const profileTabs=`<nav class="ig-profile-tabs" aria-label="Profile sections">${tabs.map(([t,label])=>`<button type="button" aria-label="${label}" aria-pressed="${tab===t}" onclick="InstagramProfile.setTab(${key},'${t}')">${svg(t,23)}</button>`).join('')}</nav>`;
-    const posts=S.posts.map((post,i)=>({post,i})).filter(({post})=>tab==='tagged'?same(post.igTagged,id):tab==='reposts'?same(post.igRepost,id):same(post.pid,id)&&(tab!=='reels'||!!post.views));
+    const posts=S.posts.map((post,i)=>({post,i})).filter(({post})=>SharedInstagram.canViewPost(post)&&(tab==='tagged'?same(post.igTagged,id):tab==='reposts'?same(post.igRepost,id):same(post.pid,id)&&(tab!=='reels'||!!post.views)));
     const grid=posts.map(({post,i})=>{
       const images=igPostImages(post),src=images[0];
       return button('Open post',`InstagramProfile.openTile(${i},${key},'${tab}')`,`${chatValidImage(src)?`<img src="${esc(src)}" alt="">`:post.cap?`<span class="ig-grid-caption">${esc(post.cap)}</span>`:''}${post.views?`<i>${svg('reels',15)}</i>`:images.length>1?`<i>${svg('carousel',15)}</i>`:''}`,'ig-profile-tile');
@@ -88,10 +88,10 @@ const InstagramProfile = (() => {
     const threads=xWebsite(p.threads);
     return `<header class="ig-profile-top${threads?' has-threads':''}">${editable?button('Create post',`addPost(${key})`,svg('plus')):!mine?button('Back','InstagramProfile.go(null)',svg('back')):'<span></span>'}${switcher}<span class="ig-profile-tools">${threads?`<a href="${esc(threads)}" target="_blank" rel="noopener noreferrer" aria-label="Threads">${svg('threads',23)}</a>`:''}${menu}</span></header>
       <div class="bd ig-profile-page"><section class="ig-profile-summary">
-        <div class="ig-profile-person"><div class="ig-profile-photo">${avatar}${editable?button('Add story',`addStory(${key})`,svg('plus',14),'ig-profile-add-story'):''}</div><div class="ig-profile-stats"><h2>${esc(p.name||p.user)}</h2><div><span><b>${authored.length}</b> posts</span><span><b>${esc(p.fol||'0')}</b> followers</span><span><b>${esc(p.fng||'0')}</b> following</span></div></div></div>
+        <div class="ig-profile-person"><div class="ig-profile-photo">${avatar}${editable?button('Add story',`addStory(${key})`,svg('plus',14),'ig-profile-add-story'):''}</div><div class="ig-profile-stats"><h2>${esc(p.name||p.user)}</h2><div><span><b>${p._igPostCount??authored.length}</b> posts</span><span><b>${esc(p.fol||'0')}</b> followers</span><span><b>${esc(p.fng||'0')}</b> following</span></div></div></div>
         ${p.bio?`<p class="ig-profile-bio">${esc(p.bio)}</p>`:''}${link?`<a class="ig-profile-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a>`:''}
         ${music}<div class="ig-profile-actions">${controls}${button('Discover accounts',`InstagramProfile.go('search')`,svg('people',18),'ig-profile-discover')}</div>
-        ${highlightBar}</section>${profileTabs}${grid?`<div class="ig-profile-grid">${grid}</div>`:`<div class="ig-profile-empty">${tab==='grid'?'No posts yet':tab==='tagged'?'No tagged posts':`No ${tab} yet`}</div>`}</div>${nav()}`;
+        ${highlightBar}</section>${!access?`<div class="ig-private-profile"><div class="ig-private-lock">${svg('lock',32)}</div><div><strong>This account is private</strong><p>Follow this account to see their photos and videos.</p>${p.requested?'<small>Follow request sent</small>':''}</div></div>`:profileTabs+(grid?`<div class="ig-profile-grid">${grid}</div>`:`<div class="ig-profile-empty">${tab==='grid'?'No posts yet':tab==='tagged'?'No tagged posts':`No ${tab} yet`}</div>`)}</div>${nav()}`;
   }
   // Shared post anatomy for feed and profile detail. No migration of stored posts.
   function post(p,i,detail=false){
@@ -102,7 +102,7 @@ const InstagramProfile = (() => {
     return `<article class="po ig-v2-post${detail?' ig-post-detail':''}"><header class="h ig-post-header"><button type="button" class="ig-post-avatar" aria-label="Open profile" onclick="${open}"><span class="ring${a.story?'':' no'}">${avp(a,32)}</span></button><button type="button" class="ig-post-author" onclick="${open}"><strong>${esc(a.user)}</strong></button>${!readerMode&&!p._igRemote?action('Edit post',`editPost(${i})`,I('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',24,'currentColor','none')):''}</header>${pimg(p,i)}${pdots(p)}<div class="ac ig-v2-actions">${action('Like',`like(${i})`,I(HRT,24,p.liked?'#ff3040':'none',p.liked?'#ff3040':'currentColor',1.8),num(window.SharedInstagram?.displayLikes(p)??p.likes))}${action('Comments',comment,I(CMT,24,'none','currentColor',1.8),num(n))}${!readerMode?action('Send in direct message',`InstagramProfile.go('inbox')`,dmIcon(24)):''}${action('Save',`sav(${i})`,I(BKM,24,p.saved?'currentColor':'none','currentColor',1.8))}</div><div class="ig-post-copy"><p><b>${esc(a.user)}</b> ${igCommentText(p.cap)}</p><button class="ig-comments-link" type="button" onclick="${comment}">${n?`View all ${n} comment${n===1?'':'s'}`:'Add a comment…'}</button><time>${esc(igAgo(p.ts).toLowerCase())}</time></div></article>`;
   }
   function reelsView(){
-    const entries=S.posts.map((p,i)=>({p,i})).filter(({p})=>p.views);
+    const entries=S.posts.map((p,i)=>({p,i})).filter(({p})=>p.views&&SharedInstagram.canViewPost(p));
     return `<header class="ig-dm-head ig-reels-head"><b>Reels</b><button type="button" aria-label="Search" onclick="InstagramProfile.go('search')">${svg('search')}</button></header><div class="bd ig-reels ig-v2-reels">${entries.map(({p,i})=>{const a=pf(p.pid),image=igPostImages(p)[0];return `<article class="ig-reel-card">${chatValidImage(image)?`<img class="ig-reel-media" src="${esc(image)}" alt="">`:''}<div class="ig-reel-shade"></div><aside class="ig-reel-actions"><button aria-label="Like" onclick="like(${i})">${I(HRT,28,p.liked?'#ff3040':'none',p.liked?'#ff3040':'currentColor')}<span>${num(p.likes)}</span></button><button aria-label="Comments" onclick="igv={t:'com',i:${i},reelBack:true};R()">${I(CMT,28,'none','currentColor')}<span>${num(p.comments?.length)}</span></button><button aria-label="Save" onclick="sav(${i})">${I(BKM,26,p.saved?'currentColor':'none','currentColor')}</button></aside><div class="ig-reel-caption"><button onclick="InstagramProfile.fromPost(${arg(a.id)},'grid')">${avp(a,32)} <b>${esc(a.user)}</b></button><p>${igCommentText(p.cap)}</p><small>${num(p.views)} views</small></div></article>`}).join('')||'<div class="ig-reels-placeholder">No reels yet</div>'}</div>${nav()}`;
   }
   return {icon:svg,post,reelsView,nav,render,go,fields,musicForm,addHighlight,showHighlight,highlightView,setTab,fromPost,openTile,share,follow,dmIcon};

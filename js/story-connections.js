@@ -120,7 +120,7 @@ const StoryConnections = (() => {
   function resolve(ref) {
     if(!validRef(ref))return null;
     const list=items(ref.kind),index=list.findIndex(r=>recordId(ref.kind,r)===ref.id);
-    return index<0?null:description(ref.kind,list[index],index);
+    return index<0||(ref.kind==='igPost'&&!SharedInstagram.canViewPost(list[index]))?null:description(ref.kind,list[index],index);
   }
   function snapshot(item) {
     const key=recordId(item.kind,item.record,S,true);
@@ -180,6 +180,7 @@ const StoryConnections = (() => {
     const root=byId('story-item-results');root.replaceChildren();
     const records=items(kind);
     const shown=records.map((r,i)=>description(kind,r,i)).filter(item=>(
+      (kind!=='igPost'||SharedInstagram.canViewPost(item.record))&&
       !state.exclude?.some(ref=>validRef(ref)&&ref.kind===kind&&ref.id===recordId(kind,item.record))&&
       !state.excludeItems?.some(other=>other?.kind===kind&&other.record===item.record)&&
       (!query||norm(`${item.title} ${item.subtitle} ${item.group}`).includes(query))
@@ -311,12 +312,12 @@ const StoryConnections = (() => {
 
   function messageTitle(message) {
     const ref=refList(message.links)[0];
-    return ref?(resolve(ref)?.title||ref.title||'Link'):'';
+    return ref?(resolve(ref)?.title||(ref.kind==='igPost'?tr('Publicação indisponível','Post unavailable'):ref.title)||'Link'):'';
   }
   function messageMarkup(message) {
     return refList(message.links).map((ref,i)=>{
       const item=resolve(ref), app=kinds[ref.kind][0];
-      const title=esc(item?.title||ref.title||'Link');
+      const title=esc(item?.title||(ref.kind==='igPost'?tr('Publicação indisponível','Post unavailable'):ref.title)||'Link');
       return `<span class="story-chat-link"><button type="button" ${refAttrs(ref)}>${icons(app)}<span><small>${esc(item?FN[app]:'Registro indisponível')}</small><b>${title}</b></span><span class="story-ref-chevron" aria-hidden="true">›</span></button>${readerMode?'':`<button type="button" class="story-chat-unlink" data-story-unlink="${i}" aria-label="Remover link ${title}">×</button>`}</span>`;
     }).join('');
   }
