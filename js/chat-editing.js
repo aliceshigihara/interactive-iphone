@@ -3,7 +3,7 @@ const ChatEditing = (() => {
   const tr = SiteLanguage.text;
   const editLabel = () => tr('Editar mensagem', 'Edit message');
   const timeLabel = () => tr('Editar horário', 'Edit time');
-  const hasAttachment = message => Boolean(message.image || message.audio || message.links?.length);
+  const hasAttachment = message => Boolean(message.image || message.audio || message.media || message.links?.length || message.behaviour==='unsent');
 
   function thread() {
     if (isMessenger(cur) && cid != null) return activeChatsFor(cur).find(chat => String(chat.id) === String(cid));
@@ -13,7 +13,7 @@ const ChatEditing = (() => {
 
   function bubble(index, message) {
     if (readerMode) {
-      return message.image ? ` onclick="chatImageOpen(${index}${cur === 'ig' ? ',igv.id' : ''})"` : '';
+      return message.image&&message.behaviour!=='unsent' ? ` onclick="chatImageOpen(${index}${cur === 'ig' ? ',igv.id' : ''})"` : '';
     }
     const label = ed && cur !== 'x' ? tr('Excluir mensagem', 'Delete message') : editLabel();
     return ` data-chat-edit="${index}"${hasAttachment(message) ? '' : ` role="button" tabindex="0" title="${label}"`}`;
@@ -54,6 +54,8 @@ const ChatEditing = (() => {
     const action = trigger.dataset.chatEditAction;
     const fields = [
       {k:'messageText', l:message.audio ? tr('Transcrição', 'Transcript') : message.image ? tr('Legenda', 'Caption') : tr('Mensagem', 'Message'), t:'area', v:message[textKey]},
+      {k:'behaviour',l:tr('Comportamento','Behaviour'),t:'sel',v:MediaBehaviourModel.status(message),o:[{v:'normal',l:tr('Normal','Normal')},{v:'edited',l:tr('Editada','Edited')},{v:'unsent',l:tr('Apagada para todos','Unsent')}]},
+      {k:'delivery',l:tr('Entrega','Delivery'),t:'sel',v:message.delivery||'default',o:['default','pending','sent','delivered','read','failed'].map(v=>({v,l:v}))},
       {k:'messageTime', l:dated ? tr('Data e horário', 'Date and time') : tr('Horário exibido', 'Displayed time'),
         t:dated ? 'datetime-local' : 'text', v:originalTime}
     ];
@@ -74,12 +76,13 @@ const ChatEditing = (() => {
       const chats = () => dated ? activeChatsFor(appKey) : appKey==='ig' ? S.igDms : S.xDms;
       const currentBindings = () => [...scData(),...storyEvents()];
       const targets = [
-        [message,[textKey,dated?'ts':'time','timeEdited']],
+        [message,[textKey,dated?'ts':'time','timeEdited','behaviour','delivery']],
         [chat,['cursor'],()=>chat.msgs.at(-1)===message],
         ...bindings.map(binding=>[binding,['message','messageText','messageTs'],()=>currentBindings().includes(binding)]),
       ];
       EditorUndo.edit({pt:'Mensagem alterada.',en:'Message changed.'},targets,
         ()=>chats()?.includes(chat)&&chat.msgs.includes(message),()=>{
+        message.behaviour=values.behaviour; if(values.delivery==='default')delete message.delivery;else message.delivery=values.delivery;
         if (message[textKey] != null || values.messageText) message[textKey] = values.messageText;
         if (values.messageTime !== originalTime) {
           if (dated) {
@@ -140,7 +143,7 @@ const ChatEditing = (() => {
       else del2(index);
     } else if (isMessenger(cur) && message.m === 2) {
       editTime(index);
-    } else if (message.image && !action) {
+    } else if (message.image && !action && message.behaviour!=='unsent') {
       chatImageOpen(index, cur === 'ig' ? chat.id : null);
     } else if (!message.audio || action) {
       open(chat, message, target);

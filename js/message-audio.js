@@ -67,7 +67,7 @@ const MessageAudio = (() => {
         <button type="button" class="message-audio-play" aria-label="${tr('Reproduzir áudio','Play audio')}">${I(playIcon,16,'currentColor','currentColor',2)}</button>
         ${text ? `<button type="button" class="message-audio-track message-audio-transcript" aria-expanded="false" aria-controls="${transcriptId}" aria-label="${transcriptLabel}" title="${transcriptLabel}">${track}</button>`
           : `<div class="message-audio-track">${track}</div>`}
-      </div>${transcript}${StoryConnections.messageMarkup(message)}${edit}<p class="message-audio-error" role="status" hidden></p>
+      </div>${transcript}${StoryConnections.messageMarkup(message)}${InteractiveMedia.suffix(message)}${edit}<p class="message-audio-error" role="status" hidden></p>
     </div>`;
   }
 
@@ -325,7 +325,7 @@ const MessageAudio = (() => {
       submit.disabled = true;
       const ts = chatCursor(chat);
       posted = {...(sender.id?{m:0,s:sender.id}:{m:1}),t:text,ts,audio:audio||{}};
-      chat.msgs.push(posted);
+      chat.msgs.push(posted);MultiDevices.message('msg',chat,posted);
       chat.cursor = ts+60000;
       pop = true;
       closeEditorDialog(dialog);

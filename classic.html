@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Crie histórias que acontecem na tela de um iPhone. Monte conversas, perfis e ligações e compartilhe a sua história.">
+  <meta name="theme-color" content="#f4f8ff">
+  <title>Fablyphone — Histórias em uma tela</title>
+  <script>
+    const openingReader = new URLSearchParams(location.search).get('reader') === '1';
+    if (openingReader) location.replace('editor.html' + location.search + location.hash);
+    try {
+      if (localStorage.getItem('fablyphone:landing-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+    (() => {
+      if (openingReader || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+      if (document.referrer) {
+        const from = new URL(document.referrer);
+        const landingPath = path => path.replace(/\/index\.html$/, '/');
+        if (from.origin === location.origin && landingPath(from.pathname) === landingPath(location.pathname)
+          && from.searchParams.get('lang') !== new URLSearchParams(location.search).get('lang')) return;
+      }
+      const root = document.documentElement;
+      root.dataset.landingIntro = '';
+      setTimeout(() => {
+        if (root.dataset.landingIntro === '') delete root.dataset.landingIntro;
+      }, 3300);
+    })();
+  </script>
+  <script src="js/editor-hello.js?v=5" data-landing-hello defer></script>
+  <link rel="preload" href="assets/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/landing.css?v=hello">
+  <link rel="stylesheet" href="css/editor-hello.css?v=5">
+  <link rel="stylesheet" href="css/theme-toggle.css">
+  <link rel="stylesheet" href="css/site-language.css">
+  <link rel="stylesheet" href="css/site-menu.css">
+  <script src="js/site-language.js"></script>
+  <script src="js/site-menu.js" defer></script>
+  <script src="js/landing-language.js" defer></script>
+  <script src="js/theme-toggle.js" defer></script>
+  <script src="js/landing.js" defer></script>
+<link rel="icon" type="image/svg+xml" href="assets/brand/dock.svg?v=1.19"></head>
+<body>
+  <div class="landing-intro editor-hello" aria-hidden="true"></div>
+  <div class="scanner" aria-hidden="true"><canvas id="scanner"></canvas></div>
+  <header class="site-head">
+    <a class="brand" href="././" data-keep-language aria-label="Fablyphone · início"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="7" y="3.5" width="10" height="17" rx="3"/><path d="M10 6h4m-2 11.5h.01"/></svg></span>fablyphone</a>
+    <div class="site-head-controls">
+      <div class="language-choice" role="group" aria-label="Idioma"><a data-language-choice="pt" href="?lang=pt" lang="pt-BR" aria-label="Português">PT</a><a data-language-choice="en" href="?lang=en" lang="en" aria-label="English">EN</a></div>
+    <nav aria-label="Navegação da página"><button id="theme-toggle" class="theme-toggle theme-switch" data-theme-toggle="fablyphone:landing-theme" type="button" aria-label="Modo escuro" aria-pressed="false"></button></nav>
+      <span data-site-menu-slot></span>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="pressure">fablyphone</h1>
+      <p class="hero-copy" data-ghost-type>Crie histórias que acontecem na tela de um iPhone.</p>
+    </section>
+    <section class="app-arc" aria-label="Explore os aplicativos" aria-describedby="arc-hint">
+      <div class="arc-list" role="group" aria-label="Aplicativos">
+        <button type="button" class="arc-app" data-arc-app="instagram" aria-controls="arc-instagram" aria-pressed="true"><img src="assets/iphone-icons/Instagram.png" alt="">Instagram</button>
+        <button type="button" class="arc-app" data-arc-app="messages" aria-controls="arc-messages" aria-pressed="false"><img src="assets/iphone-icons/com.apple.MobileSMS-large.png" alt="">Mensagens</button>
+        <button type="button" class="arc-app" data-arc-app="phone" aria-controls="arc-phone" aria-pressed="false"><img src="assets/iphone-icons/com.apple.mobilephone-large.png" alt="">Telefone</button>
+        <button type="button" class="arc-app" data-arc-app="notes" aria-controls="arc-notes" aria-pressed="false"><img src="assets/iphone-icons/com.apple.mobilenotes-large.png" alt="">Notas</button>
+        <button type="button" class="arc-app" data-arc-app="safari" aria-controls="arc-safari" aria-pressed="false"><img src="assets/iphone-icons/com.apple.mobilesafari-large.png" alt="">Safari</button>
+      </div>
+      <div class="arc-display" aria-live="polite">
+        <article class="arc-preview arc-instagram" id="arc-instagram" aria-label="Instagram">
+          <div class="arc-copy"><span>01 / 05</span><h2>Um perfil que conta histórias.</h2><p>Crie perfis, publicações e conversas para seus personagens.</p></div>
+          <div class="arc-art arc-profile"><img src="assets/landing-instagram.svg" width="390" height="844" alt="Perfil fictício de Zhang no Instagram, com fotos de uma viagem."></div>
+        </article>
+        <article class="arc-preview arc-messages" id="arc-messages" aria-label="Mensagens" hidden>
+          <div class="arc-copy"><span>02 / 05</span><h2>Tudo começa com uma mensagem.</h2><p>Escreva conversas e encaixe pistas entre as falas.</p></div>
+          <div class="arc-art" aria-hidden="true"><div class="arc-chat"><header><i>Z</i>Zhang</header><p>Você recebeu a foto?</p><p>Recebi. Onde é isso?</p><p>É o farol. Te explico quando chegar.</p></div></div>
+        </article>
+        <article class="arc-preview arc-phone" id="arc-phone" aria-label="Telefone" hidden>
+          <div class="arc-copy"><span>03 / 05</span><h2>Uma ligação muda tudo.</h2><p>Escreva o diálogo e escolha a hora certa para o telefone tocar.</p></div>
+          <div class="arc-art" aria-hidden="true"><div class="arc-call"><small>Chamada recebida</small><strong>Zhang</strong><div><i>×</i><i><img src="assets/iphone-icons/com.apple.mobilephone-large.png" alt=""></i></div></div></div>
+        </article>
+        <article class="arc-preview arc-notes" id="arc-notes" aria-label="Notas" hidden>
+          <div class="arc-copy"><span>04 / 05</span><h2>As pistas ficam nas entrelinhas.</h2><p>Monte diários, lembretes e anotações dentro da história.</p></div>
+          <div class="arc-art" aria-hidden="true"><div class="arc-note"><small>Notas</small><strong>O que eu sei até agora</strong><p>1. O farol fecha às 18h.<br>2. Zhang chegou antes do pôr do sol.<br>3. A foto foi tirada à noite.</p></div></div>
+        </article>
+        <article class="arc-preview arc-safari" id="arc-safari" aria-label="Safari" hidden>
+          <div class="arc-copy"><span>05 / 05</span><h2>Dê um site ao seu universo.</h2><p>Inclua páginas fictícias que o leitor pode descobrir pelo navegador.</p></div>
+          <div class="arc-art" aria-hidden="true"><div class="arc-news"><small>jornal-da-costa.example</small><b>JORNAL DA COSTA</b><strong>O farol volta a acender</strong><span>Edição de domingo · 18h00</span></div></div>
+        </article>
+      </div>
+      <p class="arc-hint" id="arc-hint"><span class="arc-wheel-hint">Role sobre a prévia ou escolha um app.</span><span class="arc-touch-hint">Deslize na prévia ou escolha um app.</span></p>
+    </section>
+    <section class="landing-manifesto" aria-label="Crie sem cadastro">
+      <h2 data-staggered-text><span class="stagger-line">Sem criar contas.</span>
+        <span class="stagger-line">Sem pagar nada.</span>
+        <span class="stagger-line">Só você e sua imaginação.</span></h2>
+    </section>
+    <section class="tools" aria-label="Prévias do Fablyphone">
+      <div id="tool-deck" class="card-swap" role="region" aria-roledescription="carrossel" aria-label="Prévias do Fablyphone" tabindex="0">
+        <div class="card-swap-sizer" aria-hidden="true"><span></span></div>
+        <div class="card-swap-stage">
+          <div class="card-swap-slot" data-swap-index="0">
+            <button type="button" class="tool-card card-swap-card card-profiles" data-title="Redes sociais" data-copy="Crie perfis, posts e conversas fictícias no Instagram e no Twitter." aria-label="Redes sociais">
+              <span class="tool-label card-swap-head"><span class="card-swap-icon"><img src="assets/iphone-icons/Instagram.png" alt=""></span><span class="card-swap-title">Redes sociais</span></span>
+              <span class="card-art card-swap-media" aria-hidden="true"><span class="mini-social"><span class="mini-social-top"><img src="assets/iphone-icons/Instagram.png" alt="" width="22" height="22"><b>Perfil</b></span><span class="mini-account"><i></i><span><b>@zhang</b><small>Diário da viagem</small></span></span><span class="mini-instagrid"><i></i><i></i><i></i></span></span></span>
+              <span class="card-swap-card-rim" aria-hidden="true"></span>
+            </button>
+            <span class="card-swap-shade" aria-hidden="true"></span>
+          </div>
+          <div class="card-swap-slot" data-swap-index="1">
+            <button type="button" class="tool-card card-swap-card card-messages" data-title="Conversas" data-copy="Escreva mensagens e adicione fotos às conversas dos seus personagens." aria-label="Conversas">
+              <span class="tool-label card-swap-head"><span class="card-swap-icon"><img src="assets/iphone-icons/com.apple.MobileSMS-large.png" alt=""></span><span class="card-swap-title">Conversas</span></span>
+              <span class="card-art card-swap-media" aria-hidden="true"><span class="mini-messages"><span class="mini-chat-top"><i>Z</i><b>Zhang</b></span><span class="bubble">Já chegou?</span><span class="bubble mine">Tô quase aí.</span><span class="bubble">Vai valer a espera.</span><span class="mini-input">iMessage <b>↑</b></span></span></span>
+              <span class="card-swap-card-rim" aria-hidden="true"></span>
+            </button>
+            <span class="card-swap-shade" aria-hidden="true"></span>
+          </div>
+          <div class="card-swap-slot" data-swap-index="2">
+            <button type="button" class="tool-card card-swap-card card-calls" data-title="Ligações interativas" data-copy="Programe chamadas fictícias, escreva as falas e escolha quando o telefone toca." aria-label="Ligações interativas">
+              <span class="tool-label card-swap-head"><span class="card-swap-icon"><img src="assets/iphone-icons/com.apple.mobilephone-large.png" alt=""></span><span class="card-swap-title">Ligações interativas</span></span>
+              <span class="card-art card-swap-media" aria-hidden="true"><span class="mini-call"><small>Chamada recebida</small><b>Zhang</b><span class="call-slider"><span>‹</span><i><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h3l2 4-2 2c1 2.2 2.8 4 5 5l2-2 4 2v3c0 2-2 3-4 2C10 17.6 5.7 13.3 4 7c-1-2 0-4 3-4Z"/></svg></i><span>›</span></span></span></span>
+              <span class="card-swap-card-rim" aria-hidden="true"></span>
+            </button>
+            <span class="card-swap-shade" aria-hidden="true"></span>
+          </div>
+          <div class="card-swap-slot" data-swap-index="3">
+            <button type="button" class="tool-card card-swap-card card-notices" data-title="Narração interativa" data-copy="Faça mensagens e notificações aparecerem no momento certo da leitura." aria-label="Narração interativa">
+              <span class="tool-label card-swap-head"><span class="card-swap-icon"><img src="assets/iphone-icons/com.apple.mobilenotes-large.png" alt=""></span><span class="card-swap-title">Narração interativa</span></span>
+              <span class="card-art card-swap-media" aria-hidden="true"><span class="mini-notices"><span class="mini-clock">9:41</span><span class="mini-notice"><img src="assets/iphone-icons/com.apple.MobileSMS-large.png" alt="" width="20" height="20"><span><b>Zhang</b><small>Encontrei uma pista.</small></span></span><span class="mini-notice"><img src="assets/iphone-icons/com.apple.mobilenotes-large.png" alt="" width="20" height="20"><span><b>Notes</b><small>Dia um</small></span></span></span></span>
+              <span class="card-swap-card-rim" aria-hidden="true"></span>
+            </button>
+            <span class="card-swap-shade" aria-hidden="true"></span>
+          </div>
+          <div class="card-swap-slot" data-swap-index="4">
+            <button type="button" class="tool-card card-swap-card card-share" data-title="Links de leitura" data-copy="Publique uma cópia da sua história para outras pessoas explorarem." aria-label="Links de leitura">
+              <span class="tool-label card-swap-head"><span class="card-swap-icon"><img src="assets/iphone-icons/com.apple.mobilesafari-large.png" alt=""></span><span class="card-swap-title">Links de leitura</span></span>
+              <span class="card-art card-swap-media" aria-hidden="true"><span class="mini-share"><span class="mini-share-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg></span><b>O outro lado</b><small>Uma história de Zhang</small><span class="mini-link">↗ Abrir história</span></span></span>
+              <span class="card-swap-card-rim" aria-hidden="true"></span>
+            </button>
+            <span class="card-swap-shade" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <span class="sr-only" id="tool-status" aria-live="polite"></span>
+    </section>
+    <div class="start"><a class="liquid-metal-button" id="start-link" href="./editor.html" data-keep-language><span class="liquid-metal-face"><span>Começar</span></span></a></div>
+  </main>
+  <footer class="site-foot"><span>Fablyphone</span><span>Um iPhone fictício para as suas histórias.</span></footer>
+</body>
+</html>

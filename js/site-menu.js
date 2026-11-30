@@ -10,7 +10,7 @@
       <button type="button" class="theme-toggle theme-switch" data-theme-toggle="fablyphone:landing-theme" aria-label="${text('Modo escuro','Dark mode')}" aria-pressed="false"></button>
     `);
     topicControls.querySelector(`[data-language-choice="${lang}"]`)?.setAttribute('aria-current','true');
-    if (lang === 'en') document.title = `${document.body.dataset.titleEn} — Fablyphone`;
+    if (lang === 'en') document.title = `${document.body.dataset.titleEn} — fablyphone`;
   }
 
   const routes = [
@@ -44,10 +44,23 @@
     const slots = [...document.querySelectorAll('[data-site-menu-slot]')];
     const mobileNav = document.querySelector('.mobile-editor-nav');
     if (mobileNav) {
+      const top=document.querySelector('.workspace-top');
+      if(top){
+        const slot=document.createElement('div');slot.className='site-menu-editor';top.append(slot);
+        const trigger=document.createElement('button');trigger.type='button';trigger.className='site-menu-button studio-nav-trigger';trigger.innerHTML=bars();trigger.setAttribute('aria-label',menuLabel);trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','studio-site-menu');trigger.setAttribute('aria-expanded','false');slot.append(trigger);
+        const menu=document.createElement('dialog');menu.id='studio-site-menu';menu.className='studio-site-menu';menu.setAttribute('aria-label',text('Navegação do site','Site navigation'));
+        menu.innerHTML=`<header><img src="assets/brand/mark-dark.svg" alt="" width="24" height="24"><strong>fablyphone.</strong><button type="button" data-close aria-label="${closeLabel}" autofocus>×</button></header><nav aria-label="${text('Páginas','Pages')}"></nav>`;
+        const destinations=[['index.html',text('Início','Home')],['index.html#world',text('Explorar','Explore')],['como-usar.html',text('Guia','Guide')],['recursos.html',text('Recursos','Features')],['sobre.html',text('Sobre','About')],['contato.html',text('Contato','Contact')]];
+        for(const [path,label] of destinations){const a=document.createElement('a'),url=new URL(path,location.href);url.searchParams.set('lang',lang);a.href=url.href;a.textContent=label;menu.querySelector('nav').append(a)}
+        document.body.append(menu);trigger.addEventListener('click',()=>{menu.showModal();trigger.setAttribute('aria-expanded','true')});menu.querySelector('[data-close]').onclick=()=>menu.close();menu.addEventListener('click',e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()}});menu.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true})});menu.querySelector('nav').addEventListener('click',async e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;e.preventDefault();try{if(typeof booted!=='undefined'&&booted)await flushS();location.assign(a.href)}catch{menu.close();alert(text('Não foi possível salvar. Exporte um backup antes de sair.','Could not save. Export a backup before leaving.'))}});return;
+      }
+    }
+
+    if (mobileNav) {
       const desktop = document.createElement('div');
       desktop.className = 'site-menu-editor';
-      document.body.prepend(desktop);
-      slots.push(desktop,mobileNav);
+      const top=document.querySelector('.workspace-top');
+      if(top){top.append(desktop);slots.push(desktop)}else{document.body.prepend(desktop);slots.push(desktop,mobileNav);}
     }
     if (!slots.length) return;
     const engine = loadEngine();

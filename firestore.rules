@@ -2,22 +2,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /publishedStories/{storyId} {
-      // Qualquer pessoa que conhece o link pode ler a história.
       allow get: if true;
       allow list: if false;
-      // Criar requer autenticação anônima; documentos são imutáveis.
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['payload', 'name', 'ownerUid', 'createdAt', 'version'])
-        && request.resource.data.keys().hasAll(['payload', 'name', 'ownerUid', 'createdAt', 'version'])
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.ownerUid is string
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 120
-        && request.resource.data.payload is string
-        && request.resource.data.payload.size() <= 850000
-        && request.resource.data.payload.matches('^(gz|raw)\\.[A-Za-z0-9_-]+$')
-        && request.resource.data.createdAt is int
-        && request.resource.data.version == 1;
+      function common() {
+        return request.auth != null && storyId.matches('^[A-Za-z0-9]{20}$')
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 120
+          && request.resource.data.createdAt is int;
+      }
+      function inlineStory() {
+        return request.resource.data.keys().hasOnly(['payload','name','ownerUid','createdAt','version'])
+          && request.resource.data.keys().hasAll(['payload','name','ownerUid','createdAt','version'])
+          && request.resource.data.version == 1 && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 850000
+          && request.resource.data.payload.matches('^(gz|raw)\\.[A-Za-z0-9_-]+$');
+      }
+      function storageStory() {
+        return request.resource.data.keys().hasOnly(['storagePath','bytes','name','ownerUid','createdAt','version'])
+          && request.resource.data.keys().hasAll(['storagePath','bytes','name','ownerUid','createdAt','version'])
+          && request.resource.data.version == 2 && request.resource.data.bytes is int
+          && request.resource.data.bytes > 850000 && request.resource.data.bytes <= 20971520
+          && request.resource.data.storagePath == 'published/'+request.auth.uid+'/'+storyId+'/story.txt';
+      }
+      allow create: if common() && (inlineStory() || storageStory());
       allow update, delete: if false;
     }
   }

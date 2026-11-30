@@ -7,9 +7,11 @@
 
   const tr = SiteLanguage.text;
   const mobile = matchMedia('(max-width:760px)');
-  const roomForTwo = matchMedia('(min-width:1280px)');
+  const roomForTwo = {matches:false}; // Workspace always has one inspector.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const icons = {
+    flow: 'M4 4h6v6H4zm10 10h6v6h-6zM10 7h7v7M7 10v7h7',
+    crossapp: 'M12 3v7M12 14v7M3 12h7m4 0h7M5 5l4 4m6 6 4 4M19 5l-4 4m-6 6-4 4',
     identity: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
     story: 'M5 3h13a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 17h16M8 7h8m-8 4h6',
     saved: 'M3 6h7l2 2h9v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -45,10 +47,12 @@
   const pinned = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(pinStorage));
-    if (Array.isArray(saved)) saved.filter(key => typeof key === 'string').forEach(key => pinned.add(key));
+    if (Array.isArray(saved)) saved.filter(key => typeof key === 'string').forEach(key => pinned.add(key==='crossapp'?'flow':key));
   } catch {}
   const desc = {
     story: tr('Guia e narração','Guide and narration'),
+    flow: tr('Relógio, gatilhos e eventos','Clock, triggers and events'),
+    crossapp: tr('Eventos, recuperação e dados','Events, recovery and data'),
     saved: tr('Rascunhos, backups e links','Drafts, backups, and links'),
     general: tr('Hora, data e edição rápida','Time, date, and quick editing'),
     apps: tr('Apps visíveis, Dock e pastas','Visible apps, Dock, and folders'),
@@ -58,11 +62,11 @@
     notifications: tr('Avisos na tela de bloqueio','Lock Screen alerts'),
     conversation: tr('Ações da conversa aberta','Actions for the open conversation'),
     characters: tr('Contatos e conversas','Contacts and conversations'),
-    identity: tr('Perfis e dados compartilhados','Profiles and shared details'),
+    identity: tr('Contatos, perfis e relacionamentos','Contacts, profiles and relationships'),
   };
   const keyByDetails = {generalDetails:'general', chatPanelDetails:'apps', passDetails:'passcode', widgetsDetails:'widgets', wallpaperDetails:'wallpapers'};
   const appOrder = ['apps','widgets','wallpapers','passcode','notifications','characters','conversation'];
-  const globals = ['story','identity','general','saved'];
+  const globals = ['story','flow','identity','general','saved'];
   const labelText = node => [...(node?.childNodes || [])].filter(child => child.nodeType === Node.TEXT_NODE)
     .map(child => child.textContent).join('').trim();
 
@@ -93,7 +97,7 @@
     .map(panel => {
       const details = panel.querySelector(':scope > details');
       const notification = panel.querySelector('#lock-notifications-launch');
-      const title = panel.dataset.globalPanel==='identity'?tr('Identidades','Character identities'):notification ? tr('Notificações','Notifications') : labelText(panel.querySelector('h1,h2,.notification-toggle-title'));
+      const title = panel.dataset.globalPanel==='identity'?tr('Personagens','Characters'):notification ? tr('Notificações','Notifications') : labelText(panel.querySelector('h1,h2,.notification-toggle-title'));
       const scope = panel.dataset.s;
       const key = panel.dataset.globalPanel || (panel.querySelector('#ctx') ? 'story' : panel.querySelector('#stl') ? 'saved'
         : notification ? 'notifications'
@@ -103,39 +107,75 @@
     });
   if (!panels.length || panels.some(entry => !entry.key || !entry.title)) return;
 
+  const groups = [
+    {id:'story',label:tr('História','Story'),icon:icons.story,keys:['saved','story']},
+    {id:'characters',label:tr('Personagens','Characters'),icon:icons.identity,keys:['identity','characters']},
+    {id:'timeline',label:tr('Linha do tempo','Timeline & flow'),icon:icons.flow,keys:['flow']},
+    {id:'devices',label:tr('Dispositivos','Devices & apps'),icon:'M7 3h10v18H7zM10 17h4',keys:['general']},
+    {id:'assets',label:tr('Mídias','Assets'),icon:'M3 5h18v14H3zM3 16l5-5 4 4 4-5 5 6M16 8h.01',keys:[]},
+    {id:'tools',label:tr('Ferramentas','Tools'),icon:icons.general,keys:[]}
+  ];
+  const categoryFor = key => groups.find(g=>g.keys.includes(key))?.id || 'devices';
+  let category='devices';
   left.innerHTML = `<nav class="panel-catalog" aria-labelledby="panel-list-title">
-    <header class="panel-catalog-head"><div class="panel-catalog-tools"><small>Fablyphone</small></div>
-      <h2 id="panel-list-title">${tr('Painéis','Panels')}</h2><p>${tr('Escolha o que quer editar.','Choose what to edit.')}</p></header>
-    <div class="panel-list-viewport">
+    <header class="panel-catalog-head"><div class="panel-catalog-tools"><div class="workspace-brand-mini"><img src="assets/brand/dock.svg" alt="" width="38" height="38"><div><small>Fably Studio</small><strong>${tr('Ferramentas criativas','Creative tools')}</strong></div></div></div>
+      <h2 id="panel-list-title">${tr('Workspace','Workspace')}</h2></header>
+    <div class="workspace-categories" aria-label="${tr('Categorias','Categories')}"></div><div class="panel-list-viewport">
       <div class="panel-list-track"><span class="panel-list-indicator" aria-hidden="true"></span></div>
     </div>
   </nav>`;
   const tools = left.querySelector('.panel-catalog-tools');
   const story = panels.find(entry => entry.key === 'story')?.panel;
   const captureLaunch = story?.querySelector('#capture-launch');
+  const plannerLaunch=story?.querySelector('#planner-launch');
+  if(plannerLaunch)panels.find(e=>e.key==='flow')?.panel.querySelector('[data-flow-copy]')?.after(plannerLaunch);
   if (captureLaunch) left.querySelector('.panel-catalog').append(captureLaunch);
   tools.append(...story.querySelectorAll('.language-choice, #editor-theme-toggle'));
   const studio = document.createElement('button');
   studio.type = 'button'; studio.id = 'studio-launch';
   studio.innerHTML = `<span>${glyph(actionIcons.search)} ${tr('Editor Studio','Editor Studio')}</span><small>Ctrl/⌘ ⇧ K</small>`;
-  studio.onclick = () => window.EditorStudio?.open();
+  studio.onclick = () => window.EditorStudio?.open('search');
   left.querySelector('.panel-catalog-head').append(studio);
+  const saveIndicator=document.createElement('p');saveIndicator.id='editor-save-status';saveIndicator.setAttribute('role','status');saveIndicator.textContent=document.getElementById('svs')?.textContent||tr('Salvamento local automático','Local autosave');left.querySelector('.panel-catalog-head').append(saveIndicator);
   const viewport = left.querySelector('.panel-list-viewport');
   const track = left.querySelector('.panel-list-track');
   const indicator = left.querySelector('.panel-list-indicator');
 
+  const header=document.createElement('header');header.className='workspace-top';
+  header.innerHTML=`<a class="workspace-brand" href="index.html?lang=${SiteLanguage.lang}" title="${tr('Voltar à Home','Back to Home')}"><img class="workspace-brand-icon" src="assets/brand/dock.svg" alt="" width="23" height="23"><span class="workspace-brand-word">fablyphone<span>.</span></span></a><button type="button" class="workspace-story-name" title="${tr('Histórias salvas','Saved stories')}"></button><div class="workspace-top-actions"><button type="button" data-preview>${tr('Prévia','Preview')}</button><button type="button" data-publish>${tr('Publicar','Publish')}</button></div>`;
+  document.body.prepend(header);
+  header.querySelector('.workspace-brand').addEventListener('click',async event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();const target=event.currentTarget.href;if(booted)await flushS();location.assign(target)});
+  header.querySelector('.workspace-story-name').onclick=()=>window.EditorPanelList.openKey('saved');
+  header.querySelector('[data-preview]').onclick=async()=>{
+    if(!booted)return;
+    const id=IDX.cur,popup=window.open('about:blank','_blank');
+    if(!popup){alert(tr('Permita a abertura de uma nova aba para visualizar.','Allow a new tab to open the preview.'));return}
+    try{popup.opener=null;await flushS();if(!await kvGet('story:'+id)&&!readStoryBackup(id))throw Error('Local preview unavailable');const url=new URL('reader.html',location.href);url.searchParams.set('preview',id);url.searchParams.set('lang',SiteLanguage.lang);popup.location.replace(url.href)}catch(e){popup.close();alert(tr('Não foi possível abrir a prévia local.','Could not open the local preview.'))}
+  };
+  header.querySelector('[data-publish]').onclick=()=>{window.EditorPanelList.openKey('saved');shareStory()};
+  story?.querySelector('.editor-reader-link')?.addEventListener('click',event=>{event.preventDefault();header.querySelector('[data-preview]').click()});
+  const stage=document.createElement('section');stage.className='workspace-stage';stage.setAttribute('aria-hidden','true');document.body.append(stage);
+  const stageHead=document.createElement('div');stageHead.className='workspace-stage-head';stageHead.innerHTML=`<span class="workspace-stage-label">${tr('Prévia do dispositivo','Device preview')}</span><div class="workspace-device-slot"></div>`;document.body.append(stageHead);
+  const device=document.querySelector('.device-switcher');if(device)stageHead.querySelector('.workspace-device-slot').append(device);
+  const status=document.createElement('div');status.className='workspace-status';status.append(saveIndicator);header.querySelector('.workspace-brand').after(status);
+  const refreshHeader=()=>{header.querySelector('.workspace-story-name').textContent=curName();};refreshHeader();
+  const storyList=document.getElementById('stl');if(storyList)new MutationObserver(refreshHeader).observe(storyList,{childList:true,subtree:true,characterData:true});
+  const categories=left.querySelector('.workspace-categories');
+  for(const group of groups){const b=document.createElement('button');b.type='button';b.className='workspace-category';b.dataset.category=group.id;b.innerHTML=`${glyph(group.icon)}<span>${group.label}</span>`;b.onclick=()=>selectCategory(group.id,true);categories.append(b)}
+  const inspector=document.createElement('header');inspector.className='workspace-inspector-head';inspector.innerHTML=`<div class="workspace-inspector-kicker">${tr('Inspector','Inspector')}</div><h2></h2><div class="workspace-inspector-actions"></div>`;
+  inspector.append(viewport);
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'panel-catalog-back';
   back.innerHTML = `${glyph('m15 5-7 7 7 7')} ${tr('Voltar aos painéis','Back to panels')}`;
   const empty = document.createElement('div');
   empty.className = 'pc panel-catalog-empty';
-  empty.innerHTML = `${glyph('M3 5h18v14H3zM9 5v14')}<h2>${tr('Escolha um painel','Choose a panel')}</h2><p>${tr('As ferramentas acompanham o aplicativo aberto no iPhone.','The available tools follow the app open on the iPhone.')}</p>`;
+  empty.innerHTML = `<img class="panel-catalog-empty-mascot" src="assets/brand/thinking.webp" alt="" width="96" height="96">${glyph('M3 5h18v14H3zM9 5v14')}<h2>${tr('Escolha um painel','Choose a panel')}</h2><p>${tr('As ferramentas acompanham o aplicativo aberto no iPhone.','The available tools follow the app open on the iPhone.')}</p>`;
   const stacks = [document.createElement('div'), document.createElement('div')];
   for (const stack of stacks) stack.className = 'panel-detail-stack';
   stacks[1].hidden = true;
   stacks[0].append(empty);
-  right.prepend(back, ...stacks);
+  right.prepend(back, inspector, ...stacks);
   for (const entry of panels) {
     entry.panel.id = `editor-panel-${entry.key}`;
     entry.panel.hidden = true;
@@ -185,9 +225,9 @@
     stacks[0].append(entry.panel);
   }
   drawer?.remove();
-  document.body.classList.add('panel-list-ready');
+  document.body.classList.add('panel-list-ready','workspace-ready');
 
-  let app = '', selected = null, buttons = [], halo = null, hovered = null, shownPanels = [];
+  let appSignature='', app = '', selected = null, buttons = [], halo = null, hovered = null, shownPanels = [];
   const spring = CSS.supports('transition-timing-function','linear(0, 1)')
     ? 'linear(0,.2,.52,.8,.98,1.065,1.08,1.05,1.018,1,.994,1)' : 'cubic-bezier(.25,1.35,.45,1)';
   const disclosure = right.querySelector('.saved-disclosure');
@@ -393,15 +433,15 @@
   function syncPanels() {
     const active = entriesByKey.get(selected);
     const available = panels.filter(entry => !entry.scope || entry.panel.style.display !== 'none');
-    const visible = [...pinned].map(key => available.find(entry => pinKey(entry) === key)).filter(Boolean);
-    if (active && available.includes(active) && !visible.includes(active)) visible.push(active);
+    const visible = [...pinned].map(key => available.find(entry => pinKey(entry) === key && categoryFor(entry.key)===category)).filter(Boolean);
+    if (active && available.includes(active) && !visible.includes(active)) visible.unshift(active);
     for (const entry of panels) {
       updatePin(entry);
       entry.panel.hidden = !visible.includes(entry);
       if (!entry.panel.hidden && entry.details) entry.details.open = true;
     }
     shownPanels = visible;
-    empty.hidden = visible.length > 0;
+    empty.hidden = visible.length > 0 || category==='assets' || category==='tools';
     document.body.toggleAttribute('data-panel-open',Boolean(active));
     layoutPanels();
     syncRows();
@@ -421,39 +461,50 @@
         {duration:380,easing:spring});
     }
     if (activation && entry && mobile.matches) {
-      window.scrollTo(0,0);
+      mobileView('inspector',false);
       back.focus({preventScroll:true});
     } else if (activation === 'keyboard' && entry) {
       if (entry.heading.tagName !== 'BUTTON') entry.heading.tabIndex = -1;
       entry.heading.focus({preventScroll:true});
     }
-    if (entry && (activation || mobile.matches)) entry.heading.scrollIntoView({block:'nearest'});
+    if (entry && activation && !mobile.matches) entry.heading.scrollIntoView({block:'nearest'});
   }
 
+  function availableEntries(){return panels.filter(e=>!e.scope||e.panel.style.display!=='none')}
+  function groupEntries(){const available=availableEntries();if(category==='devices')return available.filter(e=>categoryFor(e.key)==='devices').sort((a,b)=>appOrder.indexOf(a.key)-appOrder.indexOf(b.key));return groups.find(g=>g.id===category).keys.map(k=>available.find(e=>e.key===k)).filter(Boolean)}
+  function defaultKey(){const list=groupEntries();return category==='devices'?(list.find(e=>e.scope&&e.key!=='conversation')?.key||list[0]?.key):list[0]?.key}
+  function selectCategory(id,activate=false){category=id;selected=null;renderList();open(defaultKey()||null);if(activate&&mobile.matches)mobileView('inspector',false)}
   function sync(next) {
-    if (next === app) return;
-    app = next;
-    const previous = entriesByKey.get(selected);
-    if (previous?.scope && previous.panel.style.display === 'none') selected = null;
-    syncPanels();
-    renderList();
+    refreshHeader();
+    const signature=visibleApps().join(',');
+    if(next===app){if(signature!==appSignature){appSignature=signature;renderList();syncPanels()}return;}
+    appSignature=signature;app = next;
+    category='devices';selected=defaultKey()||null;
+    renderList();syncPanels();
   }
-
+  function quick(label,action){const b=document.createElement('button');b.type='button';b.className='workspace-quick';b.textContent=label;b.onclick=action;return b}
   function renderList() {
-    buttons = [];
-    hovered = halo = null;
-    observer.disconnect();
-    track.replaceChildren(indicator);
-    const contextual = panels.filter(entry => entry.scope && entry.panel.style.display !== 'none');
-    contextual.sort((a,b) => appOrder.indexOf(a.key) - appOrder.indexOf(b.key));
-    const storyPanels = globals.map(key => entriesByKey.get(key)).filter(Boolean);
-    appendGroup(app === 'home' ? tr('Tela inicial e bloqueio','Home and Lock Screens') : CTX[app], contextual,
-      tr('Este app não tem painéis próprios.','This app has no dedicated panels.'));
-    appendGroup(tr('História','Story'), storyPanels);
-    syncRows();
-    viewport.scrollTop = 0;
-    updateFades();
-    ring();
+    buttons = []; hovered = halo = null; observer.disconnect(); track.replaceChildren(indicator);
+    const group=groups.find(g=>g.id===category);
+    categories.querySelectorAll('button').forEach(b=>{if(b.dataset.category===category)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+    inspector.querySelector('h2').textContent=group.label;right.dataset.category=category;
+    const actions=inspector.querySelector('.workspace-inspector-actions');actions.replaceChildren();
+    if(category==='devices'){
+      const lab=document.createElement('label');lab.textContent=tr('Aplicativo','Application');const select=document.createElement('select');select.setAttribute('aria-label',lab.textContent);select.id='workspace-app-picker';
+      const list=['home',...visibleApps().filter(k=>k!=='home')];for(const key of list){const o=document.createElement('option');o.value=key;o.textContent=key==='home'?tr('Tela inicial e bloqueio','Home & Lock Screen'):(FN[key]||key);select.append(o)}select.value=app;select.onchange=()=>{if(select.value==='home')TemporalStory.redraw(locked,null,null);else {if(locked)doUnlock();go(select.value)}if(mobile.matches)mobileView('inspector',false)};lab.append(select);actions.append(lab);
+      actions.append(quick(tr('Gerenciar iPhones','Manage iPhones'),()=>document.querySelector('.device-switcher [data-manage]')?.click()));
+    }else if(category==='characters'){
+      actions.append(quick(tr('Contatos do iPhone','iPhone contacts'),()=>window.EditorPanelList.openKey('characters')));
+    }else if(category==='assets'){
+      actions.append(quick(tr('Biblioteca de mídias','Media library'),()=>EditorStudio.open('images')));
+      actions.append(quick(tr('Pesquisar na história','Search story'),()=>EditorStudio.open('search')));
+    }else if(category==='tools'){
+      actions.append(quick(tr('Dashboard e diagnóstico','Dashboard & diagnostics'),()=>EditorStudio.open('check')),quick(tr('Versões e recuperação','Versions & recovery'),()=>EditorRecovery.open()),quick(tr('Editor Studio','Editor Studio'),()=>EditorStudio.open('search')),quick(tr('Modelos','Templates'),()=>EditorStudio.open('templates')),quick(tr('Como usar','How to use'),()=>document.getElementById('editor-guide-launch')?.click()));
+    }
+    const list=groupEntries();if(list.length)appendGroup(category==='devices'?tr('Ferramentas do aplicativo','App controls'):tr('Ferramentas','Controls'),list);
+    viewport.hidden=!list.length;
+    empty.innerHTML=category==='assets'||category==='tools'?`<h2>${group.label}</h2><p>${tr('Escolha uma ferramenta acima.','Choose a tool above.')}</p>`:`<h2>${tr('Inspector','Inspector')}</h2><p>${tr('Selecione uma ferramenta para editar.','Select a tool to edit.')}</p>`;
+    syncRows();viewport.scrollTop=0;updateFades();ring();
   }
 
   track.addEventListener('pointerleave', () => { hovered = null; ring(); });
@@ -468,8 +519,7 @@
   });
   function close() {
     const button = selectedButton();
-    open(null);
-    if (document.body.dataset.mobileView === 'stories') mobileView('edit',false);
+    if (mobile.matches) mobileView('edit',false); else open(null);
     if (mobile.matches) window.scrollTo(0,0);
     button?.focus();
   }
@@ -486,18 +536,17 @@
       const entry=entriesByKey.get(key); if(!entry)return false;
       if(entry.scope && entry.panel.style.display==='none') {
         const target=entry.scope==='msg'?(selectedChatApps()[0]||'msg'):entry.scope;
-        if(target==='home'){TemporalStory.redraw(locked,null,null);} else if(visibleApps().includes(target))go(target); else return false;
+        if(target==='home'){TemporalStory.redraw(locked,null,null);} else if(visibleApps().includes(target)){if(locked)doUnlock();go(target);} else return false;
       }
-      if(mobile.matches)mobileView('edit',false);
+      category=categoryFor(key);renderList();
+      if(mobile.matches)mobileView('inspector',false);
       open(key,'keyboard');return true;
     },
     mobile(view) {
-      if (view === 'stories') open('saved');
-      else if (inStories && selected === 'saved') open(null);
+      if (view === 'stories') {category='story';renderList();open('saved');}
       inStories = view === 'stories';
       syncRows();
     },
   };
-  open(null);
   sync(cur || 'home');
 })();

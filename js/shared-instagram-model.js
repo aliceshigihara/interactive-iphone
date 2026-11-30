@@ -4,8 +4,8 @@
  const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b), user=p=>String(p?.user||'').trim().replace(/^@/,'').toLowerCase();
  const clone=v=>JSON.parse(JSON.stringify(v));
  const own=s=>(s.profiles||[]).find(p=>!p._igRemote&&same(p.id,s.igAccount));
- const profileFields=['user','name','bio','link','fol','fng','photo','private','song','artist','threads','story','highlights'];
- const publicProfile=(p,access=false)=>Object.fromEntries(profileFields.filter(k=>Object.hasOwn(p,k)&&p[k]!==undefined&&(!p.private||access||!['story','highlights'].includes(k))).map(k=>[k,clone(p[k])]));
+ const profileFields=['user','name','bio','link','fol','fng','photo','private','song','artist','threads','story','storyFrames','highlights'];
+ const publicProfile=(p,access=false)=>Object.fromEntries(profileFields.filter(k=>Object.hasOwn(p,k)&&p[k]!==undefined&&(!p.private||access||!['story','storyFrames','highlights'].includes(k))).map(k=>[k,clone(p[k])]));
  function at(data,date,E){return E.valid(data.temporal)&&date?E.project(E.content(data),data.temporal.changes,date):clone(E.content(data))}
  function accounts(entries,date,E,active,current){return entries.map(e=>{const s=e.id===active?current:at(e.data,date,E);return {id:e.id,name:e.name,s,p:own(s)}}).filter(x=>x.p&&user(x.p));}
  // Connected owners have priority over pre-existing copies of their profile. Keep

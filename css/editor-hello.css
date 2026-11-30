@@ -23,3 +23,8 @@
 .editor-hello svg stop{stop-color:var(--glass-color);}
 .editor-hello{--hello-edge-light:#fff;--hello-edge-dark:#436aab;--hello-body-light:#ffffffd9;--hello-body-dark:#729be7a8;--hello-body-mid:#b8d8ff85;}
 :root[data-theme=dark] .editor-hello{--hello-edge-light:#e9f5ff;--hello-edge-dark:#4777c0;--hello-body-light:#d7ecffcc;--hello-body-dark:#2758a3c9;--hello-body-mid:#6eafff85;}
+
+/* Studio introduction: neutral glass strokes on a neutral canvas. */
+.editor-hello:not(.landing-intro){background:radial-gradient(ellipse at 18% 18%,#fff,transparent 55%),radial-gradient(ellipse at 88% 85%,#d2d2d2,transparent 65%),#f5f5f3;color:#222;--hello-edge-light:#fff;--hello-edge-dark:#777;--hello-body-light:#fff;--hello-body-dark:#686868;--hello-body-mid:#c7c7c7}
+:root[data-theme=dark] .editor-hello:not(.landing-intro){background:radial-gradient(ellipse at 18% 18%,#303030,transparent 55%),radial-gradient(ellipse at 88% 85%,#393939,transparent 65%),#17181b;color:#f1f1f3;--hello-edge-light:#fff;--hello-edge-dark:#8b8b8b;--hello-body-light:#ededed;--hello-body-dark:#858585;--hello-body-mid:#bababa}
+.editor-hello:not(.landing-intro) svg{filter:drop-shadow(0 6px 7px #0004)}

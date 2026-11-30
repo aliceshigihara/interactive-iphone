@@ -110,7 +110,7 @@ const NotificationStack = (() => {
       }
       const row=event.target.closest('.notice-stack-card');
       if(event.target===toggle)expand(!state.expanded);
-      else if(row&&!state.expanded)expand(true);
+      else if(row&&!state.expanded){expand(true);const notice=state.entries[cards().indexOf(row)];if(notice)window.StoryFlow?.signal('notification-open',notice.title||notice.app)}else if(row){const notice=state.entries[cards().indexOf(row)];if(notice)window.StoryFlow?.signal('notification-open',notice.title||notice.app)}
     });
     host.addEventListener('wheel',event=>{
       if(!state.expanded&&event.deltaY&&list.children.length>1){event.preventDefault();expand(true)}

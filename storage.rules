@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /published/{uid}/{storyId}/story.txt {
+      // Upload first; the immutable Firestore pointer makes the object readable.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && storyId.matches('^[A-Za-z0-9]{20}$') && request.resource.contentType == 'text/plain'
+        && request.resource.size > 850000 && request.resource.size <= 20971520;
+      allow get: if firestore.exists(/databases/(default)/documents/publishedStories/$(storyId))
+        && firestore.get(/databases/(default)/documents/publishedStories/$(storyId)).data.ownerUid == uid
+        && firestore.get(/databases/(default)/documents/publishedStories/$(storyId)).data.version == 2;
+      allow list, update, delete: if false;
+    }
+  }
+}

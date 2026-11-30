@@ -9,7 +9,7 @@
   choice.innerHTML = '<a data-language-choice="pt" href="?lang=pt" lang="pt-BR" aria-label="Português">PT</a><a data-language-choice="en" href="?lang=en" lang="en" aria-label="English">EN</a>';
   document.querySelector('#editor-theme-toggle').before(choice);
   if (lang !== 'en') return;
-  document.title = 'Editor — Fablyphone';
+  document.title = 'Editor — fablyphone';
   const copy = dictionary(`
 Navegação do editor|Editor navigation
 Crie fichas fictícias, personalize aplicativos e simule downloads. Instalações pela loja valem a partir do dia em edição e preservam os dados.|Create fictional listings, customize apps and simulate downloads. Store installations apply from the selected day onward and preserve app data.
@@ -568,13 +568,43 @@ Selecione a conversa gatilho.|Select the trigger conversation.
 Selecione a mensagem gatilho.|Select the trigger message.
 Remover a última página? Os aplicativos e pastas irão para a página anterior.|Remove the last page? Apps and folders will move to the previous page.
 Excluir pasta? Os aplicativos voltarão para a página da pasta.|Delete this folder? Its apps will move back to the folder’s page.
+Crie um acontecimento em vários aplicativos e iPhones.|Create an event across multiple apps and iPhones.
+Criar acontecimento|Create event
+Histórico de acontecimentos|Event history
+Versões e recuperação|Versions and recovery
+Exportar personagens|Export characters
+Importar personagens|Import characters
+Central de personagens|Character directory
+Organize contatos, perfis e relacionamentos de todos os iPhones.|Organize contacts, profiles and relationships across all iPhones.
+Abrir central de personagens|Open character directory
+Gerenciar perfis do iPhone atual|Manage current iPhone profiles
+Crie perfis e histórias profissionais fictícias. Abra o perfil para adicionar experiências, formação, habilidades e certificados.|Create fictional professional profiles and stories. Open a profile to add experience, education, skills and certificates.
+Criar publicação|Create post
+Criar vaga|Create job listing
+Criar notificação|Create notification
+Criar mensagem|Create message
+Visual diário, agenda por hora, visual mensal e detalhes do evento. Use o ＋ no app ou este atalho para criar compromissos.|Day view, hourly schedule, month view and event details. Use ＋ in the app or this shortcut to create appointments.
+Defina os dias da história. Ative a linha do tempo para editar o iPhone por dia; anotações e fichas continuam privadas.|Set story days. Enable the timeline to edit the iPhone by day; notes and character sheets stay private.
+Escolha o começo e o fim da história. A linha do tempo preserva o histórico e aplica mudanças a partir do dia editado.|Choose the beginning and end of the story. The timeline preserves history and applies changes from the edited day onward.
+Título público do dia (opcional)|Public day title (optional)
+As anotações, fichas e referências são privadas. Apenas os dias e o conteúdo do iPhone aparecem no modo leitor.|Notes, character sheets and references are private. Only days and iPhone content appear in Reader View.
+Informe título, data, horários válidos e pelo menos um aplicativo.|Enter a title, date, valid times and at least one app.
+Informe o local para Maps.|Enter a location for Maps.
+Informe um valor válido na moeda da conta.|Enter a valid amount in the account currency.
+Informe a origem e o destino do voo.|Enter the flight origin and destination.
+Limite de 200 transações Bank.|Bank limit: 200 transactions.
+Selecione pelo menos um iPhone válido.|Select at least one valid iPhone.
+Selecionar|Select
+Crie um link de leitura primeiro.|Create a reading link first.
+Link copiado.|Link copied.
+Selecione e copie o endereço exibido acima.|Select and copy the address shown above.
 `);
   SiteLanguage.editorText = value => copy.get(value) ?? value;
   // Authored text and option labels (names, records, etc.) stay untouched.
   const ignored = [
     '#nl .notif-existing', '#stl .cr > span', '#stl .collection-name', '#lock-preview-notices',
     '#mqa .conv-current b', '#cl .cr > span', '#cul .cr:not(.empty) > span', '#pl2 .cr > span',
-    '#story-publish-name', '#story-picker-selection', '#story-contact-title', '#planner-person-name',
+    '#story-publish-name', '.cr-record [data-story-text]', '.cr-directory [data-story-text]', '#story-picker-selection', '#story-contact-title', '#planner-person-name',
     '.planner-day-preview', '.fp-device', 'input', 'textarea', '[contenteditable]',
     '.story-connected-identity', '.story-ref-row', '.story-picker-item', '[data-story-text]'
   ].join(',');
@@ -585,11 +615,11 @@ Excluir pasta? Os aplicativos voltarão para a página da pasta.|Delete this fol
     '#sc-editor select[aria-label="Quem fala"]', '#sc-editor select[aria-label="Speaker"]',
     '#narration option[value=""]', '#narration option[value="-1"]'
   ].join(',');
-  const canTranslate = (element, node) => Boolean(element &&
+  const canTranslate = (element, node) => Boolean(element && element.closest('.pc,.story-drawer,dialog,#pm,#md,#editor-panel-nav,#editor-panel-content,.mobile-editor-nav,.temporal-wrap') &&
     !element.closest('script,style,svg,.editor-select-trigger,.editor-select-list,#sc-speed-sample') &&
     !(node && element.closest(ignored)) &&
-    !(element.matches('option') && !element.closest(fixedOptions)));
-  const areas = [...document.querySelectorAll('.mobile-editor-nav, body > .col, .story-drawer, body > dialog, #pm, #md')];
+    !(element.matches('option') && !element.closest(fixedOptions) && !(element.value==='' && copy.has(element.textContent.trim()))));
+  const areas = [document.body];
   const scan = node => translate(node, copy, canTranslate);
   areas.forEach(scan);
   const observer = new MutationObserver(records => {
@@ -602,5 +632,5 @@ Excluir pasta? Os aplicativos voltarão para a página da pasta.|Delete this fol
       }
     }
   });
-  for (const area of areas) observer.observe(area, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['title','aria-label','placeholder']});
+  for (const area of areas) observer.observe(area, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['title','aria-label','placeholder','alt','data-title','data-copy']});
 })();
