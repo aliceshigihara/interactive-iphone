@@ -36,7 +36,7 @@ const PhoneApp = (() => {
     const unread = messages().some(v=>!isRead(v));
     return `<nav class="phone-tabbar" aria-label="Phone">${tabs.map(([key,label,icon])=>`<button type="button" data-phone-tab="${key}" ${tab===key?'aria-current="page"':''}${key==='voicemail'&&unread?' aria-label="Voicemail, novos recados"':''}>${phoneIcon(icon,23)}<span>${label}</span>${key==='voicemail'&&unread?'<i class="phone-tab-unread" aria-hidden="true"></i>':''}</button>`).join('')}</nav>`;
   };
-  const empty = (title,subtitle='') => `<div class="phone-empty"><b>${esc(title)}</b>${subtitle?`<p>${esc(subtitle)}</p>`:''}</div>`;
+  const empty = (title,subtitle='') => IOSUI.empty(title,subtitle,'phone-empty');
   function heading(title, add, label) {
     const plus = add&&!readerMode ? `<button type="button" class="phone-add" ${action(add)} aria-label="${esc(label)}">${phoneIcon('<path d="M12 4v16M4 12h16"/>',23)}</button>` : '';
     return `<header class="phone-heading"><h2>${esc(title)}</h2>${plus}</header>`;
@@ -368,5 +368,7 @@ const PhoneApp = (() => {
       digit(event.key);
     }
   });
-  return {reset,render,voicemailPoster,createVoicemail:()=>{if(!readerMode)editVoicemail()}};
+  function navigationState(){return call||voicemail!=null?null:{tab,contact,query}}
+  function restoreNavigation(s){if(call||voicemail!=null)return false;if(s.contact!=null&&!person(s.contact))return false;({tab,contact,query}=s);return true}
+  return {navigationState,restoreNavigation,reset,render,voicemailPoster,createVoicemail:()=>{if(!readerMode)editVoicemail()}};
 })();

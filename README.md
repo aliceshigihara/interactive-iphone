@@ -6,7 +6,7 @@ interactive-phone (ou fablyphone) é um iPhone interativo sem necessidade de aut
 
 ### Acesse o site por: [fablyphone.vercel.app](https://fablyphone.vercel.app/) (sujeito a manutenções)
 
-#### Versão atual: v1.0:
+#### Versão atual: v1.23.1 — Lock Screen & Landing Hotfix:
 - Aplicativos interativos (Instagram, Twitter, Maps...)
 - Apps de Mensagens diversificados (Messages, Whatsapp e KakaoTalk)
 - Criação de perfis, publicações, voicemails, chamadas fictícias
@@ -295,3 +295,93 @@ The author-only network shows objective truth, individual beliefs, confidence, c
 - Private actors/topics and actors linked to unpublished iPhones are excluded from the published information config; dependent initial entries and explicitly referenced flow nodes are removed by public-flow filtering. Verify publication branches after marking information private, because removing a dependency can truncate its path. This is author-data filtering, not a secrecy boundary for information deliberately included in client-side published data. Do not place secrets in public free-text fields.
 - Bounded configuration: 100 actors, 100 topics, 30 claims/topic, 2,000 initial beliefs, existing 150 Story Flow nodes. Beliefs are indexed by actor/topic in a Map; only actual state changes add ledger entries. No per-device copies, background polling, extra animation loop, automatic simulation, media cloning, or external dependencies. The graph is rendered only in the author dialog. Objective truth is configured per topic, not dynamically changed by a node; model changing realities as separate topics or versions and update beliefs explicitly.
 - Validation/test commands: `node --test tests/*.test.cjs`; `python tests/information-browser-memory.py`; `python tests/narrative-browser-smoke.py`; `python tests/studio-brand-memory.py`. Browser checks use inlined local assets, mocked storage/no network, not hosted Firebase. No FPS comparison is claimed.
+
+
+## v1.22 — Device Experience (Notification & Wallet)
+
+Base: v1.21 Information Network. Mantém as engines existentes e concentra esta atualização na interação com o aparelho.
+
+### Controles do Studio
+- Os menus de seleção flutuantes agora adotam explicitamente a paleta neutra do Workspace em Light/Dark Mode, mesmo no top layer. O destaque acompanha a opção ativa, sem deslocamento independente da linha. Checkboxes/radios usam contraste e formas consistentes, preservando os campos HTML reais, acessibilidade de teclado e estados disabled.
+- As configurações dentro do iPhone continuam com controles inspirados no iOS; a correção neutra destina-se ao Studio. O novo painel do iPhone utiliza selects nativos para não interferir no formulário de pagamento e nas preferências.
+
+### Notification Experience 2.0
+- Toque no horário da barra de status ou deslize do topo esquerdo para abrir Notification Center. O topo direito continua abrindo Control Center. Na tela bloqueada, o botão All da notificação também abre a central.
+- Na central, expanda grupos por app, abra ou limpe notificações individualmente, por grupo ou todas. A pilha animada da tela bloqueada continua suportando swipe para dispensar.
+- **Settings → Notifications**: agrupamento por app/lista, Do Not Disturb, Silent Mode, horário do resumo e preferências de cada aplicativo (permitir, tela bloqueada, banners, badges, sons, prévias e entrega imediata/resumo). Focus e Silent Mode também são conectados aos respectivos controles do Control Center. Os novos avisos aparecem em um banner quando o telefone está desbloqueado, respeitando as preferências. O som sintetizado é opcional e depende de uma interação do usuário com o navegador.
+- No Studio, abra Tela inicial e bloqueio → Editar notificações. Em Adicionadas, Preferências por aplicativo abre a tela de configurações do telefone. A prioridade Time Sensitive pode ser escolhida na criação de um aviso e ignora Focus e a fila de resumo, mas não a desativação do aplicativo.
+- Quick Reply está disponível quando o dispositivo está desbloqueado e a notificação referencia uma conversa acessível de Messages, WhatsApp ou KakaoTalk. Avisos automáticos existentes podem ser ativados no editor; avisos manuais são vinculados quando o título/contato corresponde univocamente a uma conversa. Não é preciso configurar Narrative Variables ou Story Flow.
+- A entrega de resumo é baseada no horário e data simulados; o centro permite visualizar avisos acumulados antes da entrega. A liberação ocorre na atualização normal do relógio/interface, sem relógio real em segundo plano. Avisos com data de chegada posterior ao corte são retidos até um próximo resumo. O banner apresenta o primeiro aviso novo elegível de uma atualização; os demais ficam na central.
+
+### Wallet & NFC Experience
+- **Studio → Wallet**: preserve os cartões existentes e crie/edite passes de embarque, ingresso, transporte, chave digital, identificação estudantil, fidelidade ou personalizado. Passes anteriores de Cross-App Events continuam acessíveis.
+- **iPhone → Wallet → Tap to pay**: selecione cartão, valor e estabelecimento. Confirme a operação em uma etapa de autenticação simulada (sem coletar senha, biometria ou dados de pagamento reais). Uma operação bem-sucedida gera um histórico em Wallet, uma transação e saldo atualizado no Bank existente (`barclays`) e uma notificação Wallet. O saldo/currency são configurados no painel Bank; sem configuração própria, os dados demonstrativos legados são usados. Pagamentos sem saldo ou com valor inválido são recusados sem modificar os registros.
+- **Apple Cash · Demo**: simule envio/recebimento em uma única conta fictícia, com sugestões de contatos locais. Não há transferência real nem crédito automático no dispositivo de destino.
+- Abra um passe e toque em Simulate tap: ingresso/embarque é marcado como usado, transporte debita a tarifa, fidelidade acrescenta um ponto, chave/identificação exibe confirmação simulada. O padrão visual DEMO é decorativo e não é um código válido para leitura. Nenhum acesso, compra, pagamento, NFC, autenticação biométrica, operadora, instituição ou serviço externo é acionado.
+- Editor salva as mudanças usando o mecanismo existente. No Reader, as interações modificam apenas a cópia em memória do dispositivo; podem ser reiniciadas ao recarregar, trocar dia/dispositivo ou refazer uma projeção do relógio narrativo. Não alteram o projeto publicado. As restrições de prévias/avisos são simuladas, não um mecanismo de segurança para dados públicos.
+
+### Arquitetura / desempenho
+`device-experience-model.js` concentra regras puras e validação; `device-experience.js` monta interfaces sob demanda dentro do telefone, sem dependências novas. O serviço Ecosystem reutiliza um índice/cache de notificações por renderização, com agrupamento e filtragem por superfície. O banner usa um único timeout, não polling. A pilha já existente é reutilizada; nenhuma nova categoria principal no Workspace. Histórico Wallet limitado a 200 registros (Bank mantém seu limite existente de 200), com identificação estável de cartões/transações e integração às revisões temporais. A entrega de resumos, sons e transações é simulada localmente.
+
+### Testes desta versão
+- `node --test tests/*.test.cjs`: 119 testes aprovados (112 anteriores + 7 novos).
+- `python tests/device-experience-browser-memory.py`: Chromium em memória — autenticação e pagamento, saldo, passe de transporte, agrupamento, resposta rápida, preferências, controles nos dois temas, Reader, prévias bloqueadas e transação de sessão.
+- `python tests/studio-brand-memory.py`, `python tests/information-browser-memory.py` e `python tests/narrative-browser-smoke.py`: regressão do Studio, rede de informações e perspectivas paralelas. O último mantém os avisos conhecidos de URL do ambiente in-memory.
+- O ambiente de teste não verifica publicação Firebase/Vercel, hardware NFC, integração bancária nem armazenamento real; não há medição comparativa de FPS.
+
+
+## v1.22.1 — Studio Select Hotfix
+
+- A paleta neutra do seletor customizado agora é definida diretamente em `css/editor-controls.css`, inclusive nos menus inseridos no `body` ou em diálogos. As regras de menu concorrentes foram removidas de `editor-glass.css` e `studio-controls-v2.css`.
+- No Studio, o destaque pertence à própria opção; a camada móvel antiga não é criada. O Reader mantém o comportamento visual anterior.
+- As referências dos CSS/JS alterados receberam novos parâmetros de versão. Ao publicar, envie todos os arquivos e recarregue a página.
+- Regressão específica: `python tests/studio-select-browser.py` testa o seletor real `workspace-app-picker` nos dois temas, hover, teclado, Escape e alteração do aplicativo. O teste é executado em memória, sem validar o deploy.
+
+
+## v1.23 — System Refinement Update
+
+Base: v1.22.1 Studio Select Hotfix. This release focuses on interactive iPhone behavior and consistent author tools; existing app, story, publication, narrative and storage schemas are unchanged.
+
+### Shared iOS UI Kit
+
+`js/ios-ui.js` and `css/ios-ui.css` define phone-only primitives: navigation header, icons, search placeholder, empty state, accessible switch and reusable button/header markup. Existing app templates now use the shared navigation/search primitives, Phone empty state, Settings Airplane Mode switch and Device Experience button/header. The kit is intentionally incremental: app-specific layouts, colors, tabs and controls continue to use their original modules. New UI should reuse the shared primitives where suitable, without changing legacy app layouts indiscriminately.
+
+### Navigation and interactions
+
+- Open an application from the Home Screen icon: its previous supported route and scroll position are restored within the current story projection. Opening from explicit author commands, notifications and scripted links retains the existing fresh/targeted launch semantics.
+- Each app has an independent, bounded stack (24 routes maximum). Existing native back buttons continue to work and reconcile matching routes. The left-edge swipe or `Alt+Left` returns to the previous supported screen. A short or vertical gesture cancels without navigation; drag feedback is disabled under `prefers-reduced-motion`. On Twitter/X and map surfaces, existing gestures take precedence. The shared stack is available in the editor and Reader.
+- Routes are lightweight view selectors; no hidden app DOM, duplicated story snapshot, new interval or storage schema. The stack is discarded when the story projection changes (e.g. switching device or day) or a story is reset. An app launched directly starts a fresh route. Deleted records and inaccessible conversations are checked when restoring supported routes. The stack is session-only, not persisted on reload.
+- App-specific overlays (photo lightbox, active Instagram Story, live phone/voicemail, Wallet and Notification Center overlays), map coordinates, live media playback and arbitrary inputs retain their existing navigation and lifecycle behavior; they are not serialized into route history. Map, Find My and Settings base view are root routes. Supported selectors cover Messages/WhatsApp/KakaoTalk, Mail, Notes, Instagram, Photos tabs, Calendar, Safari, Wallet cards, Bank, YouTube, Twitter/X, Clock, Music, LinkedIn, Phone contacts/tabs, App Store, Tinder and Weather. Scroll restoration is best effort for the app's main scroll container.
+- Phone-only delegated press feedback, touch/mouse edge swipe and keyboard back respect existing modal layers and reduced motion. There are no new continuous animation loops. Only active drags use a coalesced animation frame.
+
+### Global Command Palette
+
+In Studio, use the **Commands** button in the workspace header or `Ctrl+K` / `Cmd+K`. Search apps, panels, devices and actions (accent-insensitive search); arrows select, Enter runs, Escape closes. Available commands are resolved from the existing app registry and panel/device catalogs when opened. Includes contact, conversation, note and event creation, Notification Center/settings, Wallet pass, project content search, Reader preview and JSON export. Commands route through existing functions and are blocked while another modal is open. The palette is not available to readers. No publishing, deleting or other destructive commands are run automatically.
+
+### Studio CSS tokens
+
+`css/studio-tokens.css` owns the workspace palette, select popup/trigger and checkbox/radio theme values, including portal controls. `workspace-neutral.css`, `editor-controls.css`, `studio-controls-v2.css` and the command palette consume these tokens; older component styles and the phone's app-specific styles remain in place. Versioned asset URLs invalidate stale browser cache. Keep the tokens as the single source of truth for future author chrome changes, rather than layering new palette overrides on top of the old ones.
+
+### Validation
+
+```sh
+node --test tests/*.test.cjs
+node tests/performance-benchmark.js
+python tests/studio-select-browser.py
+python tests/system-refinement-browser.py
+python tests/device-experience-browser-memory.py
+python tests/information-browser-memory.py
+```
+
+The visual suite requires Python with Playwright and Pillow, and Chromium (defaults to `/usr/bin/chromium`; set `CHROMIUM_PATH` to override). It mounts the real HTML, JS and CSS in memory with external requests blocked and a fixed viewport, compares screenshots against `tests/visual-baselines/`, and writes actual/diff images to `$FABLY_PREVIEW_DIR` (defaults to `/tmp`) if a pixel threshold fails. Ten references cover both themes of the app picker, command palette, checkbox/radio fixture, plus actual Mail detail, Settings switch, Notification Center and Wallet. A pixel counts as different if any channel differs by more than 24; the test fails if over 2.5% of pixels differ or dimensions change. The test also exercises navigation, edge gesture, actual Home icon relaunch, keyboard back, Settings control, command execution, Escape, and Reader command isolation. To intentionally update reference images after reviewing the UI, run `FABLY_UPDATE_VISUAL=1 python tests/system-refinement-browser.py` and inspect the resulting PNGs, then run without the flag. Font rendering and Chromium versions may differ on other systems; review diffs before accepting changes.
+
+Verified at release: 122/122 Node tests (119 existing plus 3 navigation model tests); the system refinement, real picker, Device Experience and Information Network in-memory Chromium tests passed. The existing temporal benchmark ran successfully; no comparative FPS, real deployed Firebase/Vercel or physical touch-device testing was performed. The visual suite is a reproducible local baseline, not a CI service or exhaustive screenshot coverage of all screens. No new runtime dependencies. Export a JSON backup before updating an important project.
+
+
+## v1.23.1 — Lock Screen & Landing Hotfix
+
+- The collapsed Lock Screen notification stack now renders only the newest card visibly; up to two content-free decorative edges indicate the remaining cards. No rear text, icon, or action button bleeds through. The front card and its expanded actions share one glass surface. Expand via the count button, card, wheel, or vertical gesture; swipe horizontally to dismiss. A single notification keeps its actions; an empty stack is hidden.
+- Removed the Studio screenshot export button, dialog, JS, CSS, and mounting hooks. This does not remove the separate automated visual regression tests.
+- Home (`index.html`) disables native text selection and image/link/button dragging while preserving clicks, keyboard focus, mascot interactions, and editable inputs. Other pages, the Studio, and the virtual iPhone are unaffected.
+- Cache versions updated for the affected HTML, CSS and JS. No new production dependencies or timers.
+- Validation: `node --test tests/*.test.cjs` (122 passed); `python tests/lock-stack-browser.py` (two new screenshot baselines plus collapsed/expanded geometry, dismissal, single/empty state, and capture removal); `python tests/creative-home-memory.py` (selection/drag behavior, theme, mascot, languages and five viewport sizes); `python tests/system-refinement-browser.py` (existing ten baselines and Editor/Reader navigation). Browser tests use in-memory Chromium, not a deployed site.

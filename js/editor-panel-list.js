@@ -126,10 +126,8 @@
   </nav>`;
   const tools = left.querySelector('.panel-catalog-tools');
   const story = panels.find(entry => entry.key === 'story')?.panel;
-  const captureLaunch = story?.querySelector('#capture-launch');
   const plannerLaunch=story?.querySelector('#planner-launch');
   if(plannerLaunch)panels.find(e=>e.key==='flow')?.panel.querySelector('[data-flow-copy]')?.after(plannerLaunch);
-  if (captureLaunch) left.querySelector('.panel-catalog').append(captureLaunch);
   tools.append(...story.querySelectorAll('.language-choice, #editor-theme-toggle'));
   const studio = document.createElement('button');
   studio.type = 'button'; studio.id = 'studio-launch';

@@ -40,5 +40,7 @@ window.Tinder=(()=>{
  document.addEventListener('submit',ev=>{if(!ev.target.matches('.td-compose'))return;ev.preventDefault();if(readerMode)return;const text=ev.target.querySelector('input').value;write(()=>M.message(S,thread,{id:uid(),sender,text,ts:nowTs()}))});
  document.addEventListener('pointerdown',ev=>{const card=ev.target.closest('[data-td-card]');if(!card||ev.target.closest('.td-info'))return;drag={id:card.dataset.tdCard,x:ev.clientX,y:ev.clientY,card};});
  document.addEventListener('pointerup',ev=>{if(!drag)return;const d=drag;drag=null;const dx=ev.clientX-d.x,dy=ev.clientY-d.y;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.2){ev.preventDefault();swipe(dx>0?'like':'pass',d.id)}});document.addEventListener('pointercancel',()=>{drag=null});
- return {render,reset,panel,edit};
+ function navigationState(){return {tab,detail,thread,photo,category}}
+ function restoreNavigation(s){if(s.detail&&!M.profile(S,s.detail)||s.thread&&!M.match(S,s.thread))return false;({tab,detail,thread,photo,category}=s);overlay="";return true}
+ return {navigationState,restoreNavigation,render,reset,panel,edit};
 })();

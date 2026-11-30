@@ -499,3 +499,52 @@ html body .phone-live-info-menu .phone-live-pace button { background: var(--ed-p
     transform: none;
   }
 }
+
+/* Studio select palette is owned by the component, not by its portal parent.
+   Reader controls intentionally retain their existing palette. */
+html:not(.reader-mode) body .editor-select-list,
+html:not(.reader-mode) body button.editor-select-trigger {
+  --select-paper: var(--studio-token-ed-paper);
+  --select-field: var(--studio-token-studio-field);
+  --select-ink: var(--studio-token-ed-ink);
+  --select-edge: var(--studio-token-select-edge);
+  --select-active: var(--studio-token-ed-accent);
+  --select-on-active: var(--studio-token-site-on-button-blue);
+  --select-shadow: var(--studio-token-menu-shadow);
+}
+html:not(.reader-mode) body .editor-select-list {
+  background: var(--select-paper) !important;
+  color: var(--select-ink) !important;
+  border: 1px solid var(--select-edge) !important;
+  border-radius: 12px;
+  box-shadow: var(--select-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-sizing: border-box;
+  color-scheme: light;
+}
+html:not(.reader-mode)[data-theme="dark"] body .editor-select-list { color-scheme: dark; }
+html:not(.reader-mode) body .editor-select-list .editor-select-highlight { display: none !important; }
+html:not(.reader-mode) body .editor-select-list .editor-select-option {
+  position: relative;
+  background: transparent;
+  color: var(--select-ink);
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+html:not(.reader-mode) body .editor-select-list .editor-select-option[data-active] {
+  background: var(--select-active) !important;
+  color: var(--select-on-active) !important;
+}
+html:not(.reader-mode) body .editor-select-list .editor-select-option[aria-disabled="true"] { opacity: .48; }
+html:not(.reader-mode) body button.editor-select-trigger {
+  background: var(--select-field) !important;
+  color: var(--select-ink) !important;
+  border: 1px solid var(--select-edge) !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+}
+html:not(.reader-mode) body button.editor-select-trigger svg { color: currentColor; }
+html:not(.reader-mode) body button.editor-select-trigger:is(:enabled:hover,[aria-expanded="true"]) { border-color: var(--select-active) !important; }
+html:not(.reader-mode) body button.editor-select-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html:not(.reader-mode) body button.editor-select-trigger[aria-expanded="true"]:focus-visible { outline: none; }

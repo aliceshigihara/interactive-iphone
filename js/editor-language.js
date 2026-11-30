@@ -14,14 +14,9 @@
 Navegação do editor|Editor navigation
 Crie fichas fictícias, personalize aplicativos e simule downloads. Instalações pela loja valem a partir do dia em edição e preservam os dados.|Create fictional listings, customize apps and simulate downloads. Store installations apply from the selected day onward and preserve app data.
 ＋ Criar ficha fictícia|＋ New fictional listing
-Tirar print|Take screenshot
-Salve a tela atual do iPhone para usar na sua história.|Save the current iPhone screen to use in your story.
 Formato da imagem|Image format
-Só a tela|Screen only
-Prévia do print|Screenshot preview
 Tentar novamente|Try again
 Compartilhar|Share
-Baixar PNG|Download PNG
 Editar|Edit
 Narração|Narration
 Histórias|Stories
@@ -518,14 +513,9 @@ Nenhum personagem ainda.|No characters yet.
 Nenhum perfil ainda.|No profiles yet.
 Editar clima|Edit weather
 Visualização do formulário|Form view
-Tirar print|Take screenshot
-Salve a tela atual do iPhone para usar na sua história.|Save the current iPhone screen to use in your story.
 Formato da imagem|Image format
-Só a tela|Screen only
-Prévia do print|Screenshot preview
 Tentar novamente|Try again
 Compartilhar|Share
-Baixar PNG|Download PNG
 Não lido|Unread
 Assunto|Subject
 O texto do e-mail aparece aqui.|The email body appears here.

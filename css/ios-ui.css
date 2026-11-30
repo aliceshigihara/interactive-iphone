@@ -1,0 +1,16 @@
+/* Native phone tokens only; Studio has its own palette. */
+#scr{--ios-accent:#007aff;--ios-label:#111;--ios-secondary:#8e8e93;--ios-grouped:#f2f2f7;--ios-separator:#3c3c4324;--ios-press-duration:130ms;--ios-press-scale:.97}
+#app .ios-kit-nav{color:var(--ios-accent)}
+#app .ios-kit-empty{text-align:center;padding:24px 16px;color:var(--ios-secondary)}
+#app .ios-kit-empty b{color:var(--ios-label)}
+#app .ios-kit-empty p{margin:6px 0 0}
+.ios-kit-switch{display:inline-flex;align-items:center;width:46px;height:28px;padding:3px;border-radius:20px;background:#8e8e9355;box-sizing:border-box;cursor:pointer;border:0;flex:none;transition:background var(--ios-press-duration)}
+.ios-kit-switch i{width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 1px 4px #0003;transition:transform var(--ios-press-duration)}
+.ios-kit-switch[aria-checked=true]{background:#34c759}.ios-kit-switch[aria-checked=true] i{transform:translateX(18px)}
+#scr :is(button,a,[role=button],.ic){-webkit-tap-highlight-color:transparent}
+#scr .ios-pressed{filter:brightness(.90);scale:var(--ios-press-scale);transition:scale var(--ios-press-duration),filter var(--ios-press-duration)}
+#scr.ios-edge-active #app{translate:var(--ios-edge-offset,0px) 0;transition:none!important;will-change:translate}
+#scr.ios-edge-return #app{transition:translate 160ms ease-out!important;translate:0 0}
+#scr .ios-back-edge{position:absolute;inset:48px auto 42px 0;width:12px;z-index:15;touch-action:pan-y;background:transparent;pointer-events:none}
+#scr[data-ios-back=true] .ios-back-edge{pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#scr .ios-pressed{scale:1;transition:none}#scr.ios-edge-active #app{translate:none;will-change:auto}#scr.ios-edge-return #app{transition:none!important}.ios-kit-switch,.ios-kit-switch i{transition:none}}

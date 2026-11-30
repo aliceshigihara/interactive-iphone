@@ -88,5 +88,7 @@ const WeatherNavigation = (() => {
     toggleLocations();
   });
 
-  return {section,show,toggleLocations,openMap,locations,controls,locationIcon};
+  function navigationState(){section();return {page,listing}}
+  function restoreNavigation(s){section();({page,listing}=s);return true}
+  return {navigationState,restoreNavigation,section,show,toggleLocations,openMap,locations,controls,locationIcon};
 })();

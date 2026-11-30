@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../js/ios-navigation-model.js');
+const route=(key)=>({key,state:{key}});
+test('independent application stacks and no history duplication',()=>{const n=M.create();n.record('mail',route('inbox'));n.record('mail',route('detail'));n.record('notes',route('list'));n.record('mail',route('detail'));assert.equal(n.depth('mail'),2);assert.equal(n.depth('notes'),1);assert.equal(n.back('mail').key,'inbox');assert.equal(n.current('notes').key,'list')});
+test('native back reconciles existing route and restores scroll',()=>{const n=M.create();n.record('msg',route('list'));n.scroll('msg',188);n.record('msg',route('chat'));n.record('msg',route('info'));n.record('msg',route('list'));assert.equal(n.depth('msg'),1);assert.equal(n.current('msg').scroll,188)});
+test('bounded history, independent clear and safe root back',()=>{const n=M.create(3);for(let i=0;i<10;i++)n.record('a',route(String(i)));assert.equal(n.depth('a'),3);n.record('b',route('root'));assert.equal(n.back('b'),null);n.clear('a');assert.equal(n.depth('a'),0);assert.equal(n.depth('b'),1);n.clear();assert.equal(n.depth('b'),0)});

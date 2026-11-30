@@ -36,6 +36,7 @@
   }
 
   function enhance(select) {
+    if (select.closest('#dx-panel')) return null;
     if (controls.has(select)) return controls.get(select);
     const trigger = document.createElement('button');
     trigger.type = 'button';
@@ -74,6 +75,7 @@
       if (top < menu.list.scrollTop) menu.list.scrollTop = top;
       else if (bottom > menu.list.scrollTop + menu.list.clientHeight) menu.list.scrollTop = bottom - menu.list.clientHeight;
     }
+    if (!menu.highlight) return;
     Object.assign(menu.highlight.style, {
       height: `${entry.row.offsetHeight}px`,
       transform: `translateY(${entry.row.offsetTop}px)`
@@ -145,10 +147,15 @@
       return [{option, row, nativeIndex}];
     });
     if (!options.length) return;
-    const highlight = document.createElement('div');
-    highlight.className = 'editor-select-highlight';
-    highlight.setAttribute('aria-hidden', 'true');
-    list.append(highlight, ...options.map(entry => entry.row));
+    // Only the Reader uses the legacy floating highlight. Studio highlights
+    // the option itself, so no detached blue layer can appear.
+    const highlight = document.documentElement.classList.contains('reader-mode') ? document.createElement('div') : null;
+    if (highlight) {
+      highlight.className = 'editor-select-highlight';
+      highlight.setAttribute('aria-hidden', 'true');
+      list.append(highlight);
+    }
+    list.append(...options.map(entry => entry.row));
     const modal = control.trigger.closest('dialog[open]');
     (modal || document.body).append(list);
     if (list.showPopover) {
@@ -170,7 +177,7 @@
         position(menu);
       }
     }, () => {});
-    requestAnimationFrame(() => highlight.classList.add('is-ready'));
+    if (highlight) requestAnimationFrame(() => highlight.classList.add('is-ready'));
     list.addEventListener('mousedown', event => event.preventDefault());
     for (const index of enabled) {
       const {row} = options[index];
@@ -220,7 +227,7 @@
     select.dispatchEvent(new Event('change', {bubbles:true}));
     if (wasFocused && !trigger.isConnected && document.activeElement === document.body) {
       const replacement = id ? document.getElementById(id) : parent?.children[slot]?.querySelector(selector);
-      if (replacement?.matches(selector)) enhance(replacement).trigger.focus({preventScroll:true});
+      if (replacement?.matches(selector)) enhance(replacement)?.trigger.focus({preventScroll:true});
     }
   }
 

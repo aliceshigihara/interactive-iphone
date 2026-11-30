@@ -57,8 +57,7 @@ html:not(.reader-mode) .panel-list-ready .panel-catalog {
   max-height: 100%;
   overflow: hidden;
 }
-html:not(.reader-mode) .panel-list-ready .panel-catalog-head,
-html:not(.reader-mode) .panel-list-ready #capture-launch { flex: none; }
+html:not(.reader-mode) .panel-list-ready .panel-catalog-head { flex: none; }
 html:not(.reader-mode) .panel-list-ready .panel-list-viewport {
   min-height: 0;
   max-height: none;

@@ -17,3 +17,8 @@
 @media(max-width:760px){.footer nav{gap:10px 14px}.footer nav a{font-size:12px}}
 /* Keep navigation discoverable on phones instead of hiding all page links. */
 @media(max-width:760px){.top{flex-wrap:wrap;padding:8px 0;row-gap:8px}.top nav{display:flex;order:3;flex-basis:100%;gap:20px;padding:4px 0 2px}.top nav a{font-size:12px}.top-tools{margin-left:auto}.footer nav{max-width:100%}}
+
+/* Home only: prevent accidental selection and native drag ghosts, not clicks or focus. */
+body.landing-page, body.landing-page * { -webkit-user-select: none; user-select: none; }
+body.landing-page :is(img,svg,a,button) { -webkit-user-drag: none; }
+body.landing-page :is(input,textarea,[contenteditable="true"]) { -webkit-user-select: text; user-select: text; }

@@ -65,7 +65,7 @@ const LIVE=['td','store','li','mu','find','yt','wallet','bar','x','wx','st','ph'
 const cell=(k,l=1)=>{const base=k=='mail'?S.mails.filter(m=>!m.r).length:k=='ph'?S.calls.filter(c=>c.dir=='miss').length:['msg','wa','ka'].includes(k)?activeChatsFor(k).filter(c=>c.unread).length:0;const n=window.Ecosystem?.badge(k,base)??base;return `<div ${LIVE.includes(k)?`onclick="go('${k}',this.querySelector('.ic'))"`:''}><div class="ap"><div class="ic">${iconOf(k)}</div>${n?`<span class="bg">${n}</span>`:''}</div>${l?FN[k]:''}</div>`};
 const I=(d,s=24,f='none',c='#000',w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const BK=I('<path d="M15 5l-7 7 7 7"/>',26,'none','#0a84ff',2.4);
-const nv=(l,r)=>`<div class="nv"><div>${l}</div><div>${r}</div></div>`;
+const nv=(l,r)=>IOSUI.navigation(l,r);
 const plus=f=>`<a onclick="${f}">${I('<path d="M12 5v14M5 12h14"/>',26,'none','#0a84ff',2.2)}</a>`;
 const ch=id=>S.chars.find(c=>c.id==id)||[...S.chats,...(S.waChats||[]),...(S.kaChats||[])].flatMap(c=>c.extras||[]).find(c=>c.id==id)||{name:'Unknown',photo:''};
 const av=(c,s=44)=>{const ini=String(c.name||'?').replace(/[{}]/g,'').trim().charAt(0).toUpperCase()||'?';return `<i class="av" style="width:${s}px;height:${s}px;font-size:${s*.42}px;${c.photo?`background-image:url(${c.photo});background-size:cover;background-position:center;background-repeat:no-repeat`:''}">${c.photo?'':esc(ini)}</i>`};
@@ -80,11 +80,11 @@ const del=(a,i)=>{
  if(!EditorUndo.remove(items,i,labels[a]||{pt:'Registro excluído.',en:'Item deleted.'},()=>S[a]===items))return;
  save();R();
 };
-function go(a,el,prepare){const app=$('#app');if(a&&!visibleApps().includes(a))return;clearTimeout(appCloseTimer);if(a)homeCloseFolder();
+function go(a,el,prepare){const app=$('#app');if(a&&!visibleApps().includes(a))return;clearTimeout(appCloseTimer);const savedRoute=window.IOSNavigation?.launch(a,!!a&&!prepare&&!!el?.matches?.(".ic"));if(a)homeCloseFolder();
 if(a){if(!visibleApps().includes(a))return;if(a==='map'||a==='find'){if(cur!==a){locationPick=null;mapPinMode=false;mapPinMove=null;if(onlineMap||mapStarting)disposeOnlineMap();}if(cur!==a&&$('#app').querySelector('#vectorMap'))$('#app').innerHTML='';globeMode=false;if(a==='map')applyMapStart();else{[globeLon,globeLat]=storyLocation();mZoom=20}mSelected=-1;mapQuery='';globeOpen=false;}if(a==='saf'){academicView='start';newsPage=null}if(a==='wallet')walletSelected=-1;if(a==='bar'){barclaysShowAll=false;barclaysSearchOpen=false;barclaysQuery=''}if(a==='yt'){ytTab='home';ytIndex=-1;ytQuery='';ytPlaying=false}if(a==='x'){xTab='home';xDetail=null;xQuery='';}if(isMessenger(a)){messengerSearch='';messengerTab='chats';messengerFilter='all'}cur=a;cid=mid=igv=sty=null;nview=1;nid=null;cmo=null;cinfo=false;cy_=YR;cedit=false;cflt=0;if(el){const r=el.getBoundingClientRect(),s=$('#scr').getBoundingClientRect();app.style.transformOrigin=`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`}
- if(a==='td')Tinder.reset();if(a==='store')AppStore.reset();if(a==='li')LinkedIn.reset();if(a==='ph')PhoneApp.reset();if(a==='x')xReset();if(prepare)prepare();window.Ecosystem?.opened(a);app.className='pre on';R();void app.offsetWidth;app.classList.remove('pre');$('#hm').classList.add('away')}
+ if(a==='td')Tinder.reset();if(a==='store')AppStore.reset();if(a==='li')LinkedIn.reset();if(a==='ph')PhoneApp.reset();if(a==='x')xReset();if(prepare)prepare();else window.IOSNavigation?.resume(savedRoute);window.Ecosystem?.opened(a);app.className='pre on';R();void app.offsetWidth;app.classList.remove('pre');$('#hm').classList.add('away')}
 else if(cur){app.classList.add('pre');$('#hm').classList.remove('away');appCloseTimer=setTimeout(()=>{cur=null;R()},360)}}
-function lockIt(){clearTimeout(appCloseTimer);cur=null;cid=null;cinfo=false;$('#app').classList.remove('on');$('#hm').classList.remove('away');locked=true;pin='';$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset();pdots2();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();R()}
+function lockIt(){window.DeviceExperience?.close();clearTimeout(appCloseTimer);cur=null;cid=null;cinfo=false;$('#app').classList.remove('on');$('#hm').classList.remove('away');locked=true;pin='';$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset();pdots2();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();R()}
 function img(file,max=700){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};i.src=fr.result};fr.readAsDataURL(file)})}
 function cropRatio(key=''){const k=String(key||'').toLowerCase();
 if(k==='wph'||k==='wpl'||k==='wallpaper'||k==='wp')return 370/824;
@@ -125,17 +125,18 @@ const charOpts=()=>S.chars.map(c=>({v:c.id,l:c.name}));
 async function setWp(k,inp){if(readerMode)return;const story=S;const [photo]=await cropPhotoSelection(inp,370/824);if(photo&&S===story){TemporalTools.applySetting(k,photo,'te-wallpaper-scope')}}
 async function addChar(){const n=$('#cn').value.trim();if(!n)return;const f=$('#cp').files[0];S.chars.push({id:Date.now(),name:n,photo:f?await img(f,320):''});$('#cn').value='';$('#cp').value='';save();R()}
 async function addProf(){const u=$('#iu').value.trim().replace(/\s+/g,'.').toLowerCase();if(!u)return;const g=s=>$(s).files[0];S.profiles.push({id:Date.now(),user:u,name:$('#in').value.trim()||u,bio:$('#ib').value,link:$('#il').value,fol:$('#ig1').value||'0',fng:$('#ig2').value||'0',photo:g('#ip')?await img(g('#ip'),320):'',story:g('#is')?await img(g('#is')):''});['iu','in','ib','il'].forEach(k=>$('#'+k).value='');$('#ip').value=$('#is').value='';save();R()}
-function addNot(){if(readerMode)return;const title=$('#ntt'),n=notificationDraft();if(!n.title){title.setCustomValidity(SiteLanguage.text('Escreva um título para a notificação.','Enter a title for the notification.'));title.reportValidity();return}S.notifs.push({...n,createdAt:Date.now()});title.value=$('#nb').value=$('#notification-contact').value=$('#notification-title-contact').value='';save();R()}
+function addNot(){if(readerMode)return;const title=$('#ntt'),n=notificationDraft();if(!n.title){title.setCustomValidity(SiteLanguage.text('Escreva um título para a notificação.','Enter a title for the notification.'));title.reportValidity();return}S.notifs.push({...n,id:globalThis.crypto?.randomUUID?.()||'notice-'+Date.now()+'-'+Math.random().toString(36).slice(2),createdAt:nowTs()});title.value=$('#nb').value=$('#notification-contact').value=$('#notification-title-contact').value='';save();R()}
 function notificationDraft(){
  const app=$('#na').value||'msg',choice=$('#notification-title-contact').selectedOptions[0];
  const contact=chatNotificationApps.has(app)?$('#notification-contact').value.trim()||(choice?.value?choice.textContent:''):'';
- return {app,title:$('#ntt').value.trim(),body:$('#nb').value.trim(),time:$('#nh').value.trim()||'now',...(contact?{contact}:{})};
+ const matches=['msg','wa','ka'].includes(app)?activeChatsFor(app).filter(c=>cname(c).toLowerCase()===(contact||$('#ntt').value.trim()).toLowerCase()):[];
+ return {app,...(matches.length===1?{chat:matches[0].id}:{}),title:$('#ntt').value.trim(),body:$('#nb').value.trim(),time:$('#nh').value.trim()||'now',priority:$('#notification-priority')?.value||'normal',...(contact?{contact}:{})};
 }
 const chatNotificationApps=new Set(['msg','wa','ka','ig','x']),lockNoticeState=new WeakMap();
 function lockNotice(n,draft=false){return `<div class="nf${draft?' lock-preview-draft':''}"><div class="ic" style="width:38px;height:38px;border-radius:9px;flex:none;cursor:default">${iconOf(n.app)}</div><div class="x"><div class="l1"><b>${esc(n.title)}</b><em>${esc(n.time)}</em></div><p>${esc(n.body)}</p></div></div>`}
 function renderLockNotices(target,draft){
  const records=S.notifs.map((n,i)=>({n,i})).sort((a,b)=>(Number(b.n.createdAt)||0)-(Number(a.n.createdAt)||0)||b.i-a.i).map(({n})=>n);
- if(target.id==='nts'){const list=window.Ecosystem?.records()||records;NotificationStack.render(target,S,list,(n)=>lockNotice(n)+(visibleApps().includes(n.app)?`<button type="button" class="eco-notice-open" onclick="event.stopPropagation();Ecosystem.openNoticeKey(${esc(JSON.stringify(Ecosystem.noticeKey(n)))})">Open</button>`:''));return}
+ if(target.id==='nts'){const list=window.Ecosystem?.records('lock')||records;NotificationStack.render(target,S,list,(n)=>lockNotice(DeviceExperienceModel.content(S,n,true))+`<div class="dx-lock-actions">${visibleApps().includes(n.app)?`<button type="button" class="eco-notice-open" onclick="event.stopPropagation();Ecosystem.openNoticeKey(${esc(JSON.stringify(Ecosystem.noticeKey(n)))})">Open</button>`:''}<button type="button" class="eco-notice-open" onclick="event.stopPropagation();DeviceExperience.center()">All</button></div>`);return}
  let state=lockNoticeState.get(target);
  if(!state||state.story!==S){state={story:S,expanded:new Set()};lockNoticeState.set(target,state)}
  if(draft)records.unshift(draft);
@@ -500,11 +501,11 @@ function editOwner(){form('Apple ID',[{k:'name',l:'Name',v:S.owner.name},{k:'pho
 /* Settings */
 const g=(d,f)=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="${f?'#fff':'none'}" stroke="${f?'none':'#fff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function vSet(){const o=S.owner,s=S.st;
-const row=(c,ic,l,v,tg)=>`<div class="sxr"><i class="si2" style="background:${c}">${ic}</i><span>${l}</span>${tg?`<b class="tg${s.air?' on':''}" onclick="S.st.air=!S.st.air;save();R()"><u></u></b>`:`<em>${esc(v||'')}</em>${CHV}`}</div>`;
+const row=(c,ic,l,v,tg)=>`<div class="sxr"><i class="si2" style="background:${c}">${ic}</i><span>${l}</span>${tg?IOSUI.toggle(s.air,"Airplane Mode",'onclick="S.st.air=!S.st.air;save();R()"'):`<em>${esc(v||'')}</em>${CHV}`}</div>`;
 return `<div class="nv"><span></span><span></span></div><div class="lg" style="padding-top:22px">Settings</div><div class="sbar">🔍 Search</div><div class="bd"><div class="nc" style="margin-bottom:22px"><div class="sxr pf2" onclick="editOwner()">${av({name:o.name,photo:o.photo},60)}<div style="flex:1"><div style="font-size:20px">${esc(o.name)}</div><p style="font-size:13px;color:#8e8e93;margin-top:2px">Account, iCloud, Media &amp; Purchases</p></div>${CHV}</div></div>
 <div class="nc" style="margin-bottom:22px">${row('#ff9500',g('<path d="M21 16v-2l-8-5V3.500a1.500 1.500 0 00-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/>',1),'Airplane Mode','',1)}${row('#0a7cff',g('<path d="M2 9a15 15 0 0120 0M5.500 12.500a10 10 0 0113 0M9 16a5 5 0 016 0"/>'),'Wi-Fi',s.air?'Off':s.wifi)}${row('#0a7cff',g('<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'),'Bluetooth',s.bt)}${row('#34c759',g('<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>'),'Cellular','')}${row('#34c759',g('<rect x="2" y="7" width="18" height="10" rx="2.500"/><path d="M22 11v2"/><rect x="5" y="10" width="8" height="4" fill="#fff"/>'),'Battery',s.batt+'%')}</div>
 <div class="nc" style="margin-bottom:22px">${row('#8e8e93',g('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),'General','')}${row('#0a7cff',g('<circle cx="12" cy="5" r="2"/><path d="M4 9h16M12 9v6M8 21l4-6 4 6"/>'),'Accessibility','')}${row('#8e8e93',g('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>'),'Camera','')}${row('#32ade6',g('<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M5 18l5-3 4 2 5-3"/>'),'Wallpaper','')}${row('#8e8e93',g('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>'),'Search','')}</div>
-<div class="nc">${row('#ff3b30',g('<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>',1),'Notifications','')}${row('#ff2d55',g('<path d="M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 010 8"/>'),'Sounds &amp; Haptics','')}${row('#5856d6',g('<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>'),'Focus','')}${row('#5856d6',g('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'),'Screen Time','')}</div></div>`}
+<div class="nc"><div class="dx-center-link" onclick="DeviceExperience.settings()">${row('#ff3b30',g('<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>',1),'Notifications','')}</div>${row('#ff2d55',g('<path d="M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 010 8"/>'),'Sounds &amp; Haptics','')}${row('#5856d6',g('<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>'),'Focus','')}${row('#5856d6',g('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'),'Screen Time','')}</div></div>`}
 /* Phone */
 let cedit=false,cflt=0;
 const PH_I=I('<path d="M5 3h4l2 5-2.500 1.500a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/>',15,'#8e8e93','none',0);
@@ -716,7 +717,7 @@ function unlock(){lkReset();if(hasPass()){pin='';pdots2();$('#lk').classList.rem
 function lkReset(){$('#lk').style.transform='';}
 function doUnlock(){locked=false;$('#pw').classList.remove('on');lkReset();$('#lk').classList.add('up');R();window.Ecosystem?.afterUnlock()}
 function showPass(){pin='';pdots2();$('#pw').classList.add('on')}
-function cancelPass(){pin='';pdots2();$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset()}
+function cancelPass(){window.Ecosystem?.cancelPending();pin='';pdots2();$('#pw').classList.remove('on');$('#lk').classList.remove('up');lkReset()}
 function pdots2(){$('#pdots').innerHTML=[...Array(S.pass.length)].map((_,i)=>`<i class="${i<pin.length?'f':''}"></i>`).join('');$('#pwr').textContent=pin.length?'Delete':'Cancel'}
 function keyP(d){if(!$('#pw').classList.contains('on')||pin.length>=S.pass.length)return;pin+=d;pdots2();if(pin.length==S.pass.length)setTimeout(chkPass,200)}
 function delP(){pin=pin.slice(0,-1);pdots2()}
@@ -878,7 +879,7 @@ const askOk=(m,fn)=>form(m,[],()=>fn(),'#pm');
 const curName=()=>(IDX.list.find(x=>x.id==IDX.cur)||{}).name||'story';
 function renderStories(){if(readerMode)return;const e=$('#stl');if(e&&window.StoryCollection)StoryCollection.render(e,IDX.list,IDX.cur)}
 async function flushS(){if(readerMode)return;do{cancelPendingSave();await writeCurrentStory()}while(ptm!==null)}
-function resetUI(){Tinder.reset();AppStore.reset();LinkedIn.reset();mSelected=-1;globeLon=127.8;globeLat=36.2;mZoom=20;mapQuery='';globeOpen=false;ytLikes.clear();ytSubs.clear();cid=mid=igv=sty=nid=null;nview=1;cmo=null;calContext='';rep=null;cedit=false;lockIt()}
+function resetUI(){window.IOSNavigation?.reset();Tinder.reset();AppStore.reset();LinkedIn.reset();mSelected=-1;globeLon=127.8;globeLat=36.2;mZoom=20;mapQuery='';globeOpen=false;ytLikes.clear();ytSubs.clear();cid=mid=igv=sty=nid=null;nview=1;cmo=null;calContext='';rep=null;cedit=false;lockIt()}
 async function loadStory(id){
  const stored=await kvGet('story:'+id),backup=readStoryBackup(id);
  return backup&&(!stored||(backup._upd||0)>(stored._upd||0))?backup:stored;
@@ -1070,7 +1071,7 @@ function vThirdPartyChat(){const k=cur,wa=k==='wa',title=wa?({updates:'Updates',
 
 
 /* v3.4 — reference-inspired native lists and Clock */
-const nativeSearchIcon=()=>I('<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',22);
+const nativeSearchIcon=()=>IOSUI.icon("search");
 const SB=()=>'<div class="sbar">'+nativeSearchIcon()+'<span>Search</span></div>';
 const nativeMic=()=>I('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',21);
 const nativeFilter=()=>I('<path d="M3 6h18M6 12h12M9 18h6"/>',23);
@@ -1115,10 +1116,10 @@ function walletNetwork(b){if(b==='Mastercard')return '<span class="wallet-networ
 function walletCard(c,i,click=true){const src=WalletArtModel.art(c);if(src){const tag=click?'button':'div';return `<${tag} class="wallet-card wallet-card-art" ${click?`type="button" onclick="walletOpen(${i})" aria-label="${esc((c.issuer||c.brand)+' '+c.tier)}"`:''}><img src="${esc(src)}" alt="${esc((c.issuer||c.brand)+' '+c.tier)}"><span class="wa-fiction">FICTIONAL · NOT VALID</span></${tag}>`}const b=walletBrands.includes(c.brand)?c.brand:'Visa',t=walletTiers.includes(c.tier)?c.tier:'Classic',p=walletPalettes[t];return `<${click?'button':'div'} class="wallet-card" style="--card:linear-gradient(135deg,${p[0]},${p[1]});--ink:${p[2]}" ${click?`onclick="walletOpen(${i})" aria-label="${esc(b+' '+t)}"`:''}><div class="wallet-card-top"><div><b>${esc(c.issuer||b)}</b><div class="wallet-tier">${esc(t)}</div></div>${walletNetwork(b)}</div><div class="wallet-demo">FICTIONAL · NOT VALID</div><div class="wallet-card-bottom"><b>${esc(c.holder||'{Your name}')}</b><span>•••• ${esc(c.last4||'0000')}</span></div></${click?'button':'div'}>`}
 function walletOpen(i){walletSelected=i;R()}
 function walletForm(i=-1){if(readerMode)return;WalletArt.open(i)}
-function walletDetailsForm(i=-1,draft={}){if(readerMode)return;const c={...walletData()[i],...draft};const opt=a=>a.map(v=>({v,l:v}));form(i<0?'Adicionar cartão fictício':'Editar cartão fictício',[{k:'brand',l:'Bandeira',t:'sel',o:opt(walletBrands),v:c.brand||'Visa'},{k:'tier',l:'Categoria / visual',t:'sel',o:opt(walletTiers),v:c.tier||'Classic'},{k:'issuer',l:'Nome do banco (fictício ou real)',v:c.issuer||''},{k:'holder',l:'Nome do personagem',v:c.holder||S.owner.name},{k:'last4',l:'Últimos 4 dígitos fictícios',v:c.last4||'0000'}],v=>{const q={...c,artId:WalletArtModel.get(c.artId)?.id||'',artImage:WalletArtModel.custom(c.artImage),brand:walletBrands.includes(v.brand)?v.brand:'Visa',tier:walletTiers.includes(v.tier)?v.tier:'Classic',issuer:v.issuer.trim().slice(0,40),holder:v.holder.trim().slice(0,60),last4:/^\d{4}$/.test(v.last4)?v.last4:'0000'};if(i<0)walletData().unshift(q);else walletData()[i]=q;walletSelected=-1},'#pm')}
+function walletDetailsForm(i=-1,draft={}){if(readerMode)return;const c={...walletData()[i],...draft};const opt=a=>a.map(v=>({v,l:v}));form(i<0?'Adicionar cartão fictício':'Editar cartão fictício',[{k:'brand',l:'Bandeira',t:'sel',o:opt(walletBrands),v:c.brand||'Visa'},{k:'tier',l:'Categoria / visual',t:'sel',o:opt(walletTiers),v:c.tier||'Classic'},{k:'issuer',l:'Nome do banco (fictício ou real)',v:c.issuer||''},{k:'holder',l:'Nome do personagem',v:c.holder||S.owner.name},{k:'last4',l:'Últimos 4 dígitos fictícios',v:c.last4||'0000'}],v=>{const q={...c,id:c.id||c._tlid||globalThis.crypto?.randomUUID?.()||'card-'+Date.now()+'-'+Math.random().toString(36).slice(2),artId:WalletArtModel.get(c.artId)?.id||'',artImage:WalletArtModel.custom(c.artImage),brand:walletBrands.includes(v.brand)?v.brand:'Visa',tier:walletTiers.includes(v.tier)?v.tier:'Classic',issuer:v.issuer.trim().slice(0,40),holder:v.holder.trim().slice(0,60),last4:/^\d{4}$/.test(v.last4)?v.last4:'0000'};if(i<0)walletData().unshift(q);else walletData()[i]=q;walletSelected=-1},'#pm')}
 function walletRemove(i){if(readerMode)return;askOk('Excluir este cartão fictício?',()=>{walletSelected=-1;del('walletCards',i)})}
-function walletEditor(){const e=$('#wallet-editor');if(!e)return;updateEditorMarkup(e,walletData().map((c,i)=>`<div class="wallet-editor-row">${WalletArtModel.art(c)?`<img class="wa-thumb" src="${esc(WalletArtModel.art(c))}" alt="">`:''}<span>${esc(c.issuer||c.brand)}<small>${esc(c.tier)} · •••• ${esc(c.last4)}</small></span><button class="g" onclick="walletForm(${i})">Editar</button><button class="g" onclick="walletRemove(${i})" aria-label="Excluir">×</button></div>`).join(''))}
-function vWalletBase(){const cards=walletData(),c=cards[walletSelected];return `<header class="wallet-head">${c?`<button onclick="walletOpen(-1)" aria-label="Back">${I('<path d="m15 5-7 7 7 7"/>',24,'none','#fff')}</button><h1 style="font-size:22px">Card</h1><span style="width:40px"></span>`:`<h1>Wallet</h1>${readerMode?'':`<button onclick="walletForm()" aria-label="Add card">${I('<path d="M12 5v14M5 12h14"/>',25,'none','#fff')}</button>`}`}</header><div class="bd wallet-body">${c?`<div class="wallet-detail">${walletCard(c,walletSelected,false)}<div class="wallet-info"><div><span>Issuer</span><b>${esc(c.issuer||c.brand)}</b></div><div><span>Network</span><b>${esc(c.brand)}</b></div><div><span>Card type</span><b>${esc(c.tier)}</b></div><div><span>Cardholder</span><b>${esc(c.holder)}</b></div><div><span>Card number</span><b>•••• ${esc(c.last4)}</b></div></div>${readerMode?'':`<button style="margin-top:18px;background:#252525;color:white;border:0;border-radius:12px;padding:12px;width:100%" onclick="walletForm(${walletSelected})">Edit card</button>`}</div>`:cards.length?`<div class="wallet-stack">${cards.map((c,i)=>walletCard(c,i)).join('')}</div>`:(S.walletPasses||[]).length?'':`<div class="wallet-empty">${I('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>',58,'none','#999')}<b>No cards</b><p>${readerMode?'No cards in this story.':'Add fictional cards to your story using the + button.'}</p></div>`}${c?'':CrossApp.passes()}<p class="wallet-disclaimer">Fictional cards and passes for storytelling. No payment functionality.</p></div>`}
+function walletEditor(){const e=$('#wallet-editor');if(!e)return;updateEditorMarkup(e,walletData().map((c,i)=>`<div class="wallet-editor-row">${WalletArtModel.art(c)?`<img class="wa-thumb" src="${esc(WalletArtModel.art(c))}" alt="">`:''}<span>${esc(c.issuer||c.brand)}<small>${esc(c.tier)} · •••• ${esc(c.last4)}</small></span><button class="g" onclick="walletForm(${i})">Editar</button><button class="g" onclick="walletRemove(${i})" aria-label="Excluir">×</button></div>`).join('')+DeviceExperience.passEditor())}
+function vWalletBase(){const cards=walletData(),c=cards[walletSelected];return `<header class="wallet-head">${c?`<button onclick="walletOpen(-1)" aria-label="Back">${I('<path d="m15 5-7 7 7 7"/>',24,'none','#fff')}</button><h1 style="font-size:22px">Card</h1><span style="width:40px"></span>`:`<h1>Wallet</h1>${readerMode?'':`<button onclick="walletForm()" aria-label="Add card">${I('<path d="M12 5v14M5 12h14"/>',25,'none','#fff')}</button>`}`}</header><div class="bd wallet-body">${c?`<div class="wallet-detail">${walletCard(c,walletSelected,false)}<div class="wallet-info"><div><span>Issuer</span><b>${esc(c.issuer||c.brand)}</b></div><div><span>Network</span><b>${esc(c.brand)}</b></div><div><span>Card type</span><b>${esc(c.tier)}</b></div><div><span>Cardholder</span><b>${esc(c.holder)}</b></div><div><span>Card number</span><b>•••• ${esc(c.last4)}</b></div></div>${readerMode?'':`<button style="margin-top:18px;background:#252525;color:white;border:0;border-radius:12px;padding:12px;width:100%" onclick="walletForm(${walletSelected})">Edit card</button>`}</div>`:cards.length?`<div class="wallet-stack">${cards.map((c,i)=>walletCard(c,i)).join('')}</div>`:(S.walletPasses||[]).length?'':`<div class="wallet-empty">${I('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>',58,'none','#999')}<b>No cards</b><p>${readerMode?'No cards in this story.':'Add fictional cards to your story using the + button.'}</p></div>`}${DeviceExperience.walletExtra(c)}<p class="wallet-disclaimer">Fictional cards, passes and simulated payments. No real NFC or payment functionality.</p></div>`}
 
 let ytTab='home',ytIndex=-1,ytQuery='',ytPlaying=false,ytLikes=new Set(),ytSubs=new Set();
 function ytData(){if(!Array.isArray(S.ytChannels))S.ytChannels=[];if(!Array.isArray(S.ytVideos))S.ytVideos=[];return S.ytChannels}
@@ -1165,7 +1166,7 @@ if(el.closest('#app .igs-view')&&/^(?:IGStories\.(?:open|step|close|togglePause|
 });
 });
 document.querySelectorAll('input,textarea,select').forEach(el=>{
-if(el.closest('#app .igs-view'))return;if((el.id==='phone-live-pace'||el.closest('.am-player'))&&el.closest('#app'))return;
+if(el.closest('#app .igs-view,#dx-panel'))return;if((el.id==='phone-live-pace'||el.closest('.am-player'))&&el.closest('#app'))return;
 const t=(el.getAttribute('type')||'').toLowerCase();
 if(el.tagName==='SELECT'||['checkbox','radio','file','range','color','submit','button'].includes(t)){el.disabled=true;return}
 if(el.id==='mapSearch'||el.classList.contains('native-search-input'))return;el.readOnly=true;el.tabIndex=-1;
@@ -1557,7 +1558,7 @@ function updateEditorMarkup(node,markup){
  node.innerHTML=markup;
  editorMarkup.set(node,markup);
 }
-function R(){PerformanceStudio.begin();MultiDevices.ensure();TemporalStory.sync();StoryFlow.prepare();if(readerMode&&cur&&!visibleApps().includes(cur)){cur=null;cid=null;$('#hm').classList.remove('away')}if(readerMode&&cid&&isMessenger(cur)&&!activeChatsFor(cur).some(c=>String(c.id)===String(cid)))cid=null;MultiDevices.render();CharacterIdentity.sync(S);SharedInstagram.refresh();TemporalTools.settings();EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
+function R(){window.IOSNavigation?.before();PerformanceStudio.begin();window.Ecosystem?.begin();MultiDevices.ensure();TemporalStory.sync();StoryFlow.prepare();if(readerMode&&cur&&!visibleApps().includes(cur)){cur=null;cid=null;$('#hm').classList.remove('away')}if(readerMode&&cid&&isMessenger(cur)&&!activeChatsFor(cur).some(c=>String(c.id)===String(cid)))cid=null;MultiDevices.render();CharacterIdentity.sync(S);SharedInstagram.refresh();TemporalTools.settings();EditorUndo.sync();if(!['map','find'].includes(cur)){mapPinMode=false;mapPinMove=null;locationPick=null;if(onlineMap||mapStarting)disposeOnlineMap();if($('#app')?.querySelector('#vectorMap'))$('#app').innerHTML=''}if(!S.v6)migrate();panelSync();const back=!locked&&cur;
 if(!cur&&$('#app').firstChild)$('#app').replaceChildren();
 $('#t1').innerHTML=esc(sT());
 $('#lt').textContent=sT();$('#ld').textContent=S.date;
@@ -1577,12 +1578,13 @@ renderLockNotices($('#nts'));
 const notificationApp=$('#na');if(!notificationApp.options.length){notificationApp.innerHTML=Object.keys(FN).map(k=>`<option value="${k}">${FN[k]}</option>`).join('');notificationApp.value='msg'}window.refreshNotificationPreview?.();
 updateEditorMarkup($('#nl'),S.notifs.map((n,i)=>`<div class="cr"><div class="notif-existing"><span class="notif-existing-icon">${iconOf(n.app)}</span><span>${esc(n.title)}</span></div><button type="button" class="lock-notification-remove" aria-label="Remover notificação ${esc(n.title)}" onclick="del('notifs',${i})">×</button></div>`).reverse().join('')||'<p>Nenhuma notificação adicionada.</p>');
 window.refreshSavedNotices?.();
- const a=$('#app');a.classList.toggle('on',!!cur);a.classList.toggle('ios-weather',cur==='wx');a.classList.toggle('ios-clock',cur==='clk');a.style.background=(cur==='td'&&S.tdSettings?.theme==='dark')?'#171a1e':(cur=='clk'||cur=='wallet')?'#000':cur=='wx'?wxBg():(cur=='saf'||cur=='st'||(cur=='nt'&&nview<2))?'#f2f2f7':'#fff';if(cur){const calOld=cur==='cal'?a.querySelector('.cal-body'):null,calScroll=calOld?.scrollTop||0,calOldKey=calOld?.dataset.scrollKey;const ob=a.querySelector('.bd'),st=ob?ob.scrollTop:0,key=[cur,cid,mid,JSON.stringify(igv),nview,nid,cmo,cur==='x'?xTab:'',cur==='x'?xDetail:'',cur==='yt'?ytTab:'',cur==='yt'?ytIndex:''].join('|');const igChanged=cur==='ig'&&key!==lastKey; a.classList.toggle('ig-live',cur==='ig');a.classList.remove('ig-soft-enter');if(['map','find'].includes(cur)&&a.querySelector('#vectorMap')){const next=document.createElement('div');next.innerHTML=V[cur]();const sheet=a.querySelector('.globe-sheet'),fresh=next.querySelector('.globe-sheet');if(sheet&&fresh)sheet.replaceWith(fresh);syncMapMarkers();if(!onlineMap&&!mapStarting&&!globeMode&&a.querySelector('#mapNetworkStatus')?.textContent.includes('Starting map'))startOnlineMap()}else{a.innerHTML=V[cur]();if(cur==='cal'){const el=a.querySelector('.cal-body');if(el){const k=[calContext,calView,cy_,cmo,csel,calMonthOffset].join('|');el.dataset.scrollKey=k;if(k===calOldKey)el.scrollTop=calScroll}}if(['map','find'].includes(cur))setupMapDrag()}if(['map','find'].includes(cur)){refreshPinMode();if(!mapReady)drawGlobe()}if(cur==='yt'&&key===lastKey)a.querySelector('.yt-enter')?.classList.remove('yt-enter');a.querySelectorAll('.sbar').forEach(el=>el.innerHTML=nativeSearchIcon()+'<span>Search</span>');if(igChanged){a.classList.add('ig-soft-enter')}if(cur==='msg'&&!cid)IMessageUI.filterRows();WhatsAppUI.sync();const nb=a.querySelector('.bd');if(nb&&key==lastKey)nb.scrollTop=st;const b=$('#bd');if(b&&cid&&(key!==lastKey||pop||!ob))b.scrollTop=1e6;lastKey=key;}pop=false;noteSync();extraSync();sync7();applyStatusTheme();if(readerMode)readerLock();if(!StoryFlow.isReplay()){scTrack();storyEventTrack()}StoryFlow.track();window.Ecosystem?.sync();InteractiveMedia.sync();PerformanceStudio.end()}
+ const a=$('#app');a.classList.toggle('on',!!cur);a.classList.toggle('ios-weather',cur==='wx');a.classList.toggle('ios-clock',cur==='clk');a.style.background=(cur==='td'&&S.tdSettings?.theme==='dark')?'#171a1e':(cur=='clk'||cur=='wallet')?'#000':cur=='wx'?wxBg():(cur=='saf'||cur=='st'||(cur=='nt'&&nview<2))?'#f2f2f7':'#fff';if(cur){const calOld=cur==='cal'?a.querySelector('.cal-body'):null,calScroll=calOld?.scrollTop||0,calOldKey=calOld?.dataset.scrollKey;const ob=a.querySelector('.bd'),st=ob?ob.scrollTop:0,key=[cur,cid,mid,JSON.stringify(igv),nview,nid,cmo,cur==='x'?xTab:'',cur==='x'?xDetail:'',cur==='yt'?ytTab:'',cur==='yt'?ytIndex:''].join('|');const igChanged=cur==='ig'&&key!==lastKey; a.classList.toggle('ig-live',cur==='ig');a.classList.remove('ig-soft-enter');if(['map','find'].includes(cur)&&a.querySelector('#vectorMap')){const next=document.createElement('div');next.innerHTML=V[cur]();const sheet=a.querySelector('.globe-sheet'),fresh=next.querySelector('.globe-sheet');if(sheet&&fresh)sheet.replaceWith(fresh);syncMapMarkers();if(!onlineMap&&!mapStarting&&!globeMode&&a.querySelector('#mapNetworkStatus')?.textContent.includes('Starting map'))startOnlineMap()}else{a.innerHTML=V[cur]();if(cur==='cal'){const el=a.querySelector('.cal-body');if(el){const k=[calContext,calView,cy_,cmo,csel,calMonthOffset].join('|');el.dataset.scrollKey=k;if(k===calOldKey)el.scrollTop=calScroll}}if(['map','find'].includes(cur))setupMapDrag()}if(['map','find'].includes(cur)){refreshPinMode();if(!mapReady)drawGlobe()}if(cur==='yt'&&key===lastKey)a.querySelector('.yt-enter')?.classList.remove('yt-enter');IOSUI.prepare(a);if(igChanged){a.classList.add('ig-soft-enter')}if(cur==='msg'&&!cid)IMessageUI.filterRows();WhatsAppUI.sync();const nb=a.querySelector('.bd');if(nb&&key==lastKey)nb.scrollTop=st;const b=$('#bd');if(b&&cid&&(key!==lastKey||pop||!ob))b.scrollTop=1e6;lastKey=key;}pop=false;noteSync();extraSync();sync7();applyStatusTheme();if(readerMode)readerLock();if(!StoryFlow.isReplay()){scTrack();storyEventTrack()}StoryFlow.track();window.Ecosystem?.sync();window.DeviceExperience?.sync();InteractiveMedia.sync();window.IOSNavigation?.after();window.IOSGestures?.sync();PerformanceStudio.end()}
 applyStatusTheme();
 if(readerMode)document.documentElement.classList.add('reader-mode');
 
 /* Home indicator: tap or swipe upwards to return home. */
 function homeGesture(){
+  if(window.DeviceExperience?.visible()){DeviceExperience.close();return}
   if(ccOpen){closeCC();return}
   if(!cur&&homeFolder!==null){homeCloseFolder();return}
   const photo=$('#photo-lightbox');if(photo&&photo.style.display!=='none')vPhotoClose();
@@ -1602,17 +1604,18 @@ function ccShowAdd(){const buttons=[...document.querySelectorAll('.cc-quick')];b
 function ccShowCalc(){const box=$('#md');if(!box)return;box.style.display='flex';box.innerHTML=`<div class="mb"><b>Calculator</b><p style="padding:14px 0;color:#666">Este atalho é apenas visual na história.</p><div class="bt"><button onclick="document.querySelector('#md').style.display='none'">Fechar</button></div></div>`}
 function ccMediaPlay(btn){const playing=btn.dataset.playing!=='true';btn.dataset.playing=String(playing);btn.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z" fill="currentColor" stroke="none"/></svg>';btn.setAttribute('aria-label',playing?'Pausar':'Reproduzir')}
 function ccMediaStep(dir){const el=document.querySelector('.cc-media-title');if(el){el.textContent='Not Playing';el.animate([{opacity:.5},{opacity:1}],{duration:180})}}
-function openCC(){if(ccOpen)return;ccOpen=true;$('#cc-backdrop').classList.add('open');$('#control-center').classList.add('open');$('#control-center').setAttribute('aria-hidden','false');ccApply()}
+function openCC(){if(ccOpen)return;window.DeviceExperience?.close();ccOpen=true;$('#cc-backdrop').classList.add('open');$('#control-center').classList.add('open');$('#control-center').setAttribute('aria-hidden','false');ccApply()}
 function closeCC(){ccOpen=false;$('#cc-backdrop').classList.remove('open');$('#control-center').classList.remove('open');$('#control-center').setAttribute('aria-hidden','true')}
 function ccToggle(el){el.classList.toggle('is-active');el.classList.toggle('on');el.setAttribute('aria-pressed',String(el.classList.contains('is-active')))}
 function ccToggleAir(){ccAirplane=!ccAirplane;const el=$('#cc-air');el.classList.toggle('is-active',ccAirplane);el.setAttribute('aria-pressed',String(ccAirplane))}
 function ccToggleFlash(btn){ccFlash=!ccFlash;if(btn){btn.classList.toggle('on',ccFlash);btn.classList.toggle('is-active',ccFlash)}}
 function ccApply(){const b=$('.cc-brightness'),v=$('.cc-volume');if(b)b.style.setProperty('--level',ccBrightness+'%');if(v)v.style.setProperty('--level',ccVolume+'%');const strength=Math.max(.45,(+ccBrightness||0)/100);for(const id of ['#hm','#lk','#app']){const el=$(id);if(el)el.style.filter=`brightness(${strength})`}}
 (function(){let start=null;const scr=$('#scr'),cc=$('#control-center');
-scr.addEventListener('pointerdown',e=>{const r=scr.getBoundingClientRect();if(e.clientY-r.top<75&&e.clientX-r.left>r.width*.58)start={y:e.clientY,x:e.clientX};else start=null},{passive:true});
-scr.addEventListener('pointerup',e=>{if(start&&e.clientY-start.y>60)openCC();start=null},{passive:true});
+scr.addEventListener('pointerdown',e=>{const r=scr.getBoundingClientRect();if(e.clientY-r.top<r.height*.09&&!e.target.closest('#dx-panel,#control-center'))start={y:e.clientY,x:e.clientX,left:e.clientX-r.left<r.width*.48};else start=null},{passive:true});
+scr.addEventListener('pointerup',e=>{if(start&&e.clientY-start.y>60){if(start.left)DeviceExperience.center();else openCC()}start=null},{passive:true});
 cc.addEventListener('pointerdown',e=>{e.stopPropagation();start=e.target.closest('input,button')?null:{y:e.clientY,cc:true}},{passive:true});
 cc.addEventListener('pointerup',e=>{e.stopPropagation();if(start?.cc&&start.y-e.clientY>70)closeCC();start=null},{passive:true});
+$('#t1').addEventListener('click',()=>DeviceExperience.center());$('#t1').setAttribute('role','button');$('#t1').tabIndex=0;$('#t1').setAttribute('aria-label','Notification Center');$('#t1').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();DeviceExperience.center()}});$('#scr').addEventListener('pointerdown',()=>{if(Object.values(S.notificationPrefs||{}).some(p=>p.sound))DeviceExperience.activateSound()},{passive:true});
 $('#statusicons').style.pointerEvents='auto';$('#statusicons').style.cursor='pointer';$('#statusicons').addEventListener('click',openCC);
 })();
 /* Informative controls replace wall-of-text explanations without deleting content. */
@@ -1950,3 +1953,55 @@ function chatPickImage(igId=null,mine=true,viewOnce=false){if(readerMode)return;
 
 if(!readerMode)R();
 boot().then(()=>{scReady=true;scTrack();storyEventTrack();StoryFlow.track();if(!readerMode){const u=new URL(location.href),action=u.searchParams.get('desktopAction'),requested=u.searchParams.get('project');if(action||requested){u.searchParams.delete('desktopAction');u.searchParams.delete('project');history.replaceState(null,'',u);}if(action){if(!requested||requested===IDX.cur){setTimeout(()=>{document.querySelector('#editor-guide')?.close();if(action==='new')newStory();else if(action==='rename')renStory();else if(action==='duplicate')dupStory();else if(action==='delete')delStory(IDX.cur);else if(action==='import')window.EditorPanelList?.openKey('saved');},100)}}}});
+
+/* Native navigation adapters: capture only view selectors, not story data or transient media. */
+function iosRoute(app){
+ let state,key;
+ switch(app){
+ case 'msg':case 'wa':case 'ka':state={cid,cinfo,messengerTab,messengerFilter,messengerSearch,query:nativeQueries.msg,unread:nativeUnread.msg};key=[cid,cinfo,messengerTab];break;
+ case 'mail':state={mid,mailRef:mid==null?null:S.mails[mid],query:nativeQueries.mail,unread:nativeUnread.mail};key=[mid];break;
+ case 'nt':state={nview,nid};key=[nview,nid];break;
+ case 'ig':if(sty)return null;state={igv:igv?{...igv}:null,igSearch,postRef:igv?.i!=null?S.posts[igv.i]:null};key=[igv];break;
+ case 'pho':state={photoTab};key=[photoTab];break;
+ case 'cal':state={calView,calDetail,cmo,cy_,csel,calMonthOffset};key=[calView,calDetail];break;
+ case 'saf':state={academicView,newsPage};key=[academicView,newsPage];break;
+ case 'wallet':state={walletSelected,cardRef:walletSelected<0?null:walletData()[walletSelected]};key=[walletSelected];break;
+ case 'bar':state={barclaysShowAll,barclaysSearchOpen,barclaysQuery};key=[barclaysShowAll,barclaysSearchOpen];break;
+ case 'yt':state={ytTab,ytIndex,ytQuery};key=[ytTab,ytIndex];break;
+ case 'x':state={xTab,xDetail,xQuery,xProfileTab,xProfileQuery,xHistory:xHistory.slice(-24)};key=[xTab,xDetail,xProfileTab];break;
+ case 'clk':state={clockTab};key=[clockTab];break;
+ case 'mu':state=AppleMusic.navigationState();key=[state.tab,state.detail,state.player];break;
+ case 'li':state=LinkedIn.navigationState();key=[state.view,state.detail];break;
+ case 'ph':state=PhoneApp.navigationState();if(!state)return null;key=[state.tab,state.contact];break;
+ case 'store':state=AppStore.navigationState();key=[state.tab,state.detail,state.account];break;
+ case 'td':state=Tinder.navigationState();key=[state.tab,state.detail,state.thread,state.category];break;
+ case 'wx':state=WeatherNavigation.navigationState();key=[state.page,state.listing];break;
+ case 'st':case 'map':case 'find':state={};key=['root'];break;
+ default:return null;
+ }return {key:JSON.stringify(key),state};
+}
+function iosRestoreRoute(app,s){
+ if(!s||!visibleApps().includes(app))return false;
+ switch(app){
+ case 'msg':case 'wa':case 'ka':if(s.cid!=null&&(!activeChatsFor(app).some(c=>String(c.id)===String(s.cid))||readerMode&&!StoryFlow.canAccess(MultiDevices.id(),app,s.cid)))return false;({cid,cinfo,messengerTab,messengerFilter,messengerSearch}=s);if(app==='msg'){nativeQueries.msg=s.query||'';nativeUnread.msg=!!s.unread}break;
+ case 'mail':if(s.mid!=null&&S.mails[s.mid]!==s.mailRef)return false;mid=s.mid;nativeQueries.mail=s.query||'';nativeUnread.mail=!!s.unread;break;
+ case 'nt':if(s.nid!=null&&!S.notes.some(n=>String(n.id)===String(s.nid)))return false;({nview,nid}=s);break;
+ case 'ig':if(s.igv?.i!=null&&S.posts[s.igv.i]!==s.postRef)return false;igv=s.igv?{...s.igv}:null;igSearch=s.igSearch;sty=null;break;
+ case 'pho':photoTab=s.photoTab;break;
+ case 'cal':if(s.calDetail!=null&&!calById(s.calDetail))return false;({calView,calDetail,cmo,cy_,csel,calMonthOffset}=s);break;
+ case 'saf':({academicView,newsPage}=s);break;
+ case 'wallet':if(s.walletSelected>=0&&walletData()[s.walletSelected]!==s.cardRef)return false;walletSelected=s.walletSelected;break;
+ case 'bar':({barclaysShowAll,barclaysSearchOpen,barclaysQuery}=s);break;
+ case 'yt':({ytTab,ytIndex,ytQuery}=s);ytPlaying=false;break;
+ case 'x':({xTab,xDetail,xQuery,xProfileTab,xProfileQuery}=s);xHistory=s.xHistory.slice();break;
+ case 'clk':clockTab=s.clockTab;break;
+ case 'mu':return AppleMusic.restoreNavigation(s);
+ case 'li':return LinkedIn.restoreNavigation(s);
+ case 'ph':return PhoneApp.restoreNavigation(s);
+ case 'store':return AppStore.restoreNavigation(s);
+ case 'td':return Tinder.restoreNavigation(s);
+ case 'wx':return WeatherNavigation.restoreNavigation(s);
+ case 'st':case 'map':case 'find':break;
+ default:return false;
+ }return true;
+}

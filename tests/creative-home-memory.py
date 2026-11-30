@@ -18,6 +18,11 @@ html=re.sub(r'<script src="js/creative-home.js[^\"]*" defer></script>','',html).
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/*',lambda r:r.abort())
     page.set_content(html.replace('LANG','"en"').replace('PROJECTS','null'));page.evaluate('document.fonts.ready');assert page.locator('.fox img').evaluate('e=>e.complete&&e.naturalWidth>0');page.screenshot(path=str(out/'fably-creative-light.png'),full_page=True)
+    for selector in ['.wordmark','.hero .intro p','.fox img','.hero .actions .primary','.theme']:
+        assert page.locator(selector).evaluate('e=>getComputedStyle(e).userSelect')=='none',selector
+    assert page.locator('.fox img').evaluate("e=>!e.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true}))")
+    assert page.locator('.hero .actions .primary').evaluate("e=>!e.dispatchEvent(new DragEvent('dragstart',{bubbles:true,cancelable:true}))")
+    assert page.locator('.hero .actions .primary').get_attribute('href').startswith('editor.html')
     old=page.locator('.fox img').get_attribute('src');page.locator('.fox').click();assert old!=page.locator('.fox img').get_attribute('src');page.locator('.fox img').evaluate('(e,src)=>e.src=src',old);page.locator('.theme').click();assert page.locator('html').get_attribute('data-theme')=='dark';page.screenshot(path=str(out/'fably-creative-dark.png'),full_page=True)
     page.close();page=b.new_page(viewport={'width':1440,'height':900});page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/*',lambda r:r.abort());page.set_content(html.replace('LANG','"pt"').replace('PROJECTS',json.dumps({'list':[{'id':'s1','name':'Something Unsaid'},{'id':'s2','name':'<Draft> story'}]})));assert page.locator('#projects,#project-list,#project-search').count()==0
     for w,h in [(320,700),(390,844),(768,900),(1024,768),(1440,900)]:

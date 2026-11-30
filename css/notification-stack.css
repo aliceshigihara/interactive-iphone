@@ -1,73 +1,100 @@
-/* Live lock screen only. The notification editor keeps its own preview. */
+/* Lock screen: one real front card and decorative, content-free stack edges. */
 #lk #nts {
   --notice-lift: 0px;
-  gap: 4px;
+  gap: 8px;
   max-height: 54%;
-  padding: 4px 13px 5px;
+  padding: 5px 13px 8px;
   overflow: hidden;
   touch-action: none;
   cursor: default;
 }
-#lk #nts[hidden],
-#lk #nts [hidden] { display: none; }
-#lk #nts:not([data-expanded]) { padding-top: 28px; }
+#lk #nts[hidden], #lk #nts [hidden] { display: none; }
 .notice-stack-viewport {
   position: relative;
+  isolation: isolate;
   min-height: 0;
-  padding: 0 2px 15px;
+  padding: 0 2px 2px;
   overflow: visible;
-  scrollbar-width: thin;
   touch-action: none;
 }
+#nts:not([data-expanded])[data-stack-depth="1"] .notice-stack-viewport { padding-bottom: 10px; }
+#nts:not([data-expanded])[data-stack-depth="2"] .notice-stack-viewport { padding-bottom: 17px; }
+#nts:not([data-expanded]) .notice-stack-viewport {
+  transform: translateY(calc(var(--notice-lift) * -1));
+}
+#nts:not([data-expanded]):is([data-stack-depth="1"],[data-stack-depth="2"]) .notice-stack-viewport::before,
+#nts:not([data-expanded])[data-stack-depth="2"] .notice-stack-viewport::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  height: 30px;
+  border-radius: 0 0 19px 19px;
+  border: 1px solid #ffffff48;
+  background: linear-gradient(160deg,#ffffff29,#ffffff12),#34465e9e;
+  box-shadow: 0 2px 4px #0002;
+}
+#nts:not([data-expanded]) .notice-stack-viewport::before { z-index: -1; bottom: 2px; inset-inline: 13px; }
+#nts:not([data-expanded])[data-stack-depth="2"] .notice-stack-viewport::before { bottom: 9px; }
+#nts:not([data-expanded])[data-stack-depth="2"] .notice-stack-viewport::after { z-index: -2; bottom: 2px; inset-inline: 25px; }
 #nts[data-expanded] .notice-stack-viewport {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   padding-bottom: 3px;
   overflow: hidden auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
-.notice-stack-card { position: relative; flex: none; isolation: isolate; }
-#nts:not([data-expanded]) .notice-stack-card {
-  z-index: calc(3 - var(--notice-depth));
-  transform: translateY(calc(var(--notice-lift) * -1));
-}
-#nts:not([data-expanded]) .notice-stack-card:nth-child(n+2) {
-  position: absolute;
-  inset: 0 2px 15px;
-  pointer-events: none;
-  transform: translateY(calc(var(--notice-depth) * (6px + var(--notice-lift) * .23) - var(--notice-lift))) scaleX(calc(1 - var(--notice-depth) * .065));
-}
-#nts:not([data-expanded]) .notice-stack-card:only-child { margin-bottom: -9px; }
-.notice-stack-surface {
+.notice-stack-card { position: relative; flex: none; min-width: 0; }
+#lk #nts .notice-stack-surface {
   position: relative;
   border-radius: 22px;
+  border: 1px solid #ffffff65;
+  background: linear-gradient(145deg,#ffffff42,#ffffff18 65%,#ffffff26),#293b539c;
+  box-shadow: inset 0 1px 1px #ffffff75,0 3px 8px #0002;
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  backdrop-filter: blur(14px) saturate(1.35);
+  overflow: hidden;
   cursor: grab;
   touch-action: none;
+  color: white;
 }
 .notice-stack-surface:active { cursor: grabbing; }
-#lk #nts .notice-stack-surface .nf { position: relative; }
-#nts:not([data-expanded]) .notice-stack-card:nth-child(n+2) .notice-stack-surface { height: 100%; overflow: hidden; }
-#nts:not([data-expanded]) .notice-stack-card:nth-child(n+2) .nf { height: 100%; --lock-glass-tint: #11182778; }
+#lk #nts .notice-stack-surface .nf {
+  position: relative;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 11px 12px;
+  align-items: center;
+}
+#lk #nts .nf .l1 { gap: 8px; align-items: baseline; }
+#lk #nts .nf .l1 b { min-width: 0; }
+#lk #nts .nf .l1 em { flex: none; font-size: 12px; opacity: .85; }
+#lk #nts .nf p { margin: 2px 0 0; }
+#lk #nts:not([data-expanded]):is([data-stack-depth="1"],[data-stack-depth="2"]) .nf p {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+/* Actions belong to the card, not a second floating panel. In a pile, expand first. */
+#lk #nts:not([data-expanded]):is([data-stack-depth="1"],[data-stack-depth="2"]) .dx-lock-actions { display: none; }
+#lk #nts .dx-lock-actions { gap: 6px; padding: 0 11px 8px; }
+#lk #nts .dx-lock-actions .eco-notice-open { margin: 0; padding: 5px 12px; color: #fff; background: #ffffff24; }
 #lk #nts .notice-stack-toggle {
   flex: none;
   align-self: center;
-  min-height: 26px;
-  padding: 3px 12px;
-  border: 1px solid #ffffff58;
+  min-height: 27px;
+  padding: 4px 13px;
+  border: 1px solid #ffffff48;
   border-radius: 999px;
-  background: linear-gradient(155deg,#ffffff48,#ffffff12 55%,#ffffff26), #101a36a3;
-  box-shadow: inset 0 1px 1px #ffffffa0, inset 0 -1px 1px #ffffff58, 0 2px 8px #0003;
+  background: #26384f99;
   color: #fff;
   font-size: 11px;
   font-weight: 650;
   cursor: pointer;
-  -webkit-backdrop-filter: blur(14px) saturate(1.65);
-  backdrop-filter: blur(14px) saturate(1.65);
-  transition: transform .28s cubic-bezier(.22,1.35,.45,1);
+  transition: transform .2s ease;
 }
 #lk #nts .notice-stack-toggle:active { transform: scale(.96); }
 #lk #nts .notice-stack-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  #lk #nts .notice-stack-toggle { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { #lk #nts .notice-stack-toggle { transition: none; } }

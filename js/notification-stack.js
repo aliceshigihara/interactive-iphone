@@ -33,13 +33,14 @@ const NotificationStack = (() => {
       const rows = cards();
       if (rows.length<2) state.expanded=false;
       host.toggleAttribute('data-expanded',state.expanded);
+      host.dataset.stackDepth=String(state.expanded?0:Math.min(2,Math.max(0,rows.length-1)));
       host.hidden=!rows.length;
       toggle.hidden=rows.length<2;
       toggle.setAttribute('aria-expanded',String(state.expanded));
       toggle.textContent=state.expanded ? tr('Recolher notificações','Show fewer notifications') :
         tr(`Ver notificações (${rows.length})`,`Show notifications (${rows.length})`);
       rows.forEach((row,index)=>{
-        row.hidden=!state.expanded&&index>2;
+        row.hidden=!state.expanded&&index>0;
         row.inert=!state.expanded&&index>0;
         row.style.setProperty('--notice-depth',index);
       });
@@ -70,11 +71,11 @@ const NotificationStack = (() => {
       }
       if (state.story!==oldStory) return;
       const before=positions();
-      state.dismissed.add(notice);
+      state.dismissed.add(notice);window.Ecosystem?.dismiss([Ecosystem.noticeKey(notice)]);
       const index=state.entries.indexOf(notice);
       if(index>=0)state.entries.splice(index,1);
       row.remove();
-      sync();animateFrom(before);
+      sync();animateFrom(before);requestAnimationFrame(()=>{if(state.story===oldStory)R()});
     }
     state.update = (story,notices,markup) => {
       if(state.story!==story){
@@ -83,7 +84,8 @@ const NotificationStack = (() => {
         list.replaceChildren();
       }
       const records=notices.filter(record=>!state.dismissed.has(record));
-      if(records.length===state.entries.length&&records.every((record,index)=>record===state.entries[index])){
+      const signature=JSON.stringify(records.map(n=>[n.app,n.title,n.body,n.time,n.contact,n.chat,window.DeviceExperienceModel?.pref(story,n.app)]));const contentChanged=state.signature!==signature;state.signature=signature;
+      if(!contentChanged&&records.length===state.entries.length&&records.every((record,index)=>record===state.entries[index])){
         host.hidden=!records.length;
         return;
       }
@@ -96,7 +98,7 @@ const NotificationStack = (() => {
           row.className='notice-stack-card';
           row.setAttribute('role','listitem');
           row.innerHTML=`<div class="notice-stack-surface">${markup(record)}</div>`;
-        }
+        } else if(contentChanged&&row.firstElementChild)row.firstElementChild.innerHTML=markup(record);
         if(list.children[index]!==row)list.insertBefore(row,list.children[index]||null);
       }
       while(list.children.length>records.length)list.lastElementChild.remove();
