@@ -5,7 +5,7 @@ const phone=(id,user,other)=>({profiles:[{id,user,name:user,photo:'',story:'',fo
 const connect=(s,id)=>{a.ok(I.connect(s,id,[]));return s};
 const timeline=s=>{const x=E.create(s,start,later);return {...x.base,temporal:x.temporal}};
 const entries=(s,t)=>[{id:'main',name:'A',data:s},{id:'other',name:'B',data:t}];
-const view=(s,t,d,active='main')=>{const all=entries(s,t),current=I.at(all.find(x=>x.id===active).data,d,E);I.project(current,I.accounts(all,d,E,active,current),active);return current};
+const view=(s,t,d,active='main')=>{const all=entries(s,t),current=I.at(all.find(x=>x.id===active).data,d,E);I.project(current,I.accounts(all,d,E,active,current),I.sources(all,d,E,active,current),active);return current};
 test('legacy stays local, explicit connection merges existing alias without changing local owner',()=>{const s=phone(1,'a',{id:2,user:'b',name:'Old B',identity:{characterId:77},f:true}),t=connect(phone(3,'b'),3);let p=view(s,t,day);a.equal(p.profiles.length,2);a.equal(p.profiles[1].name,'Old B');connect(s,1);p=view(s,t,day);a.equal(p.profiles.length,2);a.equal(p.profiles[1].id,2);a.equal(p.profiles[1].name,'b');a.equal(p.profiles[1].identity,undefined);a.equal(p.meId,1);a.equal(I.localContent(p).profiles[1].name,'Old B');a.equal(I.connect(s,2,[{p:t.profiles[0]}]),false)});
 test('public profile and post projection obey dates and are not duplicated in serialization',()=>{const s=timeline(connect(phone(1,'a'),1));let t=timeline(connect(phone(3,'b'),3));t=D.applyAt(t,day,E,x=>{x.profiles[0].bio='new';x.posts.push({_tlid:'post-b',pid:3,cap:'hello',likes:2,comments:[]})});const before=view(s,t,start),after=view(s,t,day);a.equal(before.posts.length,0);a.equal(after.posts.length,1);a.equal(after.profiles.find(p=>p.user==='b').bio,'new');a.equal(after.posts[0].pid,after.profiles.find(p=>p.user==='b').id);const raw=I.localContent(after);a.equal(raw.posts.length,0);a.equal(raw.profiles.length,1);a.ok(!JSON.stringify(raw).includes('_igRemote'));t=D.applyAt(t,later,E,x=>{x.profiles[0].private=true;x.profiles[0].story='secret';x.profiles[0].highlights=[{image:'secret2'}]});const hidden=view(s,t,later);a.equal(hidden.posts.length,0);a.equal(hidden.profiles[1].story,undefined);a.equal(hidden.profiles[1].highlights,undefined)});
 test('account-specific reactions and comments reach the source and do not copy remote data',()=>{const s=connect(phone(1,'a'),1),t=connect(phone(3,'b'),3);t.posts=[{_tlid:'b-post',pid:3,likes:10,comments:[]}];const p=view(s,t,day);a.ok(I.reaction(p,p.posts[0],'liked'));a.ok(I.reaction(p,p.posts[0],'saved'));a.ok(I.comment(p,p.posts[0],{id:'c1',text:'nice'},'main'));a.equal(p.posts[0]._igExtraLikes,1);const clean=I.localContent(p);const q=view(clean,t,day,'other');a.equal(q.posts[0]._igExtraLikes,1);a.equal(q.posts[0].saved,undefined);a.equal(q.posts[0].comments[0].text,'nice');a.equal(q.posts[0].comments[0].pid,q.profiles.find(p=>p.user==='a').id);a.equal(I.localContent(q).posts[0].comments.length,0)});
@@ -14,3 +14,28 @@ test('publication excludes private device sources and does not leak projected co
 test('private request, cancel, deny and accept; pending never grants access',()=>{const s=connect(phone(1,'a'),1),t=connect(phone(3,'b'),3);t.profiles[0].private=true;t.profiles[0].story='private story';t.profiles[0].highlights=[{title:'private highlight'}];t.posts=[{_tlid:'p',pid:3,cap:'private',comments:[]}];const check=(state,n)=>{const v=view(state,t,day);a.equal(v.posts.length,n);a.equal(I.canView(v.profiles[1],1),!!n);a.equal(!!v.profiles[1].story,!!n);a.equal(v.profiles[1]._igPostCount,1)};check(s,0);I.toggleFollow(s,'other',true);a.equal(I.status(s,'other'),'requested');check(s,0);a.equal(I.incoming(I.accounts(entries(s,t),day,E,'other',t),'other').length,1);I.toggleFollow(s,'other',true);a.equal(I.status(s,'other'),'none');a.equal(I.resolveRequest(s,'other',true),false);I.toggleFollow(s,'other',true);I.resolveRequest(s,'other',false);check(s,0);I.toggleFollow(s,'other',true);I.resolveRequest(s,'other',true);check(s,1);a.equal(I.incoming(I.accounts(entries(s,t),day,E,'other',t),'other').length,0);I.toggleFollow(s,'other',true);check(s,0)});
 test('approval changes access only on approval day and remains account specific',()=>{let s=timeline(connect(phone(1,'a'),1)),t=timeline(connect({...phone(3,'b'),profiles:[{id:3,user:'b',private:true}],posts:[{_tlid:'p',pid:3,cap:'private'}]},3));s=D.applyAt(s,day,E,x=>I.toggleFollow(x,'other',true));s=D.applyAt(s,later,E,x=>I.resolveRequest(x,'other',true));a.equal(view(s,t,start).posts.length,0);a.equal(view(s,t,day).profiles[1].requested,true);a.equal(view(s,t,day).posts.length,0);a.equal(view(s,t,later).posts.length,1);a.equal(view(connect(phone(9,'c'),9),t,later).posts.length,0)});
 test('legacy followed aliases do not automatically unlock a newly connected private profile',()=>{const s=connect(phone(1,'a',{id:2,user:'b',f:true}),1),t=connect(phone(3,'b'),3);t.profiles[0].private=true;t.posts=[{_tlid:'p',pid:3,cap:'private'}];const v=view(s,t,day);a.equal(v.profiles[1].f,false);a.equal(v.posts.length,0);a.equal(I.status(v,'other'),'none')});
+
+
+test('figurant profiles created on one connected iPhone appear on the others and bring their posts',()=>{
+ const figurant={id:2,user:'extra',name:'Extra Person',photo:'',bio:'hello'};
+ const post={_tlid:'extra-post',pid:2,cap:'from figurant',comments:[{id:'c1',pid:2,text:'self note'}]};
+ const s=connect(phone(1,'a',figurant),1); s.posts=[post];
+ const t=connect(phone(3,'b'),3);
+ const v=view(t,s,day,'main');
+ const remote=v.profiles.find(p=>p.user==='extra');
+ a.ok(remote);
+ a.equal(remote._igRemote,true);
+ a.equal(v.posts.length,1);
+ a.equal(v.posts[0].pid,remote.id);
+ a.equal(v.posts[0].comments[0].pid,remote.id);
+});
+
+test('figurant visibility respects the shared network date and disappears before creation',()=>{
+ let s=timeline(connect(phone(1,'a'),1)),t=timeline(connect(phone(3,'b'),3));
+ s=D.applyAt(s,day,E,x=>{x.profiles.push({id:2,user:'latefriend',name:'Late Friend'});x.posts.push({_tlid:'late-post',pid:2,cap:'late'});});
+ const before=view(t,s,start,'main');
+ const after=view(t,s,day,'main');
+ a.equal(before.profiles.some(p=>p.user==='latefriend'),false);
+ a.equal(after.profiles.some(p=>p.user==='latefriend'),true);
+ a.equal(after.posts.length,1);
+});
