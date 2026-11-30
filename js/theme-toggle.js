@@ -4,7 +4,7 @@
   if (root.classList.contains('reader-mode')) return;
   const button = document.querySelector('[data-theme-toggle]');
   if (!button) return;
-  const key = button.dataset.themeToggle;
+  if (!window.SiteTheme) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const easing = 'cubic-bezier(.23,1,.32,1)';
   const glyph = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -17,11 +17,9 @@
   };
   let animation, transition;
 
-  function apply(theme, animate = false) {
+  function apply(theme) {
     const dark = theme === 'dark';
-    const wasDark = root.dataset.theme === 'dark';
     animation?.cancel();
-    root.dataset.theme = dark ? 'dark' : 'light';
     button.setAttribute('aria-pressed', String(dark));
     const text = window.SiteLanguage?.text || ((pt) => pt);
     glyph.dataset.themeGlyph = dark ? 'sun' : 'moon';
@@ -30,21 +28,19 @@
     button.title = dark ? text('Ativar modo claro','Use light mode') : text('Ativar modo escuro','Use dark mode');
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.content = dark ? '#090f22' : '#f4f8ff';
-    if (animate && !motion.matches && dark !== wasDark && glyph.animate) {
-      animation = glyph.animate([
-        {opacity:.25, transform:'rotate(-28deg) scale(.76)'},
-        {opacity:1, transform:'none'},
-      ],{duration:300,easing});
-    }
-    root.dispatchEvent(new Event('themechange'));
+
   }
 
   function changeTheme(theme, animateIcon = false) {
-    apply(theme, animateIcon);
-    try { localStorage.setItem(key, theme); } catch {}
+    window.SiteTheme.set(theme);
+    if (animateIcon && !motion.matches && glyph.animate) {
+      animation?.cancel();
+      animation = glyph.animate([{opacity:.25, transform:'rotate(-28deg) scale(.76)'}, {opacity:1, transform:'none'}], {duration:300,easing});
+    }
   }
 
   apply(root.dataset.theme);
+  root.addEventListener('themechange', () => apply(root.dataset.theme));
   button.addEventListener('click', () => {
     if (transition) return;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -75,9 +71,6 @@
       cleanup();
       changeTheme(next);
     }
-  });
-  window.addEventListener('storage', event => {
-    if (event.storageArea === localStorage && (event.key === key || event.key === null)) apply(event.newValue);
   });
   const bubbles = document.querySelector('.editor-bubbles');
   if (bubbles) {

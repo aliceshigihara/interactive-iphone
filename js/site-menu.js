@@ -7,7 +7,7 @@
   if (topicControls) {
     topicControls.insertAdjacentHTML('afterbegin', `
       <div class="language-choice" role="group" aria-label="${text('Idioma','Language')}"><a data-language-choice="pt" href="?lang=pt" lang="pt-BR" aria-label="Português">PT</a><a data-language-choice="en" href="?lang=en" lang="en" aria-label="English">EN</a></div>
-      <button type="button" class="theme-toggle theme-switch" data-theme-toggle="fablyphone:landing-theme" aria-label="${text('Modo escuro','Dark mode')}" aria-pressed="false"></button>
+      <button type="button" class="theme-toggle theme-switch" data-theme-toggle="fablyphone:site-theme" aria-label="${text('Modo escuro','Dark mode')}" aria-pressed="false"></button>
     `);
     topicControls.querySelector(`[data-language-choice="${lang}"]`)?.setAttribute('aria-current','true');
     if (lang === 'en') document.title = `${document.body.dataset.titleEn} — fablyphone`;

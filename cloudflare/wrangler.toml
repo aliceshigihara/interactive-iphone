@@ -1,0 +1,25 @@
+name = "fablyphone-api"
+main = "worker.mjs"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://fablyphone.vercel.app"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGaWiuismYRk6s-2"
+
+[[r2_buckets]]
+binding = "FABLY_STORAGE"
+bucket_name = "fablyphone-storage"
+
+[[durable_objects.bindings]]
+name = "FABLY_COORDINATOR"
+class_name = "CloudCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CloudCoordinator"]
+
+[[ratelimits]]
+name = "FABLY_RATE"
+namespace_id = "12501"
+simple = { limit = 600, period = 60 }

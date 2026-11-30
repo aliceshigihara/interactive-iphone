@@ -100,5 +100,5 @@ const EditorUndo = (() => {
     });
   }
 
-  return {sync,remove,edit,appendTime};
+  return {sync,remove,edit,appendTime,cancel(){pending=null;sync()}};
 })();

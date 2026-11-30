@@ -25,7 +25,7 @@ window.TemporalStory=(()=>{
  function setLabel(d,value){if(readerMode||!timeline||!Number.isFinite(E.dateValue(d)))return;timeline.labels ||= {};const v=String(value||'').trim().slice(0,100);if(v)timeline.labels[d]=v;else delete timeline.labels[d];save();notify()}
  function editScoped(mutate,scope='future'){
   if(readerMode)return false;sync();if(!timeline){mutate(S);window.CharacterIdentity?.sync(S);save();R();return true}
-  capture();const apply=s=>{mutate(s);window.CharacterIdentity?.sync(s)};
+  window.Productivity?.barrier();capture();const apply=s=>{mutate(s);window.CharacterIdentity?.sync(s)};
   const next=E.revise(base,timeline.changes,selected,scope,apply);base=next.base;timeline.changes=next.changes;invalidatePrior();
   const p=projection(selected);for(const k of Object.keys(S))if(!['planner','_upd'].includes(k)&&!Object.hasOwn(p,k))delete S[k];Object.assign(S,p);save();R();return true;
  }

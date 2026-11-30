@@ -152,5 +152,6 @@ const ChatEditing = (() => {
 
   app.addEventListener('click', activate);
   app.addEventListener('keydown', activate);
-  return {bubble,time,attachmentButton};
+  function inspect(index,action){const chat=thread(),message=chat?.msgs[index];if(!message||message.callLog||readerMode)return false;if(isMessenger(cur)&&message.m===2){editTime(index);return true}open(chat,message,{dataset:{chatEditAction:action||"attachment"}});return true}
+  return {bubble,time,attachmentButton,inspect};
 })();

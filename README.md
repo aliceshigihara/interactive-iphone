@@ -6,7 +6,19 @@ interactive-phone (ou fablyphone) é um iPhone interativo sem necessidade de aut
 
 ### Acesse o site por: [fablyphone.vercel.app](https://fablyphone.vercel.app/) (sujeito a manutenções)
 
-#### Versão atual: v1.23.1 — Lock Screen & Landing Hotfix:
+#### Versão atual: v1.25 — Cloud Infrastructure Update
+
+- Publicações v3 no Cloudflare Workers + R2, com teto de 500 MB e reserva global de 8 GB.
+- Mídias binárias separadas e deduplicadas por publicação, uploads segmentados retomáveis e painel Fably Cloud com chave de gerenciamento, sem cadastro.
+- Otimização opcional de imagens, cache IndexedDB e leitura compatível com as mídias dos apps existentes.
+- Links Firestore antigos preservados. O Firebase continua no Spark.
+- **Implantação obrigatória antes de publicar:** siga [cloudflare/README.md](cloudflare/README.md), incluindo Turnstile e Wrangler. O Worker não foi implantado por este pacote.
+- Limitação: o Reader ainda hidrata todas as mídias antes de renderizar; 500 MB é um teto de protocolo, não desempenho garantido em todos os navegadores. Consulte o guia cloud para limites, testes e rollback.
+
+#### v1.24.1 — Landing Button Hotfix:
+- Remoção das setas decorativas dos botões e links da Landing Page em português e inglês.
+
+#### v1.24 — Creator Productivity Update:
 - Aplicativos interativos (Instagram, Twitter, Maps...)
 - Apps de Mensagens diversificados (Messages, Whatsapp e KakaoTalk)
 - Criação de perfis, publicações, voicemails, chamadas fictícias
@@ -385,3 +397,51 @@ Verified at release: 122/122 Node tests (119 existing plus 3 navigation model te
 - Home (`index.html`) disables native text selection and image/link/button dragging while preserving clicks, keyboard focus, mascot interactions, and editable inputs. Other pages, the Studio, and the virtual iPhone are unaffected.
 - Cache versions updated for the affected HTML, CSS and JS. No new production dependencies or timers.
 - Validation: `node --test tests/*.test.cjs` (122 passed); `python tests/lock-stack-browser.py` (two new screenshot baselines plus collapsed/expanded geometry, dismissal, single/empty state, and capture removal); `python tests/creative-home-memory.py` (selection/drag behavior, theme, mascot, languages and five viewport sizes); `python tests/system-refinement-browser.py` (existing ten baselines and Editor/Reader navigation). Browser tests use in-memory Chromium, not a deployed site.
+
+## v1.23.2 — Site Theme Sync
+
+- Landing, Studio, Features, About, Contact e Guide utilizam `js/site-theme.js` e a mesma preferência local `fablyphone:site-theme`. O script é carregado antes das folhas de estilo para reduzir flashes do tema incorreto.
+- Mudanças são propagadas pelo evento `storage` entre abas da mesma origem; páginas restauradas do histórico também consultam a preferência. Não há polling nem dependência externa. A animação de troca de tema do Studio foi preservada.
+- Preferências legadas são migradas automaticamente: se as duas forem válidas e conflitantes, a preferência da Landing tem prioridade na primeira abertura. Na ausência de preferência válida, o padrão permanece Light. O Reader e os dados/configurações dos iPhones não são modificados pelo novo serviço.
+- Testes: `node --test tests/*.test.cjs` (128 testes); `python tests/studio-brand-memory.py`, `python tests/creative-home-memory.py`, `python tests/creative-guide-memory.py`, `python tests/creative-pages-browser.py`, `python tests/system-refinement-browser.py` e `python tests/lock-stack-browser.py`. O teste `python tests/site-theme-browser.py` requer Chromium com navegação permitida para uma origem HTTPS interceptada localmente. A execução desse último teste no ambiente de desenvolvimento foi bloqueada por `ERR_BLOCKED_BY_ADMINISTRATOR`; a lógica de sincronização foi testada com eventos simulados, e as interfaces foram testadas em memória.
+
+## v1.24 — Creator Productivity Update
+
+The Studio now includes a shared productivity layer (`js/productivity-model.js`, `js/productivity.js`, `css/productivity.css`). These tools operate on the selected author's iPhone/day, not on a published Reader. Existing story formats are unchanged; export a JSON backup before bulk changes.
+
+### How to use
+
+- **Direct Visual Editing:** use **Interact / Inspect** in the device preview header. In Inspect mode, click a supported item, then **Edit element** in the Inspector. The action delegates to existing app forms. Supported targets include chat messages, Mail, Notes, Photos, local Instagram posts, Phone contacts, Wallet cards, saved Lock Screen notifications, the Settings owner, Calendar list/detail, Home icons and the existing weather/calendar widgets. Home icons/widgets route to their editing panels. Unsupported targets continue to behave normally. Escape or Interact exits inspection; the selection is cleared on rerender/context change. Synthetic notifications, remotely shared posts and call-log bubbles are not edited through this inspector.
+- **Quick Composer:** open Editor Studio → Quick Composer or press Ctrl/Cmd+K and search for Quick Composer. Select an app and paste one line per record. Preview is limited to the first 15 valid entries, but the total count and errors are calculated for the entire import (max 500 lines, 200,000 characters). Import is all-or-nothing and does not create a conversation automatically. For messaging, select a conversation; `Me` or the owner's name indicates outgoing messages, while an exact, unique participant name identifies incoming messages. Optional `[HH:mm]` prefixes set explicit local times; otherwise the interval is used. Linked-device chats use the existing messenger editor to protect mirroring. Select the proper day before importing future records. Supported formats:
+
+  ```text
+  Messages / WhatsApp / KakaoTalk:
+  Me: Hello
+  Minjeong: Hi
+  [10:30] Me: See you
+
+  Contacts: Name | email | phone
+  Notes: Title | Body
+  Mail: From | Subject | Body
+  Calendar: YYYY-MM-DD | HH:mm | Title | Location
+  Instagram: local_username | Caption
+  Music: Title | Artist | Duration in seconds
+  ```
+
+  Media, reactions and advanced message behavior remain available in each application's existing editor. Instagram imports captions without media. Music imports fictional metadata, not audio files. Contact emails/phones and calendar location are optional. Quick Composer does not use an external service.
+- **Content Manager:** Editor Studio's existing search is expanded to include Photos, Wallet cards/passes and Music songs. Use filters, search, selection and the existing edit forms. Messages open the relevant conversation and editor; some app-level records navigate to their app. Search operates on the selected device/day. Results are paginated, and selection uses an indexed lookup.
+- **Smart Bulk Editor:** select records in Content Manager to use the existing find/replace, timestamp shift, supported duplication, likes and read-state tools. New Delete selected action is limited to compatible local notes, mails, events, calls and notifications; linked records and conversations are preserved. Explicit confirmation is required. This is not a generic cascading delete.
+- **Smart Contact Linking:** open Contact links. The tool suggests exact, unambiguous name matches to existing local contacts, excluding already-linked profiles. Select each suggestion and choose name/photo inheritance. Existing identity manager remains accessible for manual linking, unlinking, overrides and creation. No automatic merges are performed.
+- **Global Undo & Redo:** device preview arrows, Editor Studio history buttons, Command Palette commands and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z (or Ctrl/Cmd+Y). Native text-field undo keeps priority. Local saved state is recorded as reversible sparse TemporalEngine patches with an integrity check. Up to 40 entries and ~4 million JSON characters of patches are retained in memory; a current-state baseline is retained only when the selected state is at most 12 million JSON characters. History is session- and device/day-specific, not a persisted version-control system. Switching projects/devices/days or loading a new context resets history; cross-device mirroring, scoped timeline changes and Story Flow saves are history barriers. The history does not restore independent graph configuration, multi-device topology, preferences, external effects, or previous published data. Existing temporal history and local deletion notices are retained. Text edits in inputs can create several history entries. No state is restored if the changed field fails the integrity check.
+- **Workspace:** Editor Studio → Workspace allows Default, Focus and Advanced layouts. On screens at least 1100 px wide, Advanced allows adjusting Explorer/Inspector widths; Focus reduces the Explorer. Layout and width preferences are browser-local, not embedded in the project. The existing mobile workspace remains unchanged. This version provides presets and sliders, not freely dockable panels.
+- **Smart Defaults:** remembers a bounded set of valid categorical options from supported new-record forms (e.g. call direction or mail read status). No free text, contact IDs, dates, files, passwords, or values from explicitly edited records are stored. Disable or reset in Workspace. Browser-local only.
+- **Project Cleanup:** detects exact duplicate strings in Photos, Safari searches and saved places; select duplicates and confirm deletion. Duplicate names in local contacts/profiles are review-only. Shared media references, historical days and other devices are left alone; there is no automatic orphaned-asset purge. Existing Dashboard diagnostics and Asset Library remain available for inspecting problems and media usage.
+
+### Validation
+
+- `node --test tests/*.test.cjs` — previous 128 tests plus 10 new productivity tests (138 total at release).
+- `python tests/productivity-browser.py` — in-memory Chromium interaction regression, including inspector, local Undo/Redo, timeline serialization and context changes, Quick Composer, Content Manager, bulk deletion, contact linking, workspace, defaults, cleanup and the new visual references. The test requires Playwright, Pillow and Chromium. Set `CHROMIUM_PATH` if Chromium is not at `/usr/bin/chromium`.
+- `python tests/system-refinement-browser.py`, `python tests/lock-stack-browser.py`, `python tests/device-experience-browser-memory.py`, `python tests/information-browser-memory.py` — existing integration/regression suites. Visual reference comparisons run without updating baselines unless `FABLY_UPDATE_VISUAL=1` is explicitly set.
+- `node tests/performance-benchmark.js` — existing temporal patch benchmark (not a complete Studio FPS benchmark).
+
+Browser integration tests use an in-memory HTML harness; hosted deployment, real IndexedDB persistence and physical mobile devices were not tested for this update. The Editor adds no production dependency and no continuous polling. History adds bounded memory and save-time computation; very large device states disable that history rather than attempting an expensive rollback.

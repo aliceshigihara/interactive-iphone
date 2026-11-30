@@ -63,7 +63,7 @@ const PhoneApp = (() => {
     },'#pm',p);
   }
   function contactRow(p) {
-    return `<button type="button" class="phone-list-row" ${action('show-contact',p.id)}>${av(p,39)}<span><b>${esc(p.name)}</b>${p.phone||p.email?`<small>${esc(p.phone||p.email)}</small>`:''}</span><span class="phone-disclosure">›</span></button>`;
+    return `<button type="button" class="phone-list-row" ${!readerMode?`data-prod-kind="contact" data-prod-id="${esc(p.id)}"`:""} ${action('show-contact',p.id)}>${av(p,39)}<span><b>${esc(p.name)}</b>${p.phone||p.email?`<small>${esc(p.phone||p.email)}</small>`:''}</span><span class="phone-disclosure">›</span></button>`;
   }
   function searchedContacts() {
     const q=norm(query);
@@ -77,7 +77,7 @@ const PhoneApp = (() => {
   }
   function contactDetail(p) {
     const phone=String(p.phone||''), email=String(p.email||'');
-    return navBack(tab==='favorites'?'Favorites':'Contacts','back-contact')+`<div class="bd phone-contact-card"><div class="phone-profile">${av(p,79)}<h2>${esc(p.name)}</h2></div><div class="phone-contact-actions">${phone?button('call-contact','Call',p.id,'phone-blue-action'):''}${button('connections','Conexões',p.id,'phone-blue-action')}</div><div class="phone-data">${phone?`<div><small>mobile</small><b>${esc(phone)}</b></div>`:''}${email?`<div><small>email</small><b>${esc(email)}</b></div>`:''}${!phone&&!email?'<div><small>No phone number or email.</small></div>':''}</div>${readerMode?'':button('favorite-toggle',isFavorite(p)?'Remove from Favorites':'Add to Favorites',p.id,'phone-blue-action')}</div>`;
+    return navBack(tab==='favorites'?'Favorites':'Contacts','back-contact')+`<div class="bd phone-contact-card"><div class="phone-profile" ${!readerMode?`data-prod-kind="contact" data-prod-id="${esc(p.id)}"`:""}>${av(p,79)}<h2>${esc(p.name)}</h2></div><div class="phone-contact-actions">${phone?button('call-contact','Call',p.id,'phone-blue-action'):''}${button('connections','Conexões',p.id,'phone-blue-action')}</div><div class="phone-data">${phone?`<div><small>mobile</small><b>${esc(phone)}</b></div>`:''}${email?`<div><small>email</small><b>${esc(email)}</b></div>`:''}${!phone&&!email?'<div><small>No phone number or email.</small></div>':''}</div>${readerMode?'':button('favorite-toggle',isFavorite(p)?'Remove from Favorites':'Add to Favorites',p.id,'phone-blue-action')}</div>`;
   }
   function favoritesView() {
     const p=person(contact);if(p)return contactDetail(p);
