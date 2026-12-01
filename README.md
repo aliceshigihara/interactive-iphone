@@ -445,3 +445,6 @@ The Studio now includes a shared productivity layer (`js/productivity-model.js`,
 - `node tests/performance-benchmark.js` — existing temporal patch benchmark (not a complete Studio FPS benchmark).
 
 Browser integration tests use an in-memory HTML harness; hosted deployment, real IndexedDB persistence and physical mobile devices were not tested for this update. The Editor adds no production dependency and no continuous polling. History adds bounded memory and save-time computation; very large device states disable that history rather than attempting an expensive rollback.
+
+### v1.25.1 — Reader boot hotfix
+Corrige montagem antecipada do seletor de dispositivos no iframe e evita substituir histórias por dados vazios em caso de erro. Apenas frontend; não requer deploy do Worker.

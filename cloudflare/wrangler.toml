@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGIN = "https://fablyphone.vercel.app"
-TURNSTILE_SITE_KEY = "0x4AAAAAAGaWiuismYRk6s-2"
+TURNSTILE_SITE_KEY = ""
 
 [[r2_buckets]]
 binding = "FABLY_STORAGE"

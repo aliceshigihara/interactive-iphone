@@ -850,9 +850,9 @@ async function boot(){
       S=MultiDevices.load(payload.data);
       document.title=(payload.name||'História')+' — Reader View';R();
     }catch(e){
-      S=MultiDevices.load(blank());R();
-      const error=document.createElement('div');error.className='share-error';
-      error.textContent='Não foi possível abrir esta história. '+(e.message||'Verifique o link e tente novamente.');
+      console.error('Reader initialization failed',e);
+      const error=document.createElement('div');error.className='share-error';error.setAttribute('role','alert');
+      error.textContent=SiteLanguage.text('Não foi possível abrir esta história. ','Could not open this story. ')+(e.message||SiteLanguage.text('Verifique o link e tente novamente.','Check the link and try again.'));
       document.body.appendChild(error);
     }
     booted=true;return;
