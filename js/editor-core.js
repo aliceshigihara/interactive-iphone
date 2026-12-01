@@ -832,11 +832,10 @@ async function boot(){
     try{
       let payload;
       if(publishedId){
-        if(/^[a-f0-9]{32}$/.test(publishedId)){const {readCloud}=await import('./cloud-storage.mjs');const loading=document.createElement('div');loading.className='share-error';loading.setAttribute('role','status');loading.textContent=SiteLanguage.text('Carregando história…','Loading story…');document.body.append(loading);let bytes=0;try{payload=await readCloud(publishedId,n=>{bytes+=n;loading.textContent=SiteLanguage.text('Carregando história… ','Loading story… ')+(bytes/1e6).toFixed(1)+' MB'})}finally{loading.remove()}}else{
         if(!/^[A-Za-z0-9]{20}$/.test(publishedId))throw new Error('ID da história inválido');
         const {readPublishedStory}=await import('./firebase-stories.js');
         const result=await readPublishedStory(publishedId);
-        payload=await decodeSharedStory(result.payload);}
+        payload=await decodeSharedStory(result.payload);
       }else if(sharedToken)payload=await decodeSharedStory(sharedToken);
       else {
         const index=await kvGet('index')||(()=>{try{return JSON.parse(localStorage.getItem(`${K}:index`))}catch{return null}})();
@@ -850,9 +849,9 @@ async function boot(){
       S=MultiDevices.load(payload.data);
       document.title=(payload.name||'História')+' — Reader View';R();
     }catch(e){
-      console.error('Reader initialization failed',e);
-      const error=document.createElement('div');error.className='share-error';error.setAttribute('role','alert');
-      error.textContent=SiteLanguage.text('Não foi possível abrir esta história. ','Could not open this story. ')+(e.message||SiteLanguage.text('Verifique o link e tente novamente.','Check the link and try again.'));
+      S=MultiDevices.load(blank());R();
+      const error=document.createElement('div');error.className='share-error';
+      error.textContent='Não foi possível abrir esta história. '+(e.message||'Verifique o link e tente novamente.');
       document.body.appendChild(error);
     }
     booted=true;return;
@@ -916,9 +915,14 @@ async function getStoryShareUrl(id=IDX.cur){
   if(!data)throw new Error('Não foi possível carregar esta história');
   const readerData=MultiDeviceModel.publicData(data);
   if(readerData.storyFlow){const issues=StoryFlowModel.validate(readerData.storyFlow);if(issues.length)throw Error("Story Flow: "+issues.join(" · "));}
-  const {publishCloud}=await import('./cloud-storage.mjs');
-  const result=await publishCloud({app:'iphone-story',name:meta.name,data:readerData},id,message=>{const status=$('#shareStatus');if(status)status.textContent=message},{optimize:!!$('#cloud-optimize')?.checked});
-  const docId=result.id;
+  const raw=await StorageAsync.publication(structuredClone({app:'iphone-story',name:meta.name,data:readerData}));
+  let token;
+  if(typeof CompressionStream!=='undefined'){
+    try{token='gz.'+bytesToB64Url(await transformBytes(raw,'gzip'))}
+    catch(e){token='raw.'+bytesToB64Url(raw)}
+  }else token='raw.'+bytesToB64Url(raw);
+  const {publishStory}=await import('./firebase-stories.js');
+  const docId=await publishStory(token,meta.name);
   const url=new URL('reader.html',location.href);
   url.searchParams.set('id',docId);
   return url.href;
@@ -932,7 +936,7 @@ async function shareStory(id=IDX.cur){
   const status=$('#shareStatus'),field=$('#shareLink');
   try{
     if(!await EditorGuide.confirmPublish(story.name))return;
-    if(status)status.textContent='Publicando no Fably Cloud…';
+    if(status)status.textContent='Publicando no Firebase…';
     const url=await getStoryShareUrl(id);
     if(field)field.value=url;
     let copied=false;

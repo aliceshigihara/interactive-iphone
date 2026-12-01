@@ -6,14 +6,11 @@ interactive-phone (ou fablyphone) é um iPhone interativo sem necessidade de aut
 
 ### Acesse o site por: [fablyphone.vercel.app](https://fablyphone.vercel.app/) (sujeito a manutenções)
 
-#### Versão atual: v1.25 — Cloud Infrastructure Update
-
-- Publicações v3 no Cloudflare Workers + R2, com teto de 500 MB e reserva global de 8 GB.
-- Mídias binárias separadas e deduplicadas por publicação, uploads segmentados retomáveis e painel Fably Cloud com chave de gerenciamento, sem cadastro.
-- Otimização opcional de imagens, cache IndexedDB e leitura compatível com as mídias dos apps existentes.
-- Links Firestore antigos preservados. O Firebase continua no Spark.
-- **Implantação obrigatória antes de publicar:** siga [cloudflare/README.md](cloudflare/README.md), incluindo Turnstile e Wrangler. O Worker não foi implantado por este pacote.
-- Limitação: o Reader ainda hidrata todas as mídias antes de renderizar; 500 MB é um teto de protocolo, não desempenho garantido em todos os navegadores. Consulte o guia cloud para limites, testes e rollback.
+#### Versão atual: v1.24.2 — Instagram Count Hotfix:
+- Contadores de seguidores e seguindo preservam a notação cadastrada (15K, 1.5M, 15,2K) no perfil e nas abas de relacionamento, inclusive na rede compartilhada e no Reader.
+- O total numérico continua separado para os cálculos da rede; quando relações adicionais alteram o valor exibido, a precisão e o sufixo cadastrados são mantidos.
+- Não exige migração dos projetos salvos.
+- Testes: `node --test tests/*.test.cjs` e `python tests/instagram-count-browser.py` (Chromium/Playwright, em memória).
 
 #### v1.24.1 — Landing Button Hotfix:
 - Remoção das setas decorativas dos botões e links da Landing Page em português e inglês.
@@ -445,15 +442,3 @@ The Studio now includes a shared productivity layer (`js/productivity-model.js`,
 - `node tests/performance-benchmark.js` — existing temporal patch benchmark (not a complete Studio FPS benchmark).
 
 Browser integration tests use an in-memory HTML harness; hosted deployment, real IndexedDB persistence and physical mobile devices were not tested for this update. The Editor adds no production dependency and no continuous polling. History adds bounded memory and save-time computation; very large device states disable that history rather than attempting an expensive rollback.
-
-### v1.25.1 — Reader boot hotfix
-Corrige montagem antecipada do seletor de dispositivos no iframe e evita substituir histórias por dados vazios em caso de erro. Apenas frontend; não requer deploy do Worker.
-
-### v1.25.2 — Cloud Manager UI hotfix
-- Dedicated responsive Cloud Manager styles; grouped copy actions, full-width destructive action and separate footer.
-- Studio light/dark palette and versioned UI assets; no backend changes.
-- All 146 existing Node tests passed; browser visual verification not performed.
-
-### v1.25.3 — Cloud Manager launcher hotfix
-
-Replaces the unhandled inline dynamic import with a delegated launcher, absolute module URL, versioned assets, and visible error feedback. Prevents duplicate dialogs and cleans up failed modal mounting. No backend or database changes. 148 Node tests passed (including two new launcher tests); deployed browser behavior remains to be validated.

@@ -36,7 +36,7 @@ body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(
   const story=params.get('story');
   const query=new URLSearchParams(location.search);
   const id=query.get('id');let lang=query.get('lang');if(lang!=='pt'&&lang!=='en'){try{lang=localStorage.getItem('fablyphone:language')==='pt'?'pt':'en'}catch{lang='en'}}document.documentElement.lang=lang==='pt'?'pt-BR':'en';
-  const appUrl=new URL('editor.html?reader=1&v=1.25.1',location.href);
+  const appUrl=new URL('editor.html?reader=1',location.href);
   if(story)appUrl.hash=new URLSearchParams({story}).toString();
   if(id)appUrl.searchParams.set('id',id);
   if(!id&&!story&&query.get('preview'))appUrl.searchParams.set('preview',query.get('preview'));

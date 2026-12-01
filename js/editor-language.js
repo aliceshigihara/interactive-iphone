@@ -36,10 +36,8 @@ Link de leitura|Reading link
 Antes de publicar|Before you publish
 Você está prestes a publicar|You’re about to publish
 . Qualquer pessoa com o link poderá ler a cópia publicada.|. Anyone with the link can read the published copy.
-Até 500 MB por história publicada|Up to 500 MB per published story
-Otimizar imagens grandes (opcional)|Optimize large images (optional)
-A otimização pode reduzir resolução e qualidade da cópia publicada; o rascunho não muda.|Optimization may reduce resolution and quality in the published copy; the draft is unchanged.
-O limite inclui dados e mídias. Cada arquivo de mídia pode ter até 100 MB; o manifesto pode ter até 50 MB. A capacidade depende da cota disponível.|The limit includes data and media. Each media file can be up to 100 MB; the manifest can be up to 50 MB. Capacity depends on available quota.
+Até 850 KB por história publicada|Up to 850 KB per published story
+O limite inclui textos e todas as imagens: fotos, capas, avatares e anexos. Em uma história leve, isso pode dar cerca de|The limit includes text and all images: photos, covers, avatars, and attachments. For a short story, that may be around
 6 a 12 fotos comprimidas|6 to 12 compressed photos
 , mas não existe um número fixo.|, but there’s no fixed number.
 Se passar do limite, reduza ou remova imagens e tente novamente. Esse limite não se aplica ao rascunho salvo no navegador.|If you reach the limit, resize or remove images and try again. This limit doesn’t apply to the draft saved in your browser.
@@ -75,7 +73,7 @@ Importar|Import
 Copiar link|Copy link
 Link da história selecionada|Selected story link
 Clique em “Publicar e copiar link”|Click “Publish and copy link”
-Publicar envia uma cópia da história ao Fably Cloud. O link é público e somente para leitura; após editar, publique novamente para gerar uma nova versão. Histórias locais continuam salvas neste navegador. Não publique informações privadas.|Publishing sends a copy of the story to Fably Cloud. The link is public and read-only. Publish again after editing to create a new version. Local stories remain in this browser. Do not publish private information.
+Publicar envia uma cópia da história ao Firebase Firestore. O link é público e somente para leitura; após editar, publique novamente para gerar uma nova versão. Histórias locais continuam salvas neste navegador. Não publique informações privadas.|Publishing sends a copy of the story to Firebase Firestore. The link is public and read-only. Publish again after editing to create a new version. Local stories remain in this browser. Do not publish private information.
 Ações da conversa|Conversation actions
 Identidades|Character identities
 Vincule personagens aos perfis sociais e Apple ID.|Link characters to social profiles and Apple ID.
@@ -278,7 +276,7 @@ História|Story
 Preferências|Preferences
 Link copiado.|Link copied.
 Publicar história|Publish story
-Publicando no Fably Cloud…|Publishing to Fably Cloud…
+Publicando no Firebase…|Publishing to Firebase…
 História publicada! Link copiado.|Story published! Link copied.
 História publicada! Copie o endereço no campo acima.|Story published! Copy the address above.
 Excluir história|Delete story

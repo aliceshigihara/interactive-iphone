@@ -25,7 +25,7 @@ window.SharedInstagram=(()=>{
  function followState(p){const peer=peerOf(p);return g&&peer?g.state(current(),peer):p?.f?'following':p?.requested?'requested':'none'}
  function canView(p){return !!p&&(!p.private||M.same(p.id,me()?.id)||followState(p)==='following')}
  function canViewPost(p){return !!p&&canView(pf(p.pid))}
- function stats(p){const peer=peerOf(p);if(!g||!peer)return {followers:p.fol||'0',following:p.fng||'0'};return {followers:M.countExtra(p.fol)+g.followers(peer).length,following:M.countExtra(p.fng)+g.following(peer).length}}
+ function stats(p){const peer=peerOf(p);return g&&peer?M.profileStats(p,g.followers(peer).length,g.following(peer).length):M.profileStats(p)}
  function people(p,tab){const peer=peerOf(p);if(!g||!peer||!canView(p))return [];const ids=tab==='followers'?g.followers(peer):g.following(peer);return ids.map(profileOf).filter(Boolean)}
  function mutual(p){const peer=peerOf(p);if(!g||!peer||peer===current()||!canView(p))return [];const followed=new Set(g.following(current()));return g.followers(peer).filter(x=>followed.has(x)).map(profileOf).filter(Boolean)}
  function followsMe(p){return !!(g&&peerOf(p)&&g.state(peerOf(p),current())==='following')}

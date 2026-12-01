@@ -55,3 +55,15 @@ test('promoting a figurant to connected account preserves old edges and posts wi
 });
 test('explicit unfollow overrides legacy follow flags and pending never counts as follower',()=>{const s=connect(phone(1,'a',{id:2,user:'b',f:true}),1),t=connect(phone(3,'b'),3);const make=()=>I.graph(I.sources(entries(s,t),day,E,'main',s));a.equal(make().state('main','other'),'following');I.setEdge(s,'main','other','none');a.equal(make().state('main','other'),'none');I.setEdge(s,'main','other','requested');a.deepEqual(make().pending('other'),['main']);a.equal(make().followers('other').length,0);a.equal(make().following('main').length,0);a.equal(I.countExtra('15.2K'),15200);a.equal(I.countExtra('1,204'),1204)});
 test('persisted aliases resolve comment authors across devices and are not duplicate graph nodes',()=>{const s=connect(phone(1,'a',{id:2,user:'extra'}),1),t=connect(phone(3,'b'),3);const p=I.alias(t,'main::2',s.profiles[1],{persist:true});t.posts=[{_tlid:'b',pid:3,comments:[{id:'c',pid:p.id,text:'hi'}]}];const v=view(s,t,day);a.equal(v.profiles.filter(p=>p.user==='extra').length,1);a.equal(v.posts[0].comments[0].pid,2);a.equal(I.graph(I.sources(entries(s,t),day,E,'main',s)).canonical.length,3)});
+test('Instagram profile counters preserve authored compact notation and exact totals',()=>{
+ for(const raw of ['15K','1.5M','15,2K','15k','1.50M','520','1,204']){
+  const stats=I.profileStats({fol:raw,fng:raw});a.equal(stats.followersLabel,raw);a.equal(stats.followingLabel,raw);a.equal(stats.followers,I.countExtra(raw));a.equal(stats.following,I.countExtra(raw));
+ }
+ a.deepEqual(I.profileStats({fol:'15K',fng:'520'},2,1),{followers:15002,following:521,followersLabel:'15K',followingLabel:'521'});
+ a.equal(I.displayCount('15,2K',100),'15,3K');a.equal(I.displayCount('1.5M',1),'1.5M');a.equal(I.displayCount('0',1),'1');
+});
+test('compact counts survive shared projection on both devices and remain in saved data',()=>{
+ const s=connect(phone(1,'a'),1),t=connect(phone(3,'b'),3);s.profiles[0].fol='15K';s.profiles[0].fng='1.5M';I.setEdge(t,'other','main','following');
+ for(const active of ['main','other']){const v=view(s,t,day,active),p=v.profiles.find(p=>p.user==='a'),g=I.graph(I.sources(entries(s,t),day,E,active,I.at(active==='main'?s:t,day,E)));const stats=I.profileStats(p,g.followers('main').length,g.following('main').length);a.equal(stats.followersLabel,'15K');a.equal(stats.followingLabel,'1.5M');a.equal(stats.followers,15001)}
+ a.equal(s.profiles[0].fol,'15K');a.equal(s.profiles[0].fng,'1.5M');
+});
