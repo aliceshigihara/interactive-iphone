@@ -1,0 +1,38 @@
+/* Isolated cloud manager controls; follows the Studio palette. */
+html body > dialog.fably-cloud-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 28px));
+  padding: 24px;
+  color: var(--studio-token-ed-ink, #202124);
+  overflow-wrap: anywhere;
+}
+.fably-cloud-dialog h2 { margin: 0 0 10px; }
+.fably-cloud-dialog .fably-cloud-note { font-size: 13px; line-height: 1.5; color: var(--studio-token-ed-sub); margin: 0 0 18px; }
+.fably-cloud-dialog .fably-cloud-list { display: grid; gap: 10px; }
+.fably-cloud-dialog .fably-cloud-summary { margin: 0; font-size: 12px; font-weight: 600; color: var(--studio-token-ed-sub); }
+.fably-cloud-dialog .fably-cloud-record { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--studio-token-ed-line); border-radius: 14px; background: var(--studio-token-studio-field); }
+.fably-cloud-dialog .fably-cloud-details { margin: 0; font-size: 13px; color: var(--studio-token-ed-sub); }
+.fably-cloud-dialog .fably-cloud-actions, .fably-cloud-dialog .fably-cloud-footer { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.fably-cloud-dialog .fably-cloud-actions { margin-top: 4px; }
+.fably-cloud-dialog .fably-cloud-footer { border-top: 1px solid var(--studio-token-ed-line); padding-top: 16px; margin-top: 18px; }
+html body > dialog.fably-cloud-dialog button {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px;
+  padding: 10px 12px; margin: 0; border: 1px solid var(--studio-token-ed-line);
+  border-radius: 10px; font: inherit; font-size: 12px; font-weight: 650; line-height: 1.3;
+  white-space: normal; text-align: center; box-shadow: none;
+  background: var(--studio-token-ed-input); color: var(--studio-token-ed-ink);
+  transition: background .15s ease, border-color .15s ease;
+}
+html body > dialog.fably-cloud-dialog button:enabled:hover { background: var(--studio-token-site-button-blue-soft-hover); }
+html body > dialog.fably-cloud-dialog button.fably-cloud-primary { background: var(--studio-token-site-button-blue); color: var(--studio-token-site-on-button-blue); border-color: transparent; }
+html body > dialog.fably-cloud-dialog button.fably-cloud-primary:enabled:hover { opacity: .85; background: var(--studio-token-site-button-blue); }
+html body > dialog.fably-cloud-dialog button.fably-cloud-danger { grid-column: 1 / -1; background: transparent; color: #b4232b; border-color: #b4232b55; }
+html[data-theme=dark] body > dialog.fably-cloud-dialog button.fably-cloud-danger { color: #ff9298; border-color: #ff929855; }
+html body > dialog.fably-cloud-dialog button.fably-cloud-danger:enabled:hover { background: #d43c3c12; }
+.fably-cloud-dialog .fably-cloud-status { font-size: 12px; line-height: 1.5; margin: 12px 0 0; }
+.fably-cloud-dialog .fably-cloud-status:empty { display: none; }
+@media(max-width: 380px) {
+  html body > dialog.fably-cloud-dialog { padding: 16px; }
+  .fably-cloud-dialog .fably-cloud-actions, .fably-cloud-dialog .fably-cloud-footer { grid-template-columns: 1fr; }
+}
+@media(prefers-reduced-motion: reduce) { html body > dialog.fably-cloud-dialog button { transition: none; } }

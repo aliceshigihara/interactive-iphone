@@ -448,3 +448,12 @@ Browser integration tests use an in-memory HTML harness; hosted deployment, real
 
 ### v1.25.1 — Reader boot hotfix
 Corrige montagem antecipada do seletor de dispositivos no iframe e evita substituir histórias por dados vazios em caso de erro. Apenas frontend; não requer deploy do Worker.
+
+### v1.25.2 — Cloud Manager UI hotfix
+- Dedicated responsive Cloud Manager styles; grouped copy actions, full-width destructive action and separate footer.
+- Studio light/dark palette and versioned UI assets; no backend changes.
+- All 146 existing Node tests passed; browser visual verification not performed.
+
+### v1.25.3 — Cloud Manager launcher hotfix
+
+Replaces the unhandled inline dynamic import with a delegated launcher, absolute module URL, versioned assets, and visible error feedback. Prevents duplicate dialogs and cleans up failed modal mounting. No backend or database changes. 148 Node tests passed (including two new launcher tests); deployed browser behavior remains to be validated.
